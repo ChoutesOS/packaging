@@ -1,0 +1,41 @@
+name: Promote Beta to Stable
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Package names to move from Beta to Stable, separated by spaces"
+        required: true
+        type: string
+      dry_run:
+        description: "Check only, upload nothing"
+        required: true
+        default: true
+        type: boolean
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: choutes-publish
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: server
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add the Beta versions to the Stable database
+        env:
+          PACKAGES: ${{ inputs.packages }}
+          DRY_RUN: ${{ (inputs.dry_run == false || inputs.dry_run == 'false') && '0' || '1' }}
+        run: |
+          if [[ "${DRY_RUN}" != 1 && "${GITHUB_REF_NAME}" != release1 ]]; then
+            echo "error: a real promote runs only from release1"
+            exit 1
+          fi
+          # shellcheck disable=SC2086
+          bash scripts/server/publish-server.sh stable ${PACKAGES}
