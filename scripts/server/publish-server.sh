@@ -98,13 +98,8 @@ seed_files() {
   mapfile -t files < <(bsdtar -xOf "${db}" --include '*/desc' | awk '/^%FILENAME%/{getline; print}' | sort -u)
   (( ${#files[@]} > 0 )) || die "the database in $1 lists no package"
   mkdir -p "${pool}"
-  printf '%s\n' "${files[@]}" >"${WORK}/seed.list"
+  for f in "${files[@]}"; do printf '%s\n%s.sig\n' "${f}" "${f}"; done >"${WORK}/seed.list"
   rclone copy --files-from "${WORK}/seed.list" "${BUCKET}/${POOL}" "${pool}"
-  # Each package's signature comes from the database itself (%PGPSIG%), so no .sig file is needed on R2.
-  bsdtar -xOf "${db}" --include '*/desc' | awk -v dir="${pool}" '
-    /^%FILENAME%/ {getline; file=$0}
-    /^%PGPSIG%/   {getline; print dir "/" file ".sig\t" $0}' \
-    | while IFS=$'\t' read -r out sig; do base64 -d <<<"${sig}" >"${out}"; done
   for f in "${files[@]}"; do
     [[ -f "${pool}/${f}" ]] || die "${f} is listed in $1 but missing on R2"
     verify "${pool}/${f}" || die "${f} on R2 is not signed by a Choutes Project key"
@@ -169,10 +164,7 @@ else
     f="$(file_of "${WORK}/beta/${REPO_NAME}.db.tar.zst" "${n}")"
     [[ -n "${f}" ]] || die "${n} is not in the Beta database"
     rclone copyto "${BUCKET}/${POOL}/${f}" "${WORK}/out/${f}"
-    # The signature that Beta lists for this file, so Stable carries exactly what Beta users tested.
-    bsdtar -xOf "${WORK}/beta/${REPO_NAME}.db.tar.zst" --include "${n}-*/desc" \
-      | awk -v want="${f}" '/^%FILENAME%/{getline; hit=($0==want)} /^%PGPSIG%/{getline; if (hit) print}' \
-      | base64 -d >"${WORK}/out/${f}.sig"
+    rclone copyto "${BUCKET}/${POOL}/${f}.sig" "${WORK}/out/${f}.sig"
     verify "${WORK}/out/${f}" || die "${f} is not signed by a Choutes Project key"
     built+=("${WORK}/out/${f}"); names+=("${n}")
     echo "promote ${f}"
