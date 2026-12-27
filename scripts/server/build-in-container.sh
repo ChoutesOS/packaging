@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Runs inside the archlinux:base-devel container, started by scripts/server/publish-server.sh:
+# builds the named package folders of /src into /out. A new package that ships a file which
+# another package already owns, in the official repositories or in the ChoutesOS repository
+# (/db/*/choutes.files.tar.zst), is refused unless it conflicts with, replaces or provides it.
+set -euo pipefail
+die() { echo "error: $*" >&2; exit 1; }
+(( $# > 0 )) || die "no package folder named"
+
+pacman -Syu --noconfirm --needed git
+mapfile -t deps < <(bash /src/scripts/build-deps.sh "$@" | sed 's/[<>=].*//' | sort -u)
+(( ${#deps[@]} == 0 )) || pacman -S --noconfirm --needed -- "${deps[@]}"
+
+useradd -m builder
+cp -R /src /build
+mkdir /pkgout
+chown -R builder: /build /pkgout
+for n in "$@"; do
+  runuser -u builder -- env PACKAGER="Choutes Project <admin@choutes.com>" \
+    bash -c "cd '/build/packages/${n}' && PKGDEST=/pkgout makepkg --nodeps --force --noconfirm --cleanbuild"
+done
+mapfile -t pkgs < <(find /pkgout -maxdepth 1 -name '*.pkg.tar.zst' | sort)
+(( ${#pkgs[@]} > 0 )) || die "nothing was built"
+
+echo "==> Files that other packages own"
+pacman -Fy --noconfirm >/dev/null
+owners=/tmp/owners.tsv
+: >"${owners}"
+# add_owners DB: a "path<TAB>package" line for every file in a files database.
+add_owners() {
+  local d
+  d="$(mktemp -d)"
+  bsdtar -xf "$1" -C "${d}"
+  find "${d}" -mindepth 2 -maxdepth 2 -name files -exec awk '
+    FNR==1 {n=FILENAME; sub(/\/files$/, "", n); sub(/.*\//, "", n); sub(/-[^-]*-[^-]*$/, "", n)}
+    /^%/ || !NF || /\/$/ {next}
+    {print $0 "\t" n}' {} + >>"${owners}"
+  rm -rf "${d}"
+}
+for db in /var/lib/pacman/sync/*.files /db/*/choutes.files.tar.zst; do
+  [[ -f "${db}" ]] && add_owners "${db}"
+done
+# Older versions of the packages built now are replaced, so their files do not count.
+newnames=" "
+for p in "${pkgs[@]}"; do newnames+="$(bsdtar -xOf "${p}" .PKGINFO | awk -F' = ' '$1=="pkgname"{print $2}') "; done
+for p in "${pkgs[@]}"; do
+  info="$(bsdtar -xOf "${p}" .PKGINFO)"
+  ok=" $(awk -F' = ' '$1=="conflict" || $1=="replaces" || $1=="provides" {sub(/[<>=].*/, "", $2); print $2}' <<<"${info}" | tr '\n' ' ') "
+  bsdtar -tf "${p}" | grep -v -e '^\.' -e '/$' >/tmp/mine || true
+  bad="$(awk -F'\t' -v ok="${ok}" -v skip="${newnames}" 'NR==FNR {want[$0]=1; next}
+         ($1 in want) && index(ok, " " $2 " ")==0 && index(skip, " " $2 " ")==0 {print "  /" $1 " (" $2 ")"}' \
+         /tmp/mine "${owners}" | sort -u)"
+  [[ -z "${bad}" ]] || { echo "${bad}" >&2; die "$(basename "${p}") ships files that other packages own"; }
+done
+for p in "${pkgs[@]}"; do bsdtar -tf "${p}" | grep -v -e '^\.' -e '/$' || true; done | sort | uniq -d >/tmp/dup
+[[ ! -s /tmp/dup ]] || { sed 's|^|  /|' /tmp/dup >&2; die "two of the new packages ship the same files"; }
+
+cp "${pkgs[@]}" /out/
+ls -l /out
