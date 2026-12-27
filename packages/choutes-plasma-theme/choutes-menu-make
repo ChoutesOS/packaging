@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""ChoutesOS menu (org.choutes.menu), made when the package is built.
+
+The ChoutesOS taskbar has its own search bar next to the menu button, so the menu shows only
+what it is for: favourites, all apps by category, places, and sleep, restart and shut down. It
+is Plasma's Application Launcher (Kickoff, from the plasma-desktop source of the version named
+in the PKGBUILD), with these changes:
+
+  - no search field at the top of the menu, and typing in the open menu does not start a
+    search; the arrow keys move through the apps, and the menu opens on its list;
+  - the words of the menu come from Plasma's own translations of the Application Launcher;
+  - it keeps the order of the favourites of the menu it replaces (choutesKickoffId, written by
+    the ChoutesOS taskbar script when it swaps the menus).
+
+Plasma builds its Application Launcher into a library, so its files cannot be changed on the
+computer; this is a separate widget made from the same files. When Plasma is updated to a
+version this menu was not made for, choutes-menu-check makes the widget use Plasma's own
+Application Launcher until a ChoutesOS update brings the menu for that version.
+
+  choutes-menu-make <plasma-desktop source> <output folder> <plasma version>
+
+Every change must match the source exactly; if it does not, the build stops.
+"""
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+src = Path(sys.argv[1]) / "applets/kickoff"
+out = Path(sys.argv[2])
+plasma = sys.argv[3]
+DOMAIN = "plasma_applet_org.kde.plasma.kickoff"
+
+ui = out / "contents/ui"
+config = out / "contents/config"
+ui.mkdir(parents=True)
+(ui / "code").mkdir()
+config.mkdir()
+
+qml = sorted(p.name for p in src.glob("*.qml") if p.name != "config.qml")
+for name in qml:
+    shutil.copy(src / name, ui / name)
+shutil.copy(src / "code/tools.js", ui / "code/tools.js")
+shutil.copy(src / "config.qml", config / "config.qml")
+shutil.copy(src / "main.xml", config / "main.xml")
+
+
+def edit(path, old, new, count=1):
+    text = path.read_text(encoding="utf-8")
+    if text.count(old) != count:
+        sys.exit(f"choutes-menu-make: text not found {count} time(s) in {path.name}:\n{old}")
+    path.write_text(text.replace(old, new), encoding="utf-8")
+
+
+# Plasma's translations of the Application Launcher (also for the menu of each app).
+edit(ui / "AbstractKickoffItemDelegate.qml",
+     "            i18n, //i18n() function callback\n",
+     f'            (text, ...args) => i18nd("{DOMAIN}", text, ...args), // callback for code/tools.js\n')
+CALL = re.compile(r"\bi18n(c|p|cp)?\(")
+for path in [ui / n for n in qml] + [config / "config.qml"]:
+    text = path.read_text(encoding="utf-8")
+    text = CALL.sub(lambda m: "i18nd" + (m.group(1) or "") + f'("{DOMAIN}", ', text)
+    path.write_text(text, encoding="utf-8")
+
+# The types of the folder, with the two singletons of the source (CMakeLists.txt).
+singletons = {"KickoffSingleton.qml", "ActionMenu.qml"}
+lines = []
+for name in qml:
+    kind = "singleton " if name in singletons else ""
+    lines.append(f"{kind}{name[:-4]} 1.0 {name}")
+(ui / "qmldir").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+# No search field: the search is the search bar of the taskbar. The field stays, hidden and
+# off, because the rest of the menu refers to it. A taskbar style without a search bar turns
+# it on (choutesSearchField, written by choutes-taskbar-style).
+header = ui / "Header.qml"
+edit(header,
+     "                PlasmaExtras.SearchField {\n"
+     "                    id: searchField\n"
+     "                    Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter\n"
+     "                    Layout.fillWidth: true\n"
+     "                    Layout.leftMargin: kickoff.backgroundMetrics.leftPadding\n"
+     "                    focus: true\n",
+     "                // ChoutesOS: no search field here; the search is the search bar of the taskbar\n"
+     "                // (a taskbar style without a search bar turns the field on).\n"
+     "                Item {\n"
+     "                    visible: !Plasmoid.configuration.choutesSearchField\n"
+     "                    Layout.fillWidth: true\n"
+     "                }\n"
+     "                PlasmaExtras.SearchField {\n"
+     "                    id: searchField\n"
+     "                    visible: Plasmoid.configuration.choutesSearchField\n"
+     "                    enabled: Plasmoid.configuration.choutesSearchField\n"
+     "                    Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter\n"
+     "                    Layout.fillWidth: Plasmoid.configuration.choutesSearchField\n"
+     "                    Layout.leftMargin: kickoff.backgroundMetrics.leftPadding\n"
+     "                    focus: Plasmoid.configuration.choutesSearchField\n"
+     "                    // ChoutesOS: the menu opens on its list, so the arrow keys move through it.\n"
+     "                    Connections {\n"
+     "                        target: kickoff\n"
+     "                        function onExpandedChanged() {\n"
+     "                            if (kickoff.expanded && kickoff.contentArea\n"
+     "                                    && !Plasmoid.configuration.choutesSearchField) {\n"
+     "                                kickoff.contentArea.forceActiveFocus(Qt.ShortcutFocusReason)\n"
+     "                            }\n"
+     "                        }\n"
+     "                    }\n")
+# Typing in the open menu does not go to the (hidden) search field.
+edit(header,
+     "            Keys.forwardTo: searchField.activeFocus ? null : searchField\n",
+     "            Keys.forwardTo: Plasmoid.configuration.choutesSearchField && !searchField.activeFocus\n"
+     "                ? searchField : []\n")
+edit(ui / "FullRepresentation.qml",
+     "        Keys.forwardTo: kickoff.searchField\n",
+     "        Keys.forwardTo: Plasmoid.configuration.choutesSearchField ? kickoff.searchField : []\n")
+
+# The order of the favourites of the menu this one replaced.
+edit(ui / "main.qml",
+     '            favoritesModel.initForClient("org.kde.plasma.kickoff.favorites.instance-" + Plasmoid.id)\n',
+     '            favoritesModel.initForClient("org.kde.plasma.kickoff.favorites.instance-"\n'
+     "                + (Plasmoid.configuration.choutesKickoffId || Plasmoid.id))\n")
+edit(config / "main.xml",
+     '        <entry name="icon" type="String">\n',
+     '        <!-- ChoutesOS: the id of the Application Launcher this menu replaced. -->\n'
+     '        <entry name="choutesKickoffId" type="String">\n'
+     "            <default></default>\n"
+     "        </entry>\n"
+     '        <!-- ChoutesOS: the search field of the menu, for taskbar styles without a search bar. -->\n'
+     '        <entry name="choutesSearchField" type="Bool">\n'
+     "            <default>false</default>\n"
+     "        </entry>\n"
+     '        <entry name="icon" type="String">\n')
+
+# The icon of the menu button is the ChoutesOS one, also after "Reset to default icon".
+edit(config / "main.xml",
+     "            <default>start-here-kde-symbolic</default>\n",
+     "            <default>choutes-start</default>\n")
+
+# Right-click on the menu button: quick links to the parts of the system, like the menu of the
+# start button on other systems, instead of the editing entries of the Application Launcher.
+# Edit Mode is not part of ChoutesOS: it is hidden and turned off again at once, whatever opens it.
+edit(ui / "main.qml",
+     """    Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: i18ndc("plasma_applet_org.kde.plasma.kickoff", "@action:inmenu launches kmenuedit", "Edit Applications…")
+            icon.name: "kmenuedit"
+            visible: Plasmoid.immutability !== PlasmaCore.Types.SystemImmutable
+            onTriggered: processRunner.runMenuEditor()
+        }
+    ]
+
+    Component.onCompleted: {
+        Plasmoid.activationTogglesExpanded = true
+    }
+""",
+     """    // ChoutesOS: the quick links of the right-click menu of the menu button.
+    function choutesRun(command) {
+        choutesRunner.connectSource(command + " # " + Date.now())
+    }
+    P5Support.DataSource {
+        id: choutesRunner
+        engine: "executable"
+        onNewData: (source, data) => disconnectSource(source)
+    }
+    Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Task Manager")
+            icon.name: "utilities-system-monitor"
+            onTriggered: kickoff.choutesRun("kstart --application org.choutes.taskmanager")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Settings")
+            icon.name: "preferences-system"
+            onTriggered: kickoff.choutesRun("kstart --application systemsettings")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Files")
+            icon.name: "system-file-manager"
+            onTriggered: kickoff.choutesRun("kstart --application org.kde.dolphin")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Terminal")
+            icon.name: "choutes-terminal"
+            onTriggered: kickoff.choutesRun("kstart --application choutes-terminal")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Software")
+            icon.name: "choutes-store"
+            onTriggered: kickoff.choutesRun("kstart --application choutes-store")
+        },
+        PlasmaCore.Action {
+            isSeparator: true
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Lock")
+            icon.name: "system-lock-screen"
+            onTriggered: kickoff.choutesRun("loginctl lock-session")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Sign Out")
+            icon.name: "system-log-out"
+            onTriggered: kickoff.choutesRun("qdbus6 org.kde.Shutdown /Shutdown logout")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Sleep")
+            icon.name: "system-suspend"
+            onTriggered: kickoff.choutesRun("systemctl suspend")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Restart")
+            icon.name: "system-reboot"
+            onTriggered: kickoff.choutesRun("qdbus6 org.kde.Shutdown /Shutdown logoutAndReboot")
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Shut Down")
+            icon.name: "system-shutdown"
+            onTriggered: kickoff.choutesRun("qdbus6 org.kde.Shutdown /Shutdown logoutAndShutdown")
+        },
+        PlasmaCore.Action {
+            isSeparator: true
+        },
+        PlasmaCore.Action {
+            text: i18nd("choutes-menu", "Desktop")
+            icon.name: "user-desktop"
+            onTriggered: kickoff.choutesRun("qdbus6 org.kde.kglobalaccel /component/kwin invokeShortcut 'Show Desktop'")
+        }
+    ]
+
+    // ChoutesOS: Edit Mode is not part of ChoutesOS. Its entry is hidden everywhere (desktop,
+    // widgets, panels) and it is turned off at once if a shortcut or anything else opens it.
+    readonly property var choutesCorona: Plasmoid.containment ? Plasmoid.containment.corona : null
+    function choutesNoEditMode() {
+        if (!choutesCorona) {
+            return
+        }
+        const action = choutesCorona.action("edit mode")
+        if (action) {
+            action.visible = false
+            action.enabled = false
+        }
+        if (choutesCorona.editMode) {
+            choutesCorona.editMode = false
+        }
+    }
+    onChoutesCoronaChanged: choutesNoEditMode()
+    Connections {
+        target: kickoff.choutesCorona
+        function onEditModeChanged() {
+            kickoff.choutesNoEditMode()
+        }
+    }
+
+    Component.onCompleted: {
+        Plasmoid.activationTogglesExpanded = true
+        // No editing entries on the menu button: no settings, alternatives or removal.
+        Plasmoid.removeInternalAction("configure")
+        Plasmoid.removeInternalAction("alternatives")
+        Plasmoid.removeInternalAction("remove")
+        choutesNoEditMode()
+    }
+""")
+edit(ui / "main.qml",
+     "import org.kde.plasma.private.kicker as Kicker\n",
+     "import org.kde.plasma.private.kicker as Kicker\n"
+     "import org.kde.plasma.plasma5support as P5Support\n")
+
+# The widget.
+meta = json.loads((src / "metadata.json").read_text(encoding="utf-8"))
+plugin = {k: v for k, v in meta["KPlugin"].items() if "[" not in k and k != "BugReportUrl"}
+plugin["Authors"] = plugin["Authors"] + [{"Email": "admin@choutes.com", "Name": "ChoutesOS"}]
+plugin.update({
+    "Id": "org.choutes.menu",
+    "Name": "ChoutesOS Menu",
+    "Description": "Favourites, all apps by category, places and power; the search is the search bar of the taskbar",
+    "Icon": "choutes-start",
+    "License": "GPL-2.0-or-later",
+    "Version": plasma,
+    "Website": "https://choutes.com",
+    "EnabledByDefault": True,
+})
+meta = {
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": plugin,
+    "X-Plasma-API-Minimum-Version": meta["X-Plasma-API-Minimum-Version"],
+    "X-Plasma-Provides": meta["X-Plasma-Provides"],
+    # The Plasma version this menu was made for (choutes-menu-check).
+    "X-Choutes-Plasma": ".".join(plasma.split(".")[:2]),
+}
+(out / "metadata.json").write_text(json.dumps(meta, indent=4) + "\n", encoding="utf-8")
+print(f"choutes-menu-make: org.choutes.menu from Plasma {plasma}, {len(qml)} files")

@@ -1,0 +1,6 @@
+#!/bin/sh
+# ChoutesOS Task Manager (Ctrl+Shift+Esc): the Task Manager of ChoutesOS (package choutes-task-manager),
+# in place of Mission Center: processes, performance of the processor, memory, disks, network and
+# graphics, startup apps, users, details and services.
+# A second start brings the open window to the front.
+exec /usr/bin/choutes-task-manager "$@"

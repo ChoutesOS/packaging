@@ -1,0 +1,78 @@
+# Maintainer: ChoutesOS <admin@choutes.com>
+#
+# Task Manager of ChoutesOS (Ctrl+Shift+Esc): the Task Manager of the ChoutesOS apps
+# (github.com/ChoutesOS/apps, folder taskmanager), drawn with the ChoutesOS UI module
+# (github.com/ChoutesOS/ui), both from the commits pinned below. GPL-3.0-or-later; the
+# licence files and the credit for the original work (CREDITS.md) ship with the package.
+# Only the Task Manager is built, and the UI module stays private to it in
+# /usr/lib/choutes-task-manager/qml. Ctrl+Shift+Esc itself is set by choutes-app-base, whose
+# wrapper starts /usr/bin/choutes-task-manager.
+pkgname=choutes-task-manager
+pkgver=2026.12.25
+pkgrel=1
+_apps=017c5d4d7b1cf16b92280c9a659f65d0bb50b26c
+_ui=9b94633d17540a4cfe95fa2772d63f7398bc60c8
+pkgdesc='Task Manager of ChoutesOS: processes, performance, startup apps, users, details and services'
+arch=('x86_64')
+url='https://github.com/ChoutesOS/apps'
+license=('GPL-3.0-or-later' 'LGPL-2.1-or-later' 'CC0-1.0')
+depends=('gcc-libs'
+         'glibc'
+         'hicolor-icon-theme'
+         'kconfig'
+         'kdbusaddons'
+         'ki18n'
+         'kirigami'
+         'kwindowsystem'
+         'polkit'
+         'qt6-base'
+         'qt6-declarative'
+         'systemd')
+optdepends=('hwdata: graphics card names'
+            'kde-cli-tools: open a program from the Run box')
+makedepends=('cmake' 'extra-cmake-modules' 'gettext' 'git' 'ninja' 'python' 'qt6-shadertools')
+# the same app under the name of the ChoutesOS apps package
+provides=('choutes-taskmanager')
+conflicts=('choutes-taskmanager')
+replaces=('choutes-taskmanager')
+source=("apps::git+https://github.com/ChoutesOS/apps.git#commit=${_apps}"
+        "ui::git+https://github.com/ChoutesOS/ui.git#commit=${_ui}")
+sha256sums=('SKIP'
+            'SKIP')
+
+prepare() {
+  cd apps
+  # Only the Task Manager of these apps.
+  sed -i '/^choutes_add_app(/{/^choutes_add_app(taskmanager /!d}' CMakeLists.txt
+  grep -c '^choutes_add_app(' CMakeLists.txt | grep -qx 1 || { echo "CMakeLists.txt of the apps changed" >&2; return 1; }
+  # The UI module is private to this app.
+  sed -i 's#^    QQmlApplicationEngine engine;$#&\n    engine.addImportPath(QStringLiteral("/usr/lib/choutes-task-manager/qml"));#' taskmanager/src/main.cpp
+  grep -qF '/usr/lib/choutes-task-manager/qml' taskmanager/src/main.cpp || { echo "import path not added" >&2; return 1; }
+}
+
+build() {
+  cmake -S ui -B build-ui -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DKDE_INSTALL_QMLDIR=lib/choutes-task-manager/qml \
+    -DBUILD_TESTING=OFF
+  cmake --build build-ui
+  cmake -S apps -B build-apps -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_TESTING=OFF
+  cmake --build build-apps
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install build-ui
+  DESTDIR="${pkgdir}" cmake --install build-apps
+  # the name Ctrl+Shift+Esc and Settings start it by
+  ln -s choutes-taskmanager "${pkgdir}/usr/bin/choutes-task-manager"
+  install -Dm644 apps/LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 apps/CREDITS.md "${pkgdir}/usr/share/licenses/${pkgname}/CREDITS.md"
+  cp -a apps/LICENSES "${pkgdir}/usr/share/licenses/${pkgname}/"
+  [[ -x "${pkgdir}/usr/bin/choutes-taskmanager" ]] || { echo "choutes-taskmanager not installed" >&2; return 1; }
+  [[ -f "${pkgdir}/usr/share/applications/org.choutes.taskmanager.desktop" ]] || { echo "desktop file not installed" >&2; return 1; }
+  [[ -f "${pkgdir}/usr/lib/choutes-task-manager/qml/org/choutes/ui/qmldir" ]] || { echo "UI module not installed" >&2; return 1; }
+}

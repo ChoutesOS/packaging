@@ -1,0 +1,1022 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+pkgname=choutes-plasma-theme
+pkgver=0.21.1
+pkgrel=4
+_assets=0.7.0
+_extras=0.11.0
+_glass=1.0.0
+# The Application Launcher of this Plasma version is the base of the ChoutesOS menu.
+_plasma=6.8.2
+pkgdesc='ChoutesOS global themes (Dark and Light): colours, Plasma style, icons, sounds, fonts, login and lock screens, panel layout, and Terminal profile'
+arch=('any')
+url='https://choutes.com'
+license=('GPL-3.0-or-later' 'custom:Choutes-Artwork')
+# Earlier name of this package; computers that have it get this one instead.
+conflicts=('choutesos-plasma-theme')
+replaces=('choutesos-plasma-theme')
+install=choutes-plasma-theme.install
+depends=('breeze' 'choutes-branding' 'choutes-wallpapers>=5.2.0' 'inter-font' 'choutes-terminal'
+         'choutes-motion>=1.1.0' 'choutes-decoration>=1.1.0' 'ocean-sound-theme' 'papirus-icon-theme' 'plasma-workspace' 'python' 'sddm' 'ttf-jetbrains-mono'
+         'choutes-music-widgets' 'choutes-polkit-agent' 'systemd' 'qt6-multimedia-ffmpeg')
+makedepends=('git' 'gtk-update-icon-cache' 'qt6-declarative')
+backup=('etc/xdg/kdeglobals' 'etc/xdg/kcminputrc' 'etc/xdg/kscreenlockerrc'
+        'etc/xdg/konsolerc' 'etc/xdg/plasmarc' 'etc/xdg/breezerc'
+        'etc/xdg/plasma_workspace.notifyrc' 'etc/sddm.conf.d/10-choutes.conf' 'etc/sddm.conf.d/20-choutes-sessions.conf')
+_fluent_commit=c8a244f571ef8fb47812bdc9dbce76546cedce69  # Fluent-icon-theme 2026-08-31
+source=("${pkgname}-assets-${_assets}.tar.gz"
+        "${pkgname}-extras-${_extras}.tar.gz"
+        'kwinrc'
+        "Fluent-icon-theme::git+https://github.com/vinceliuice/Fluent-icon-theme.git#commit=${_fluent_commit}"
+        'ChoutesLight.colors'
+        'light-preview.png'
+        'light-fullscreenpreview.jpg'
+        'dark-preview.png'
+        'dark-fullscreenpreview.jpg'
+        'choutes-menu.svg'
+        'choutes-start.svg'
+        'sddm-background-light.jpg'
+        'sddm-background-light-blur.jpg'
+        'sddm-Main.qml'
+        'sddm-Avatar.qml'
+        'sddm-Tip.qml'
+        'sddm-Glass.qml'
+        'sddm-GlassCard.qml'
+        'sddm-Weather.qml'
+        'sddm-Glyph.qml'
+        'sddm-Network.qml'
+        'sddm-Battery.qml'
+        'sddm-BatteryIcon.qml'
+        'sddm-metadata.desktop'
+        'sddm-theme.conf'
+        'sddm-preview.png'
+        'sddm-background.jpg'
+        'sddm-background-blur.jpg'
+        'choutes-session.desktop'
+        '20-choutes-sessions.conf'
+        'splash-Splash.qml'
+        'splash-preview-dark.png'
+        'splash-preview-light.png'
+        'logout-ChoutesLogout.qml'
+        'logout-ChoutesLogoutState.js'
+        'choutes-logout-build'
+        'choutes-logout.hook'
+        'choutes-logout-remove.hook'
+        'choutes-splash-on.sh'
+        'layout.js'
+        'choutes-weather.js'
+        'choutes-taskbar.js'
+        'plasma-update-0.19.6.js'
+        'plasma-update-0.21.1.js'
+        "plasma-desktop-${_plasma}.tar.gz::https://github.com/KDE/plasma-desktop/archive/refs/tags/v${_plasma}.tar.gz"
+        'choutes-menu-make'
+        'choutes-menu-check'
+        'choutes-menu.hook'
+        'choutes-desktop-names'
+        'choutes-desktop-names.hook'
+        'choutes-taskbar-styles.js'
+        'choutes-taskbar-style'
+        'klassyrc-classic'
+        'klassyrc-seven'
+        'klassyrc-dock'
+        'klassyrc-side'
+        "${pkgname}-glass-${_glass}.tar.gz"
+        'plasma-update.js'
+        'plasma-update-0.8.1.js'
+        'plasma-update-0.9.0.js'
+        'plasma-update-0.10.0.js'
+        'plasma-update-0.19.0.js'
+        'plasma-update-wallpapers-5.2.0.js'
+        'choutes-accent-sync'
+        'choutes-lockscreen-build'
+        'lockscreen-ChoutesLock.qml'
+        'lockscreen-ChoutesCaps.qml'
+        'lockscreen-ChoutesLockSide.qml'
+        'lockscreen-ChoutesLockMedia.qml'
+        'choutes-lock-notify'
+        'choutes-lock-notify.service'
+        'choutes-lockscreen.hook'
+        'choutes-lockscreen-remove.hook'
+        'choutes-favorites-fix'
+        'choutes-favorites.sh'
+        'choutes-weather'
+        'choutes-weather-widget'
+        'weather-main.qml'
+        'weather-configGeneral.qml'
+        'weather-config.qml'
+        'weather-main.xml'
+        'weather-metadata.json'
+        'clipboard-main.qml'
+        'clipboard-metadata.json'
+        'animated-main.qml'
+        'animated-rest.js'
+        'animated-main.xml'
+        'animated-config.qml'
+        'animated-metadata.json'
+        'choutes-weather.service'
+        'choutes-weather.timer'
+        'choutes-greeter-sync'
+        'choutes-greeter-sync.service'
+        'choutes-greeter-sync.path'
+        'choutes-greeter-notify.service'
+        'choutes-greeter-notify.path'
+        'choutes-accent-folders'
+        'choutes-scheme-refresh'
+        'choutes-plasma-theme-overlay-0.18.0.tar.gz'
+        'choutes-rounded-corners.kwinrc'
+        'choutes-app-icons.py'
+        'choutes-sounds-fix'
+        'choutes-sounds.sh'
+        'choutes-system-sounds.conf')
+sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
+            '9e97e11e572ed24700ad47779405c19c89c9447e52538553a5c9fdaab5c1b27e'
+            '15aa9e0e21e53f8f4cccd93865434d62a339a27b1a78066b812b8e1e62b5415f'
+            'SKIP'
+            'ce240e7b66d01aa0a16a649f138ea6ae5d6089cef554b6da0d04fef88fd857e3'
+            '55de9f52fe9dedf89d215451954a8b00385f7d120e5f3e91331113380b478f62'
+            '2b213cb5e7ff65912b9f493ea79366fa1b01f56f48818a7350e215eea6b66615'
+            'f4bb18a10f10be7aae622a453b6d5faf663ff35a5cd867a6bf6810ff72958be0'
+            '1b909f1f3030348f84bf67b057fb3774cfa6fa0e8303ae8b43807a33c397a077'
+            '1c0e906ca29f2ed65d28326f09a409ed63de349ed901a5624a4798f62fd7ebe9'
+            'e4124773b3347b47c92a1788c7d4a9c18d5259f0a77b2d343418d762f7cb2cd0'
+            '9cb526ad674c2ea1844f87c754276f9d1a22f5770ff6285871be1738def72419'
+            '93cb71e783ce38b62e7827ef9272324ed5a9bc7066990574a1fcbfa001ee2f76'
+            '4f680c6e8c17394cf4db05b3f72b3c5480c87fb028de16edf7fcb6cd9dd815e0'
+            'c4d523d3e3342b8b331b30668d426f4a59d78bb02ffce1f2dd404349c5d0b110'
+            'ae39bd26823dd84dd1ed162d81c31022a5237cb813d553a92affd0f9782f921e'
+            'a67384b7917d26c02b0bef0182274d073d3d9c95828a5abe7cdbb6e18728d6a7'
+            '625e6a9526fb0e7cb90705c7fe9a1e4e7c0c98bdf2b576171db72f706fe30a7e'
+            '7b746140c58866cde0d19d8a0a60b3e4cc97063ca9738b05029e30834eb2aef9'
+            'e4555805200f44831d18b7237e87bac5e5fd8e5cb587aaf2150aecff607f73f0'
+            '82d3085ea581066f577ad74970d2bbf625707757d1332d22c1165a9f0bc3af4a'
+            '1659d9f6f12722236014ccdac455815e6ef03929005055f8c04a055491128b38'
+            'b8913337254f5ee7226033f172e174d5790883ca6cfce7bdd68b987ba97d1461'
+            'ea851fa091d5c1de225f33069a140f544902d36b76335fcfb02fb2eef8085c34'
+            '367803295bcc41f8c841fc2a5c1be4e80cf523d5bd58667549a1dc8b2c2e93ca'
+            '0a98937fcd0803a0476e2032770af644ad5b504d653ec7883ef906e2ad1cf9c8'
+            'd6eb01f11a59eb5b6fbdbf14aaf1c76943f81868f1e9dbbfd30814c6edba7f11'
+            '69acb9704058fa04dfe81dd44b809e33eec78f01419c243b4be6a62df4ce2607'
+            'c11ec85107d7d964b8d503e91b12860caf11b590193a583b9bc6cea3c9d187a2'
+            '88e05043900aad1b83390bc8b8ea0215526afec0c9a5d72308e07f598a7684b1'
+            'f920d0f7bec0b535f8e373eeb6a076d48b9479064d060f1178f117738ead1057'
+            '99470068c81f0d6b6a7e9af602ff13131a29b897de4b3d9a3051a4f6bc3627b1'
+            'aa851706bd233295b18299e7d49813041abfa47c9caadac43e6e24c3947fd72a'
+            'ea6d4b559495e934d58b139655c7e64f3f3645ed5e09ccb05c45421654e3fd36'
+            'baff8e2c79e05c6341a60b18a3892d345a85cc31772f5c68fe3912ed670020c9'
+            '33f35ed2a2275bf898275f25882677126ab9866462d6d1fa8d9b43e0725ae77f'
+            'e3083e3a7d65c30402e6cb966994b90dd90756776649dc6690af7c7dbb28bc71'
+            '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
+            '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
+            'ddadb4bda3be09a425bac28e12a9baac4bb42f2cd68ade2ec601a9ca9c81db87'
+            '78d2e1e9ee3d11b32df4e38413aa53933bb812fae9e7b300589d4af90826d6c7'
+            '31b5465a7cfebd4f9d14d3edb51bfbc3b9aad8fd00ba07e197206d230c5dd018'
+            '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
+            '6fd3d8db61877944082bc312dd0fa814b64dd74d761bded3f202629a339bcb29'
+            '2f9f697bb669f16fd9c3d34d33f0ccdd32479297e893bc64a1a43b702ab0beba'
+            'c07e3782b0ee6f18e797875c5034f8a45d67693e275d56a36f1af15bdfbbf86a'
+            '9dc0c2ac0d75ffa51d68160b0285a0abeadd10ad26e5ce2b70e547b4c6010f0e'
+            'b15aa81e0ea23584312be600b9a419f77dce82c9fc2a723086e3ac2a2aa23e7c'
+            '869f255eaf9fcd7ca1de315493c294f207fdabc650ab4915831576069d9d5390'
+            'ef6e1baae770ca255f937801de2ce5163b05acf15b68ee472878a91ad1479e41'
+            'd71848d6d542f0e90d1d4285502be58b3db707dc8ad1dbef4ec2d54d51c62b67'
+            '735158c6771f50a97343991e2f2e49243215524e4d13df21752a1b0ccf86d4bf'
+            'a01e96a43dcc68d46483df30f0cf29d610c2ecfe8fec22384456acd40953604a'
+            'a52a0180bafc9d32039e335a639b3045900308ab61109b80c4fa6b242b89017f'
+            '33ea62f65df67e6caca953fd377bf73573342375ffe013520f070384c5dabec7'
+            '82aff080464d72401537aa2c234eabffc678898d3f62685a7392886b08227646'
+            'a97f3daac29988a2c4369b4a36cb77bf47554765428430bb6b932b06960277a6'
+            'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
+            '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
+            'f5537389a9cdc77bdb2dd5c8faf7aa00cfaf2fd5bf46eb3f56f2a6f80cc348ba'
+            'ce4e223aac6b199c4c4ffa98551cc4eae34cba3a1e2ac3d1d5b23d74d4a73233'
+            '980d1a90825347be94137bf7d51a8c41598ebda98cc152ea208d1371c7bb2274'
+            'e2a8e6d033f17246e3544862fa241d43d756362a8df4e9f92b1825a33acd0532'
+            '09d2d18a6278bf99c84832b6678553121f8a82c047ef3d27e915c3a2ea399acc'
+            'bee295a7dd4804dd64951b37c4fa7d0d5fdcfbeb246560be074a42446a8d0133'
+            'c9b9cb9ac22fdfc0c58bddd9cacaba48c054bf800ec018327a818d0d8d6f4243'
+            '3e87d486311535159319b6d83c420fd5812fe02ca0b09082da7d07b5051d6434'
+            'c83944375b8b4d6d65ce4770b182fe9fa2d43eb06475f0e699d06877d401020d'
+            '520524038c943b129c2146206950828a73ea550b7a4c8fa755ec35cb3d19ec55'
+            '67ff652e1073d60df9ee274eac65c5a373ca068726202d3afe02fa15c5c57794'
+            '35cd0d441ee37709ba64fede7b3b1c3b56c8de2db44d4361b5cb0294a5fd8324'
+            '7952ccb2a9d5a3313629ed9b1963054d792c37ee2ba090e413006ced2fdef7ec'
+            '97442ba36302011ef5f9b6f046adaec650f2fd4dec8c6ae10f0c939161a64bc0'
+            'ebc3dd57c28888f4e8996df495f29a77dc9dc43beb1eb809c2e46d1f5706f645'
+            '0eddcfef0c169b9e39b4d37b91d0aeefd00659ea57481b0d3dfde97647afbec1'
+            '693e9370115cceb9465e0a3ee9f7da9fc351978ccd1d0d76f3ea18433da27207'
+            'b9edcb2ac35f71b9eb9e9139697430852af50c5b22feb37e49f7382440b60e35'
+            '0d4dc71b8e88635eaf9a0ee7825c5d4c713cb05ee6ad1570a222cdd5fb60ff38'
+            '347ea418be2c0822205fddd60d9aab4e21f7780b31bfeae97dee3d3002d32deb'
+            '55f21cf240276b7ecd43ed92a2734b233d14d3e8864f9f602592e1b8c6044b94'
+            '79dea37b6af0a00b2ff94396f8021280372b2d832ffcea5c1fdfc85a919f9891'
+            'b7711eda46406781a3ba19fce6e409235a1e38ced68a7a2ce16da709834561b7'
+            '02dd5ed56e9d811d5b818587a024a2a3e3e0e522382bfaaeb03338a5186f8b1d'
+            '5faae05f1d8b4127d19be2982114169e5cdcc9e31e34f0d67fb481d869c4b824'
+            'ec21d9543d68fd363e8bd6bc83a6be8e9e2f00801e7e2efb7f06ba71105a1e14'
+            'c24a3c4bef286b523d222dd4c6ce5660152fc80c0d58c2306191cfb49b2a184b'
+            '4304f3279bba433689971e3c1375191c1d7484597d571cb2a00ac740ce07efa7'
+            'd2fe8e4b520ba9676b7b7fa2388412304d7661c24f9998cab47cbd295340699f'
+            '7d6df75cc0af44c4b737fe2d8434cf35e37aef6f285cf4e798f243f1430284a8'
+            '0145674c3152ae5bdf4502a75ad119864174c09a2427e9079feaf6931f8c8445'
+            '62ba66fcdaef29ba65b860ba10e5d84454152f887a016a68c8a1cd064792c8a4'
+            '319f2a48ede5b41d7120efef03ee0009d56fdd8885080a3614670461ba98f944'
+            '21345b8e43a4957986537eb27df0eaa83404b0b4c8aa206bbab801f443f7ffb7'
+            '06a9d0e3f4140ca0849a54f3e0e6ec13a8fe666156c04cabb3033925aaa4e099'
+            '2f6435a46db7c2b22f28a24babc1c371fb3d593ca27e774a02a19e5420bf10da'
+            '4caa0f048ff216da81c3d8d38f57cb8673ee977b3e43b4c675cae8bd28756a38'
+            '9bb14741f305c0f58c3800a18d2c8fca8da477cbb80122d59711ed26678f872a'
+            '66df6985c6b495e28b3afe1d513f390a6cb09cfeda56aff2ca58d196058b729e'
+            'bbe5925c3f1d5a7f2ae6727f20fad441757a24a8ed2ef7b0ab7bf58a2e004eb8'
+            '27ed0c00ec1ac0ee69beb00dd226ca96102eaf64277699174d36e323397609a5'
+            '2fdec6990344c1c24b6f99a2f900c1bf149170b3aaacf45e1781279b52bede02'
+            '374686407ba95cbb6b583dabcba8309c1580365f2b5fe0678990036269ab3689'
+            '1a03dce67b2fc947a8ed13178ec03c083fa072b65eb024befef57707684ea693'
+            'e4bd96b5632395431a3c99d445299330cf859b9d0324f15ef7a6475981b0922f')
+
+package() {
+  # 0.18.0: window decoration (1 pixel border), start splash, sounds, launcher icon, Projects place icon, login and lock screen backgrounds (install-overlay.sh, at the end)
+  cd "${srcdir}/assets"
+  install -d "${pkgdir}/usr" "${pkgdir}/etc"
+  cp -a usr/. "${pkgdir}/usr/"
+  cp -a etc/. "${pkgdir}/etc/"
+
+  local extras="${srcdir}/extras"
+  local lnf_dark="${pkgdir}/usr/share/plasma/look-and-feel/org.choutes.desktop"
+
+  # Default wallpaper of the global themes, used wherever Plasma falls back to a default (new
+  # desktops, the first start wizard, the live session).
+  local defaults="${lnf_dark}/contents/defaults"
+  sed -i '/^\[Wallpaper\]/,/^$/d' "${defaults}"
+  # 0.19.1 (20 Dec 2026, Wafiq's choice): the new ChoutesOS wallpapers of choutes-wallpapers
+  # 5.2.0; Choutes Night is the default (ChoutesOS Light gets its pair, Choutes Day, below).
+  printf '\n[Wallpaper]\nImage=Choutes-Night\n' >> "${defaults}"
+  sed -i 's|^Image=file:///usr/share/wallpapers/Choutes-Contour-Black/.*|Image=file:///usr/share/wallpapers/Choutes/|' \
+    "${defaults}" "${pkgdir}/etc/xdg/kscreenlockerrc"
+  # The lock screen has the background of the ChoutesOS login screen (Choutes Night Lock).
+  python - "${defaults}" "${pkgdir}/etc/xdg/kscreenlockerrc" <<'PY'
+import sys
+image = "Image=file:///usr/share/sddm/themes/choutes/background.jpg"
+for path in sys.argv[1:]:
+    lines = open(path, encoding="utf-8").read().splitlines()
+    out, inside = [], False
+    for line in lines:
+        if line.startswith("["):
+            inside = "[Greeter][Wallpaper][org.kde.image][General]" in line
+        if inside and line.startswith("Image="):
+            line = image
+        out.append(line)
+    open(path, "w", encoding="utf-8").write("\n".join(out) + "\n")
+PY
+  grep -qx 'Image=file:///usr/share/sddm/themes/choutes/background.jpg' "${pkgdir}/etc/xdg/kscreenlockerrc" \
+    || { echo "the lock screen has not the background of the login screen" >&2; return 1; }
+  # Version 0.19.6: the clock and weather widget (choutes-weather.js) on the desktop, for new
+  # users (the layout) and for existing ones (an update script that Plasma runs once for every
+  # user). The taskbar stays the ChoutesOS bottom panel.
+  cat "${srcdir}/choutes-weather.js" "${srcdir}/choutes-taskbar.js" "${srcdir}/layout.js" \
+    > "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js"
+  chmod 644 "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js"
+  install -d "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates"
+  cat "${srcdir}/choutes-weather.js" "${srcdir}/choutes-taskbar.js" "${srcdir}/plasma-update-0.19.6.js" \
+    > "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.19.6.js"
+  chmod 644 "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.19.6.js"
+  # The ChoutesOS clock and weather widget.
+  install -d "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.weather"
+  cp -a "${srcdir}/plasmoids/org.choutes.weather/." "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.weather/"
+  # 0.21.1: the weather alone (the time and date are on the taskbar), fetched by weather-widget
+  # with a time limit, so a restart without network never leaves "Loading" on the desktop.
+  local weather="${pkgdir}/usr/share/plasma/plasmoids/org.choutes.weather"
+  install -Dm644 "${srcdir}/weather-metadata.json" "${weather}/metadata.json"
+  install -Dm644 "${srcdir}/weather-main.qml" "${weather}/contents/ui/main.qml"
+  install -Dm644 "${srcdir}/weather-configGeneral.qml" "${weather}/contents/ui/configGeneral.qml"
+  install -Dm644 "${srcdir}/weather-config.qml" "${weather}/contents/config/config.qml"
+  install -Dm644 "${srcdir}/weather-main.xml" "${weather}/contents/config/main.xml"
+  install -Dm755 "${srcdir}/choutes-weather-widget" "${pkgdir}/usr/lib/choutes/weather-widget"
+  # 0.21.1: the clipboard has no icon on the taskbar; its history opens with Win+V.
+  local clipboard="${pkgdir}/usr/share/plasma/plasmoids/org.choutes.clipboard"
+  install -Dm644 "${srcdir}/clipboard-metadata.json" "${clipboard}/metadata.json"
+  install -Dm644 "${srcdir}/clipboard-main.qml" "${clipboard}/contents/ui/main.qml"
+  # 2026.12.25: the lively wallpaper, a video (MP4, WebM) or an animated GIF of the user's own
+  # (adapted from the animated wallpaper by techoraye, GPL-3.0-or-later).
+  local animated="${pkgdir}/usr/share/plasma/wallpapers/org.choutes.animated"
+  install -Dm644 "${srcdir}/animated-metadata.json" "${animated}/metadata.json"
+  install -Dm644 "${srcdir}/animated-main.qml" "${animated}/contents/ui/main.qml"
+  install -Dm644 "${srcdir}/animated-rest.js" "${animated}/contents/ui/rest.js"
+  install -Dm644 "${srcdir}/animated-config.qml" "${animated}/contents/ui/config.qml"
+  install -Dm644 "${srcdir}/animated-main.xml" "${animated}/contents/config/main.xml"
+  # The ChoutesOS search bar of the taskbar.
+  install -d "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search"
+  cp -a "${srcdir}/plasmoids/org.choutes.search/." "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.search/"
+  # 0.21.1: the ChoutesOS menu (org.choutes.menu), Plasma's Application Launcher without its own
+  # search field, because the search bar of the taskbar is next to it (choutes-menu-make). The
+  # taskbar of every user gets it once (choutes-0.21.1.js); menu-check makes it use Plasma's own
+  # Application Launcher when Plasma is updated to a version it was not made for.
+  python3 "${srcdir}/choutes-menu-make" "${srcdir}/plasma-desktop-${_plasma}" \
+    "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.menu" "${_plasma}"
+  find "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.menu" -type d -exec chmod 755 {} +
+  find "${pkgdir}/usr/share/plasma/plasmoids/org.choutes.menu" -type f -exec chmod 644 {} +
+  install -Dm644 "${srcdir}/plasma-desktop-${_plasma}/LICENSES/GPL-2.0-or-later.txt" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-choutes-menu"
+  install -Dm755 "${srcdir}/choutes-menu-check" "${pkgdir}/usr/lib/choutes/menu-check"
+  install -Dm644 "${srcdir}/choutes-menu.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-menu.hook"
+  # The apps and notifications of the desktop with ChoutesOS names, for every user: the apps
+  # that come with it named by what they do (Terminal, Screenshot...), and no upstream names
+  # in the menu, the search or the notifications (made again by the hook after app changes).
+  install -Dm755 "${srcdir}/choutes-desktop-names" "${pkgdir}/usr/lib/choutes/desktop-names"
+  install -Dm644 "${srcdir}/choutes-desktop-names.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-desktop-names.hook"
+  # The five taskbar styles (Settings > Taskbar): each with its own taskbar, window decoration
+  # (Klassy presets by Paul A McAuley and its contributors, GPL) and accent colour.
+  local styles="${pkgdir}/usr/share/choutes/taskbar-styles"
+  install -d "${styles}"
+  cat "${srcdir}/choutes-taskbar.js" "${srcdir}/choutes-taskbar-styles.js" > "${styles}/styles.js"
+  chmod 644 "${styles}/styles.js"
+  for _style in classic seven dock side; do
+    install -Dm644 "${srcdir}/klassyrc-${_style}" "${styles}/klassyrc-${_style}"
+  done
+  install -Dm755 "${srcdir}/choutes-taskbar-style" "${pkgdir}/usr/lib/choutes/taskbar-style"
+  # About this computer names ChoutesOS, with its logo and website.
+  printf '[General]\nName=ChoutesOS\nLogoPath=/usr/share/pixmaps/choutes.svg\nWebsite=https://choutes.com\n' \
+    | install -Dm644 /dev/stdin "${pkgdir}/etc/xdg/kcm-about-distrorc"
+  cat "${srcdir}/choutes-taskbar.js" "${srcdir}/plasma-update-0.21.1.js" \
+    > "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.21.1.js"
+  chmod 644 "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.21.1.js"
+  grep -q 'org.choutes.menu' "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
+    || { echo "the layout has not the ChoutesOS menu" >&2; return 1; }
+  # The ChoutesOS Plasma style becomes rust-glass (scripts/glass-plasma-style/make.py): the
+  # taskbar, menus, pop-ups, notifications, tooltips and widgets are glass panes with round
+  # corners, a light rim above and a ChoutesOS purple one below. Its colours now come from
+  # the colour scheme, so the same style serves ChoutesOS Dark and ChoutesOS Light.
+  local style="${pkgdir}/usr/share/plasma/desktoptheme/choutes"
+  cp -a "${srcdir}/glass/." "${style}/"
+  rm -f "${style}/colors"
+  [[ -f "${style}/translucent/dialogs/background.svg" && -f "${style}/widgets/panel-background.svg" ]] \
+    || { echo "the glass Plasma style is incomplete" >&2; return 1; }
+  grep -q 'org.choutes.weather' "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
+    || { echo "the layout has not the weather widget" >&2; return 1; }
+  # Plasma runs this once for every user after the update: desktops with the ChoutesOS Contour
+  # wallpaper get the wallpaper that follows light and dark, and the menu more favourites.
+  install -Dm644 "${srcdir}/plasma-update.js" \
+    "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.8.0.js"
+  # Version 0.8.1: Breeze window decoration again, and the App Store on the panel and in the
+  # favourites instead of Bazaar and Software Update.
+  install -Dm644 "${srcdir}/plasma-update-0.8.1.js" \
+    "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.8.1.js"
+  # Version 0.9.0: the bottom panel follows the size of the screen (smaller on small screens).
+  install -Dm644 "${srcdir}/plasma-update-0.9.0.js" \
+    "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.9.0.js"
+  # Version 0.10.0 (ChoutesOS 2026.11.07): Konsole is no longer pinned to the panel; the
+  # favourites of the menu are fewer (favorites-fix, before Plasma starts).
+  install -Dm644 "${srcdir}/plasma-update-0.10.0.js" \
+    "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.10.0.js"
+  # Version 0.19.0 (pack 264): the task manager gets the ChoutesOS icons again (computers
+  # updated from 2026.11.14 and 2026.11.21 kept old ones).
+  install -Dm644 "${srcdir}/plasma-update-0.19.0.js" \
+    "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.19.0.js"
+  # 0.19.1: desktops and lock screens that showed a ChoutesOS or KDE wallpaper of the system
+  # get Choutes Night, the same on every computer; pictures of the user are never changed.
+  install -Dm644 "${srcdir}/plasma-update-wallpapers-5.2.0.js" \
+    "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-wallpapers-5.2.0.js"
+  grep -q 'konsole' "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
+    && { echo "Konsole is still pinned or a favourite" >&2; return 1; }
+
+  # Lock screen: the screen of the ChoutesOS login screen, laid over the lock screen of the
+  # installed Plasma, which still checks the password (lockscreen-build, run by
+  # choutes-lockscreen.hook after every update of Plasma). Its settings, the computer name,
+  # and the version come from greeter-sync (/var/lib/choutes/lockscreen).
+  install -Dm755 "${srcdir}/choutes-lockscreen-build" "${pkgdir}/usr/lib/choutes/lockscreen-build"
+  install -Dm644 "${srcdir}/lockscreen-ChoutesLock.qml" "${pkgdir}/usr/share/choutes/lockscreen/ChoutesLock.qml"
+  install -Dm644 "${srcdir}/lockscreen-ChoutesCaps.qml" "${pkgdir}/usr/share/choutes/lockscreen/ChoutesCaps.qml"
+  # On the right of the lock screen: the music that plays and the latest notifications, which
+  # choutes-lock-notify (a service of every user, started with Plasma) keeps for it.
+  install -Dm644 "${srcdir}/lockscreen-ChoutesLockSide.qml" "${pkgdir}/usr/share/choutes/lockscreen/ChoutesLockSide.qml"
+  install -Dm644 "${srcdir}/lockscreen-ChoutesLockMedia.qml" "${pkgdir}/usr/share/choutes/lockscreen/ChoutesLockMedia.qml"
+  install -Dm755 "${srcdir}/choutes-lock-notify" "${pkgdir}/usr/lib/choutes/lock-notify"
+  install -Dm644 "${srcdir}/choutes-lock-notify.service" "${pkgdir}/usr/lib/systemd/user/choutes-lock-notify.service"
+  install -d "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants"
+  ln -s ../choutes-lock-notify.service "${pkgdir}/usr/lib/systemd/user/plasma-workspace.target.wants/choutes-lock-notify.service"
+  install -d -m755 "${pkgdir}/var/lib/choutes/lockscreen"
+  install -Dm644 "${srcdir}/choutes-lockscreen.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-lockscreen.hook"
+  install -Dm644 "${srcdir}/choutes-lockscreen-remove.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-lockscreen-remove.hook"
+  grep -q '@INFO@' "${pkgdir}/usr/share/choutes/lockscreen/ChoutesLock.qml" || { echo "the lock screen has no place for its settings" >&2; return 1; }
+  # Once for every user, before Plasma starts: the favourites of the menu name Helium and
+  # Dolphin by their own launchers instead of "preferred://", which showed Helium twice.
+  install -Dm755 "${srcdir}/choutes-favorites-fix" "${pkgdir}/usr/lib/choutes/favorites-fix"
+  install -Dm644 "${srcdir}/choutes-favorites.sh" "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-favorites.sh"
+  # 0.21.1-2: once for every user, before Plasma starts, the sounds of the system (start,
+  # sign out, restart, notifications) are switched on again with the ChoutesOS sound theme
+  # where the account had them off, named a sound theme that is not installed, or kept its
+  # own copy of the events without sound; in the background, the volume of the system
+  # sounds ("Notification sounds", media.role=event) when it was muted or at zero.
+  install -Dm755 "${srcdir}/choutes-sounds-fix" "${pkgdir}/usr/lib/choutes/sounds-fix"
+  install -Dm644 "${srcdir}/choutes-sounds.sh" "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-sounds.sh"
+  # 0.21.1-3: the system sounds follow the output in use; a system sound once moved to another
+  # output (HDMI) no longer stays there after a restart while music plays on the speakers.
+  install -Dm644 "${srcdir}/choutes-system-sounds.conf" "${pkgdir}/usr/share/wireplumber/wireplumber.conf.d/50-choutes-system-sounds.conf"
+  grep -q 'preferred://' "${lnf_dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
+    && { echo "the panel layout still uses preferred:// favourites" >&2; return 1; }
+  # Window decoration: set to the ChoutesOS one further below (choutes-decoration).
+  grep -qx 'library=org.kde.breeze' "${defaults}" || { echo "the global theme has no window decoration to replace" >&2; return 1; }
+
+  # Sounds: a complete modern ChoutesOS set for every event of KDE (the names of the
+  # freedesktop sound theme), including the sample of System Settings (theme-demo). Nothing
+  # falls back to Ocean any more.
+  local sounds="${pkgdir}/usr/share/sounds/choutes"
+  rm -f "${sounds}"/stereo/*
+  # The modern sounds of 2026.11.06 and 2026.11.07 (the glass and mallet tones of the first
+  # 2026.11.13 test images were too much like bells).
+  install -m644 "${extras}"/sounds/*.oga "${sounds}/stereo/"
+  install -Dm644 "${srcdir}/kwinrc" "${pkgdir}/etc/xdg/kwinrc"
+  printf '[Sound Theme]\nName=Choutes\nComment=Modern ChoutesOS system sounds\nInherits=freedesktop\nDirectories=stereo\n\n[stereo]\nOutputProfile=stereo\n' \
+    > "${sounds}/index.theme"
+
+  # Login splash (0.19.1): "Welcome" under a turning ring in the accent colour, over the blurred
+  # picture of the login screen, with its picture for System Settings (previews/splash.png).
+  rm -rf "${lnf_dark}/contents/splash"
+  install -Dm644 "${srcdir}/splash-Splash.qml" "${lnf_dark}/contents/splash/Splash.qml"
+  install -m644 "${srcdir}/splash-preview-dark.png" "${lnf_dark}/contents/previews/splash.png"
+  install -m644 "${srcdir}/dark-preview.png" "${lnf_dark}/contents/previews/preview.png"
+  install -m644 "${srcdir}/dark-fullscreenpreview.jpg" "${lnf_dark}/contents/previews/fullscreenpreview.jpg"
+  install -Dm644 LICENSE-ARTWORK "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-ARTWORK"
+
+  # Login screen: the ChoutesOS theme of SDDM (/usr/share/sddm/themes/choutes) instead of
+  # Breeze: logo, clock, login card, user and session choice, network, battery, Sleep, Restart,
+  # and Shut Down, on Choutes Night Lock (dark) or Choutes Day Lock (light). Chosen in 10-choutes.conf; System Settings
+  # can still choose another theme.
+  local sddm_theme="${pkgdir}/usr/share/sddm/themes/choutes" file
+  install -d "${sddm_theme}"
+  for file in Main.qml Avatar.qml Tip.qml Glyph.qml Glass.qml GlassCard.qml Weather.qml Network.qml Battery.qml BatteryIcon.qml metadata.desktop theme.conf preview.png background.jpg background-blur.jpg; do
+    install -m644 "${srcdir}/sddm-${file}" "${sddm_theme}/${file}"
+  done
+  # Light and dark: the login screen uses the colours, the accent colour, and the clock
+  # format of the chosen user (copied by choutes-greeter-sync).
+  install -m644 "${srcdir}/sddm-background-light.jpg" "${sddm_theme}/background-light.jpg"
+  install -m644 "${srcdir}/sddm-background-light-blur.jpg" "${sddm_theme}/background-light-blur.jpg"
+  # The login and lock screens follow the Plasma settings of each user (12 or 24 hours, the
+  # time format of Region & Language, light or dark, accent colour): copied as root at boot,
+  # and by choutes-greeter-sync.path when a user logs in or changes them (a note of the
+  # user in /run/choutes-greeter), when an account is added, and when the language or the
+  # name of the computer change.
+  install -Dm755 "${srcdir}/choutes-greeter-sync" "${pkgdir}/usr/lib/choutes/greeter-sync"
+  install -Dm644 "${srcdir}/choutes-greeter-sync.service" "${pkgdir}/usr/lib/systemd/system/choutes-greeter-sync.service"
+  install -d "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants"
+  ln -s ../choutes-greeter-sync.service "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants/choutes-greeter-sync.service"
+  install -Dm644 "${srcdir}/choutes-greeter-sync.path" "${pkgdir}/usr/lib/systemd/system/choutes-greeter-sync.path"
+  ln -s ../choutes-greeter-sync.path "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants/choutes-greeter-sync.path"
+  # The weather under the clock of the login and lock screens (Open-Meteo, every 30 minutes;
+  # the place: /etc/choutes/weather.conf, otherwise the city of the time zone).
+  install -Dm755 "${srcdir}/choutes-weather" "${pkgdir}/usr/lib/choutes/weather"
+  install -Dm644 "${srcdir}/choutes-weather.service" "${pkgdir}/usr/lib/systemd/system/choutes-weather.service"
+  install -Dm644 "${srcdir}/choutes-weather.timer" "${pkgdir}/usr/lib/systemd/system/choutes-weather.timer"
+  install -d "${pkgdir}/usr/lib/systemd/system/timers.target.wants"
+  ln -s ../choutes-weather.timer "${pkgdir}/usr/lib/systemd/system/timers.target.wants/choutes-weather.timer"
+  install -Dm644 "${srcdir}/choutes-greeter-notify.service" "${pkgdir}/usr/lib/systemd/user/choutes-greeter-notify.service"
+  install -Dm644 "${srcdir}/choutes-greeter-notify.path" "${pkgdir}/usr/lib/systemd/user/choutes-greeter-notify.path"
+  install -Dm755 "${srcdir}/choutes-accent-folders" "${pkgdir}/usr/lib/choutes/accent-folders"
+  # Pack 264: the accent colour in every part of Plasma, also after a change between light and dark.
+  install -Dm755 "${srcdir}/choutes-accent-sync" "${pkgdir}/usr/lib/choutes/accent-sync"
+  install -Dm755 "${srcdir}/choutes-scheme-refresh" "${pkgdir}/usr/lib/choutes/scheme-refresh"
+  install -d "${pkgdir}/usr/lib/systemd/user/default.target.wants"
+  ln -s ../choutes-greeter-notify.path "${pkgdir}/usr/lib/systemd/user/default.target.wants/choutes-greeter-notify.path"
+  ln -s ../choutes-greeter-notify.service "${pkgdir}/usr/lib/systemd/user/default.target.wants/choutes-greeter-notify.service"
+  sed -i 's/^Current=.*/Current=choutes/' "${pkgdir}/etc/sddm.conf.d/10-choutes.conf"
+  grep -qx 'Current=choutes' "${pkgdir}/etc/sddm.conf.d/10-choutes.conf" || { echo "the login screen theme is not set" >&2; return 1; }
+  # The session of the login screen under the name ChoutesOS: the same session (and the same
+  # file name plasma.desktop, for automatic logins) as Plasma on Wayland.
+  install -Dm644 "${srcdir}/choutes-session.desktop" "${pkgdir}/usr/share/choutes/wayland-sessions/plasma.desktop"
+  install -Dm644 "${srcdir}/20-choutes-sessions.conf" "${pkgdir}/etc/sddm.conf.d/20-choutes-sessions.conf"
+
+  # Choutes-Cursors Modern Classic on the login screen (SDDM), set in every place the greeter reads:
+  # - zz-choutes-cursor.conf: read after every other file of /etc/sddm.conf.d (also
+  #   after kde_settings.conf of System Settings), so nothing replaces the cursor;
+  # - the environment of the greeter (XCURSOR_THEME, XCURSOR_SIZE);
+  # - the home folder of the greeter account (/var/lib/sddm): the "default" cursor theme
+  #   and the Plasma mouse settings, linked again at every start by systemd-tmpfiles.
+  # The system-wide default cursor (/usr/share/icons/default) belongs to the Arch Linux
+  # package default-cursors and is left alone; Plasma sessions use kcminputrc.
+  cat > "${pkgdir}/etc/sddm.conf.d/zz-choutes-cursor.conf" <<'EOF'
+# ChoutesOS: Choutes-Cursors Modern Classic on the login screen.
+[Theme]
+CursorTheme=Choutes-Cursors
+CursorSize=24
+
+[General]
+GreeterEnvironment=XCURSOR_THEME=Choutes-Cursors,XCURSOR_SIZE=24,QT_WAYLAND_SHELL_INTEGRATION=layer-shell,KWIN_DRM_PREFER_COLOR_DEPTH=24
+EOF
+  install -d "${pkgdir}/usr/share/choutes/sddm"
+  printf '[Icon Theme]\nName=Default\nComment=Choutes login screen cursor\nInherits=Choutes-Cursors\n' \
+    > "${pkgdir}/usr/share/choutes/sddm/index.theme"
+  printf '[Mouse]\ncursorTheme=Choutes-Cursors\ncursorSize=24\n' \
+    > "${pkgdir}/usr/share/choutes/sddm/kcminputrc"
+  install -d "${pkgdir}/usr/lib/tmpfiles.d"
+  cat > "${pkgdir}/usr/lib/tmpfiles.d/choutes-sddm-cursor.conf" <<'EOF'
+# ChoutesOS: Choutes-Cursors Modern Classic for the login screen (greeter account sddm).
+d  /var/lib/sddm/.icons                    0755 sddm sddm -
+d  /var/lib/sddm/.icons/default            0755 sddm sddm -
+L+ /var/lib/sddm/.icons/default/index.theme -   -    -    - /usr/share/choutes/sddm/index.theme
+d  /var/lib/sddm/.config                   0755 sddm sddm -
+L+ /var/lib/sddm/.config/kcminputrc        -   -    -    - /usr/share/choutes/sddm/kcminputrc
+EOF
+
+  # Icon theme (0.21.0): Fluent, rounded and modern, with folders in the ChoutesOS purple, and
+  # ChoutesOS's own application icons (choutes-app-icons.py) for the ChoutesOS apps and the
+  # everyday KDE apps: each a rounded tile with a glass light and a symbol for what the app does. Until 0.20
+  # the base was WhiteSur (macOS style). The Fluent installer builds the purple variant
+  # (Choutes-purple, its dark companion, and its light companion with dark panel icons, on the
+  # hidden shared bases .Choutes-base, .Choutes-dark-base and .Choutes-light-base); its folder
+  # colour is then replaced by the ChoutesOS purple. The theme names stay the same, so the
+  # settings of every account keep working.
+  local icons="${pkgdir}/usr/share/icons"
+  install -d "${icons}"
+  bash "${srcdir}/Fluent-icon-theme/install.sh" -d "${icons}" -n Choutes purple
+  # Applications keep their own icons where Fluent would replace them with an unrelated one.
+  find "${icons}" \( -name 'io.github.kolunmi.Bazaar.svg' -o -name 'Bazaar.svg' -o -name 'bazaar.svg' \) -delete
+  find "${icons}" -name icon-theme.cache -delete
+  local variant base="${icons}/Choutes-purple/scalable/places"
+  [[ -d "${base}" && -d "${icons}/Choutes-purple-dark" && -d "${icons}/Choutes-purple-light" ]] \
+    || { echo "the Fluent installer did not make the purple icons" >&2; return 1; }
+  # The Applications folder (folder-appimage, choutes-apps 5.5.11): Fluent's Applications folder.
+  [[ -f "$(readlink -f "${base}/folder-applications.svg")" ]] || { echo "no Applications folder" >&2; return 1; }
+  [[ -e "${base}/folder-appimage.svg" ]] || ln -s folder-applications.svg "${base}/folder-appimage.svg"
+  # The Faugus folder (folder-wine): Fluent has it only as the Wine file manager application;
+  # as a folder it is the Games folder, so it follows the accent colour too.
+  [[ -e "${base}/folder-wine.svg" ]] || ln -s folder-games.svg "${base}/folder-wine.svg"
+  # Folder icons only as folders (0.19.5-2): an icon theme may also have some folder names as
+  # application icons; Plasma looks in apps before places, so such a folder would not follow
+  # the accent colour. The application copy of a name that is also a folder goes.
+  local icon
+  while IFS= read -r -d '' icon; do
+    if [[ -e "${icon%/apps/*}/places/${icon##*/}" ]]; then
+      rm -f "${icon}"
+      echo "folder only as a folder: ${icon#"${icons}/"}"
+    fi
+  done < <(find "${icons}" -path '*/scalable/apps/*' -name 'folder*.svg' -print0)
+  # The ChoutesOS purple instead of Fluent's pink purple (the dark variant shares these folders).
+  grep -rqi '#dc63ee' "${base}" || { echo "Fluent's purple folders are missing" >&2; return 1; }
+  find "${base}" -type f -name '*.svg' -exec sed -i -e 's/#dc63ee/#9660f8/gI' {} +
+  for variant in Choutes-purple Choutes-purple-dark Choutes-purple-light; do
+    sed -i -e '/^Hidden=/d' -e '/^\[Icon Theme\]/a Hidden=true' "${icons}/${variant}/index.theme"
+  done
+  sed -i 's/^Name=.*/Name=Choutes Base/' "${icons}/Choutes-purple/index.theme"
+  sed -i 's/^Name=.*/Name=Choutes Base Dark/' "${icons}/Choutes-purple-dark/index.theme"
+  # Choutes-purple-light: the same icons with dark panel icons (network, sound, battery) for
+  # light panels; the base of ChoutesOS Light.
+  local base_light="${icons}/Choutes-purple-light"
+  [[ -d "${base_light}/22/panel" ]] || { echo "missing Choutes-purple-light" >&2; return 1; }
+  sed -i 's/^Name=.*/Name=Choutes Base Light/' "${base_light}/index.theme"
+  if grep -rlqi '#dedede' "${base_light}"/{16,22,24}/panel/; then
+    echo "Choutes-purple-light still has white panel icons" >&2; return 1
+  fi
+
+  local theme="${icons}/Choutes"
+  install -d "${theme}/scalable/apps"
+  cat > "${theme}/index.theme" <<'EOT'
+[Icon Theme]
+Name=Choutes
+Comment=Choutes icon theme, based on Fluent with ChoutesOS purple folders and ChoutesOS app icons
+Inherits=Choutes-purple-dark,Papirus-Dark,breeze-dark,hicolor
+Example=folder
+Directories=scalable/apps
+
+[scalable/apps]
+Context=Applications
+Size=48
+MinSize=16
+MaxSize=512
+Type=Scalable
+EOT
+  python "${srcdir}/choutes-app-icons.py" "${theme}/scalable/apps"
+  local name
+  # Dolphin is the purple folder (the accent themes give it the folder of their colour).
+  for name in org.kde.dolphin system-file-manager; do
+    ln -s ../../../Choutes-purple/scalable/places/folder.svg "${theme}/scalable/apps/${name}.svg"
+  done
+  install -Dm644 "${srcdir}/Fluent-icon-theme/COPYING" "${pkgdir}/usr/share/licenses/${pkgname}/COPYING.Fluent"
+  # What's New (choutes-apps) reads the Discord icon from the old WhiteSur path; keep it working.
+  install -d "${icons}/Choutes-purple/apps/scalable"
+  ln -s ../../scalable/apps/discord.svg "${icons}/Choutes-purple/apps/scalable/discord.svg"
+  [[ -e "${icons}/Choutes-purple/apps/scalable/discord.svg" ]] || { echo "the Discord icon for What's New is missing" >&2; return 1; }
+
+  # ChoutesOS Light icons: the light Fluent variant with the same purple folders and app icons.
+  local light_icons="${icons}/Choutes-Light"
+  install -d "${light_icons}/scalable/apps"
+  sed -e 's/^Name=Choutes$/Name=Choutes Light/' \
+      -e 's/^Comment=.*/Comment=Choutes light icon theme, based on Fluent with ChoutesOS purple folders and ChoutesOS app icons/' \
+      -e 's/^Inherits=.*/Inherits=Choutes-purple-light,Choutes-purple,Papirus,breeze,hicolor/' \
+    "${theme}/index.theme" > "${light_icons}/index.theme"
+  local file
+  for file in "${theme}"/scalable/apps/*.svg; do
+    ln -s "../../../Choutes/scalable/apps/${file##*/}" "${light_icons}/scalable/apps/${file##*/}"
+  done
+  [[ -f "${light_icons}/scalable/apps/choutes-store.svg" && -f "${light_icons}/scalable/apps/org.kde.dolphin.svg" ]] \
+    || { echo "the light icons have no ChoutesOS app icons" >&2; return 1; }
+  # The start menu logo: the purple ChoutesOS logo, the same on dark and light panels.
+  local menu_logo="${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-menu.svg"
+  install -m644 "${srcdir}/choutes-menu.svg" "${menu_logo}"
+  install -m644 "${srcdir}/choutes-menu.svg" "${light_icons}/scalable/apps/choutes-menu.svg"
+  grep -q '#6A2DEB' "${menu_logo}" || { echo "the start menu logo is not the purple logo" >&2; return 1; }
+  # 0.19.6: the menu button of the taskbar, four round glass tiles in the ChoutesOS purple.
+  install -m644 "${srcdir}/choutes-start.svg" "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-start.svg"
+
+  # Global themes: "ChoutesOS Dark" (the existing theme) and "ChoutesOS Light". Both are
+  # complete themes of their own; Plasma's day and night switching uses them as well.
+  local lnf="${pkgdir}/usr/share/plasma/look-and-feel"
+  local dark="${lnf}/org.choutes.desktop" light="${lnf}/org.choutes.light.desktop"
+  sed -i -e 's/"Name": "Choutes Project"/"Name": "ChoutesOS Dark"/' "${dark}/metadata.json"
+  cp -a "${dark}" "${light}"
+  sed -i -e 's/"Id": "org.choutes.desktop"/"Id": "org.choutes.light.desktop"/' \
+         -e 's/"Name": "ChoutesOS Dark"/"Name": "ChoutesOS Light"/' \
+         -e 's/"Description": "Dark global theme for Choutes Project"/"Description": "Light global theme for ChoutesOS"/' \
+    "${light}/metadata.json"
+  sed -i -e 's/^ColorScheme=ChoutesDark$/ColorScheme=ChoutesLight/' \
+         -e 's/^Theme=Choutes$/Theme=Choutes-Light/' \
+         -e '/^\[ksplashrc\]\[KSplash\]/,/^$/ s/^Theme=org.choutes.desktop$/Theme=org.choutes.light.desktop/' \
+         -e '/^\[Wallpaper\]/,/^$/ s/^Image=Choutes-Night$/Image=Choutes-Day/' \
+    "${light}/contents/defaults"
+  # Its own login splash: light background and the purple ChoutesOS mark.
+  sed -i 's/^    readonly property bool light: false$/    readonly property bool light: true/' "${light}/contents/splash/Splash.qml"
+  grep -qx '    readonly property bool light: true' "${light}/contents/splash/Splash.qml" || { echo "the light splash is not light" >&2; return 1; }
+  install -m644 "${srcdir}/splash-preview-light.png" "${light}/contents/previews/splash.png"
+  install -m644 "${srcdir}/light-preview.png" "${light}/contents/previews/preview.png"
+  install -m644 "${srcdir}/light-fullscreenpreview.jpg" "${light}/contents/previews/fullscreenpreview.jpg"
+  install -Dm644 "${srcdir}/ChoutesLight.colors" "${pkgdir}/usr/share/color-schemes/ChoutesLight.colors"
+  printf '\n[KDE]\nDefaultDarkLookAndFeel=org.choutes.desktop\nDefaultLightLookAndFeel=org.choutes.light.desktop\n' \
+    >> "${pkgdir}/etc/xdg/kdeglobals"
+  # 0.21.1: the apps use the ChoutesOS application style (choutes-decoration): rounder, roomier
+  # menus, like the rest of ChoutesOS. The icons are the ChoutesOS icons for everyone: the icon
+  # theme cannot be changed (choutes-favorites-fix puts back one chosen before).
+  sed -i 's/^widgetStyle=Breeze$/widgetStyle=Klassy/' "${pkgdir}/etc/xdg/kdeglobals" "${dark}/contents/defaults" "${light}/contents/defaults"
+  printf '\n[KDE Control Module Restrictions][$i]\nkcm_icons=false\n' >> "${pkgdir}/etc/xdg/kdeglobals"
+  grep -qx 'widgetStyle=Klassy' "${pkgdir}/etc/xdg/kdeglobals" || { echo "the application style is not set" >&2; return 1; }
+  # 2026.12.25: the file picker of every app (Open, Save, Upload) like the ChoutesOS Files app:
+  # a details list, the folder path as buttons, and the places on the left with small icons and
+  # their names in full. (File dialog settings adapted from techoraye's desktop defaults.)
+  printf '\n[KFileDialog Settings]\nView Style=Detail\nBreadcrumb Navigation=true\nShow Speedbar=true\nPlaces Icons Auto-resize=false\nPlaces Icons Static Size=16\nSpeedbar Width=200\nShow hidden files=false\nSort directories first=true\n' \
+    >> "${pkgdir}/etc/xdg/kdeglobals"
+  grep -qx 'Breadcrumb Navigation=true' "${pkgdir}/etc/xdg/kdeglobals" || { echo "the file picker is not set" >&2; return 1; }
+  # 2026.12.26: the terminal of ChoutesOS is Terminal (choutes-terminal), for Ctrl+Alt+T,
+  # "Open Terminal" in Files and every app that opens a terminal.
+  printf '\n[General]\nTerminalApplication=choutes-terminal\nTerminalService=choutes-terminal.desktop\n' \
+    >> "${pkgdir}/etc/xdg/kdeglobals"
+  # 0.21.1: no yearly request to donate from the desktop's own background service: ChoutesOS
+  # is its own desktop (the service reads kded5rc, later versions kded6rc).
+  for _kded in kded5rc kded6rc; do
+    printf '[Module-donationmessage]\nautoload=false\n' | install -Dm644 /dev/stdin "${pkgdir}/etc/xdg/${_kded}"
+  done
+  grep -qx 'widgetStyle=Klassy' "${light}/contents/defaults" || { echo "the light theme has not the application style" >&2; return 1; }
+  # Fail the build when the light theme does not differ from the dark one where it must.
+  grep -qx 'ColorScheme=ChoutesLight' "${light}/contents/defaults" || { echo "light colours not set" >&2; return 1; }
+  grep -qx 'Theme=Choutes-Light' "${light}/contents/defaults" || { echo "light icons not set" >&2; return 1; }
+  grep -q '"Name": "ChoutesOS Light"' "${light}/metadata.json" || { echo "light name not set" >&2; return 1; }
+  grep -qx 'Theme=org.choutes.light.desktop' "${light}/contents/defaults" || { echo "light splash not set" >&2; return 1; }
+  # ChoutesOS Light is light everywhere: the glass Plasma style follows the light colour
+  # scheme (panel, menus, and the light wallpaper follow it) and dark panel icons
+  # (Choutes-purple-light).
+  grep -qx 'name=choutes' "${light}/contents/defaults" || { echo "the light theme has not the glass panel" >&2; return 1; }
+  grep -qx 'Inherits=Choutes-purple-light,Choutes-purple,Papirus,breeze,hicolor' "${light_icons}/index.theme" \
+    || { echo "the light icons do not have dark panel icons" >&2; return 1; }
+
+  # Fail the build when a part of the new design is missing.
+  grep -qx 'library=org.kde.breeze' "${dark}/contents/defaults" || { echo "the global theme has no window decoration to replace" >&2; return 1; }
+  grep -qx 'Image=Choutes-Night' "${dark}/contents/defaults" || { echo "the wallpaper is not Choutes Night" >&2; return 1; }
+  grep -qx 'Image=Choutes-Day' "${light}/contents/defaults" || { echo "the light wallpaper is not Choutes Day" >&2; return 1; }
+  grep -q 'file:///usr/share/wallpapers/Choutes-Night/' "${dark}/contents/layouts/org.kde.plasma.desktop-layout.js" \
+    || { echo "new desktops do not get Choutes Night" >&2; return 1; }
+  if grep -rlE 'usr/share/wallpapers/Choutes/|backgrounds/choutes|org.kde.slideshow' "${pkgdir}/usr/share/plasma/look-and-feel" "${pkgdir}/etc/xdg"; then
+    echo "something still points to an old ChoutesOS wallpaper" >&2; return 1
+  fi
+  [[ -f "${dark}/contents/splash/Splash.qml" && -f "${light}/contents/splash/Splash.qml" ]] \
+    || { echo "a global theme has no login splash" >&2; return 1; }
+  local sound
+  for sound in theme-demo bell dialog-information dialog-warning dialog-error message-new-instant \
+               device-added device-removed battery-low complete desktop-login desktop-logout; do
+    [[ -f "${pkgdir}/usr/share/sounds/choutes/stereo/${sound}.oga" ]] || { echo "missing sound ${sound}" >&2; return 1; }
+  done
+  grep -q ocean "${pkgdir}/usr/share/sounds/choutes/index.theme" && { echo "the sounds still fall back to Ocean" >&2; return 1; }
+  [[ -f "${dark}/contents/previews/splash.png" && -f "${light}/contents/previews/splash.png" ]] || { echo "missing splash preview" >&2; return 1; }
+
+  # Fail the build instead of shipping blue folders.
+  local dark="${icons}/Choutes-purple-dark/scalable/places" target
+  for name in folder inode-directory user-home user-desktop folder-documents folder-download folder-games folder-appimage folder-projects folder-wine folder-vbox; do
+    target="$(readlink -f "${dark}/${name}.svg")"
+    [[ -f "${target}" ]] && grep -qi '#9660f8' "${target}" || { echo "${name} is not ChoutesOS purple" >&2; return 1; }
+  done
+
+  # Names shown in System Settings, Terminal, and the sound settings: ChoutesOS. The file
+  # names and the IDs stay the same, so the settings of existing users keep working.
+  sed -i -e 's/"Name": "Choutes Project Dark"/"Name": "ChoutesOS Dark"/' \
+         -e 's/"Description": "Dark global theme for Choutes Project"/"Description": "Dark global theme of ChoutesOS"/' \
+         -e 's/"Name": "Choutes Project"/"Name": "ChoutesOS"/' \
+    "${lnf}/org.choutes.desktop/metadata.json"
+  sed -i -e 's/"Name": "Choutes Project Light"/"Name": "ChoutesOS Light"/' \
+         -e 's/"Description": "Light global theme for Choutes Project"/"Description": "Light global theme of ChoutesOS"/' \
+         -e 's/"Name": "Choutes Project"/"Name": "ChoutesOS"/' \
+    "${lnf}/org.choutes.light.desktop/metadata.json"
+  sed -i -e 's/"Name": "Choutes Project"/"Name": "ChoutesOS"/' \
+         -e 's/"Description": "Choutes Project Plasma style: dark translucent surfaces with the Choutes Project purple"/"Description": "ChoutesOS Plasma style: rust-glass panes with the ChoutesOS purple, for dark and light", "Version": "2.0.0"/' \
+         -e 's/"Name": "Choutes Project"/"Name": "ChoutesOS"/' \
+    "${pkgdir}/usr/share/plasma/desktoptheme/choutes/metadata.json"
+  grep -q '"Version": "2.0.0"' "${pkgdir}/usr/share/plasma/desktoptheme/choutes/metadata.json" \
+    || { echo "the Plasma style has not its new version" >&2; return 1; }
+  sed -i -e 's/^Name=Choutes Dark$/Name=ChoutesOS Dark/' -e 's/^Name=Choutes$/Name=ChoutesOS Dark/' \
+    "${pkgdir}/usr/share/color-schemes/ChoutesDark.colors"
+  sed -i 's/^Name=Choutes Light$/Name=ChoutesOS Light/' "${pkgdir}/usr/share/color-schemes/ChoutesLight.colors"
+  sed -i -e 's/^Name=Choutes$/Name=ChoutesOS/' -e 's/^Description=Choutes$/Description=ChoutesOS/' \
+    "${pkgdir}/usr/share/konsole/Choutes.colorscheme" "${pkgdir}/usr/share/konsole/Choutes.profile"
+  # 2026.12.26: Terminal in rust-glass: a see-through, blurred background (solid when the
+  # transparency switch in Settings is off).
+  sed -i -e '/^\[General\]/,/^\[/ s/^Opacity=.*/Opacity=0.86/' -e '/^\[General\]/,/^\[/ s/^Blur=.*/Blur=true/' \
+    "${pkgdir}/usr/share/konsole/Choutes.colorscheme"
+  grep -qx 'Opacity=0.86' "${pkgdir}/usr/share/konsole/Choutes.colorscheme" && grep -qx 'Blur=true' "${pkgdir}/usr/share/konsole/Choutes.colorscheme" \
+    || { echo "the Terminal colours are not rust-glass" >&2; return 1; }
+  sed -i -e 's/^Name=Choutes$/Name=ChoutesOS/' -e 's/^Comment=Choutes icon theme.*/Comment=ChoutesOS icon theme, based on Fluent with purple folders and ChoutesOS app icons/' \
+    "${icons}/Choutes/index.theme"
+  sed -i -e 's/^Name=Choutes Light$/Name=ChoutesOS Light/' -e 's/^Comment=Choutes light icon theme.*/Comment=ChoutesOS light icon theme, based on Fluent with purple folders and ChoutesOS app icons/' \
+    "${icons}/Choutes-Light/index.theme"
+  sed -i 's/^Name=Choutes Base/Name=ChoutesOS Base/' \
+    "${icons}/Choutes-purple/index.theme" "${icons}/Choutes-purple-dark/index.theme" "${icons}/Choutes-purple-light/index.theme"
+  sed -i -e 's/^Name=Choutes$/Name=ChoutesOS/' -e 's/^Comment=Modern ChoutesOS system sounds$/Comment=ChoutesOS system sounds/' \
+    "${pkgdir}/usr/share/sounds/choutes/index.theme"
+  sed -i 's/Choutes login screen cursor/ChoutesOS login screen cursor/' "${pkgdir}/usr/share/choutes/sddm/index.theme"
+  # Folders in the accent colour: for every accent colour of Welcome except purple, a small
+  # icon theme with only the folders (and the Dolphin icon) in that colour, on top of the
+  # ChoutesOS icons (dark) or the ChoutesOS Light icons. They are hidden in System
+  # Settings; /usr/lib/choutes/accent-folders switches to the one that fits the accent colour.
+  python - "${icons}" <<'PY'
+import os
+import sys
+from pathlib import Path
+
+icons = Path(sys.argv[1])
+src = icons / "Choutes-purple/scalable/places"
+# key: (main colour, Papirus folder colour; until 0.20 the Dolphin icon was a Papirus folder)
+ACCENTS = {"blue": ("#3d8bfd", "blue"), "teal": ("#14b8a6", "teal"), "green": ("#22c55e", "green"),
+           "yellow": ("#f5a524", "yellow"), "orange": ("#f97316", "orange"), "red": ("#ef4444", "red"),
+           "pink": ("#ec4899", "pink")}
+PURPLE = {"#9660f8": 0.0, "#b391ff": 0.3, "#7c46f3": -0.16}   # main, light, and dark purple
+
+
+def shade(colour, t):
+    c = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
+    target = 255 if t > 0 else 0
+    return "#%02x%02x%02x" % tuple(round(v + (target - v) * abs(t)) for v in c)
+
+
+regular = {f.name: f for f in src.iterdir() if f.is_file() and not f.is_symlink()
+           and "#9660f8" in f.read_text(encoding="utf-8", errors="replace").lower()}
+if len(regular) < 20:
+    sys.exit(f"only {len(regular)} purple folders found")
+links = {}
+for f in src.iterdir():
+    if f.is_symlink():
+        target = os.path.realpath(f)
+        if os.path.dirname(target) == os.path.realpath(src) and os.path.basename(target) in regular:
+            links[f.name] = os.path.basename(target)
+
+INDEX = """[Icon Theme]
+Name={name}
+Comment=ChoutesOS icons with {key} folders
+Inherits={inherits}
+Hidden=true
+Example=folder
+Directories=places/scalable,scalable/apps
+
+[places/scalable]
+Context=Places
+Size=64
+MinSize=32
+MaxSize=512
+Type=Scalable
+
+[scalable/apps]
+Context=Applications
+Size=48
+MinSize=16
+MaxSize=512
+Type=Scalable
+"""
+
+
+def small_places(chain):
+    """The small places folders (16, 22, 24 ... pixels) of the first theme of chain that has
+    each: {folder: (theme, section text)}. They are the monochrome icons of panels, menus, and
+    side bars (for example Show Desktop); without them the accent theme would answer those small
+    sizes with its large coloured folders."""
+    found = {}
+    for base in chain:
+        index = icons / base / "index.theme"
+        if not index.is_file():
+            continue
+        sections, name = {}, None
+        dirs = []
+        for line in index.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("[") and line.endswith("]"):
+                name = line[1:-1]
+                sections[name] = [line]
+            elif name is not None:
+                sections[name].append(line)
+                key, _, value = line.partition("=")
+                if name == "Icon Theme" and key.strip() in ("Directories", "ScaledDirectories"):
+                    dirs += [d.strip() for d in value.split(",") if d.strip()]
+        for d in dirs:
+            if ("places" in d.split("/") and not d.startswith("scalable") and d not in found
+                    and (icons / base / d).is_dir() and d in sections):
+                found[d] = (base, "\n".join(l for l in sections[d] if l.strip()))
+    return found
+
+
+for key, (main, papirus) in ACCENTS.items():
+    colours = {purple: shade(main, t) if t else main for purple, t in PURPLE.items()}
+    dark = icons / f"Choutes-accent-{key}"
+    places = dark / "places/scalable"
+    places.mkdir(parents=True)
+    for name, f in regular.items():
+        text = f.read_text(encoding="utf-8", errors="replace")
+        for purple, colour in colours.items():
+            text = text.replace(purple, colour).replace(purple.upper(), colour)
+        (places / name).write_text(text, encoding="utf-8")
+    for name, target in links.items():
+        os.symlink(target, places / name)
+    light = icons / f"Choutes-Light-accent-{key}"
+    (light / "places").mkdir(parents=True)
+    os.symlink(f"../../Choutes-accent-{key}/places/scalable", light / "places/scalable")
+    for theme, inherits, label in ((dark, "Choutes", "ChoutesOS"),
+                                   (light, "Choutes-Light", "ChoutesOS Light")):
+        apps = theme / "scalable/apps"
+        apps.mkdir(parents=True)
+        for app in ("org.kde.dolphin", "system-file-manager"):
+            # Dolphin: the folder of this colour.
+            os.symlink(f"/usr/share/icons/Choutes-accent-{key}/places/scalable/folder.svg", apps / f"{app}.svg")
+        text = INDEX.format(name=f"{label} ({key})", key=key, inherits=inherits)
+        chain = ("Choutes-purple-dark",) if theme == dark else ("Choutes-purple-light", "Choutes-purple")
+        small = small_places(chain)
+        for d, (base, section) in small.items():
+            (theme / d).parent.mkdir(parents=True, exist_ok=True)
+            os.symlink(f"../../{base}/{d}", theme / d)
+            text += "\n" + section + "\n"
+        if small:
+            text = text.replace("Directories=places/scalable,scalable/apps",
+                                "Directories=places/scalable,scalable/apps," + ",".join(small), 1)
+        (theme / "index.theme").write_text(text)
+print(f"accent folders: {len(regular)} folders and {len(links)} links in {len(ACCENTS)} colours")
+PY
+  grep -qi '#f97316' "${icons}/Choutes-accent-orange/places/scalable/folder.svg" \
+    || { echo "the orange folders were not made" >&2; return 1; }
+  grep -qi '#9660f8' "${icons}/Choutes-accent-orange/places/scalable/folder.svg" \
+    && { echo "the orange folders are still purple" >&2; return 1; }
+  local name
+  for name in folder-games folder-appimage folder-wine folder-vbox; do
+    grep -qi '#f97316' "${icons}/Choutes-accent-orange/places/scalable/${name}.svg" \
+      || { echo "${name} does not follow the accent colour" >&2; return 1; }
+  done
+  # Fluent's hidden .Choutes-*-base folders are only link targets, not themes, so they are not looked at.
+  if find -L "${icons}" -path '*/apps/*' -not -path "${icons}/.*" \( -name 'folder-wine.svg' -o -name 'folder-vbox.svg' \) | grep -q .; then
+    echo "a folder icon is still an application icon" >&2; return 1
+  fi
+  # Small sizes (Show Desktop in the panel, side bars) keep the monochrome icons of the base.
+  if grep -q '^Directories=.*22/places' "${icons}/Choutes-purple-dark/index.theme" 2>/dev/null; then
+    grep -q '^Directories=.*22/places' "${icons}/Choutes-accent-orange/index.theme" \
+      && [[ -e "${icons}/Choutes-Light-accent-orange/22/places" ]] \
+      || { echo "the accent icons have no small places icons" >&2; return 1; }
+  fi
+
+  local shown
+  for shown in "${lnf}"/*/metadata.json "${pkgdir}"/usr/share/color-schemes/Choutes*.colors \
+               "${icons}/Choutes/index.theme" "${icons}/Choutes-Light/index.theme" \
+               "${pkgdir}/usr/share/sounds/choutes/index.theme" "${pkgdir}/usr/share/sddm/themes/choutes/metadata.desktop"; do
+    if grep -E 'choutesos|^(Name|Description|Comment)=.*Choutes Project|"(Name|Description)": "[^"]*Choutes Project|^Name=Choutes$|^Name=Choutes [^O]|"Name": "Choutes( [^O][^"]*)?"' "${shown}"; then
+      echo "${shown} still shows the old name" >&2; return 1
+    fi
+  done
+
+  printf '\n[Keyboard]\nNumLock=0\n' >> "${pkgdir}/etc/xdg/kcminputrc"
+  # 0.21.0: the Projects place icon of the overlay goes into the Fluent layout (size/places instead
+  # of WhiteSur's places/size); the accent themes link their small places to these bases.
+  sed -i -e 's|"${t}places/scalable/folder-projects.svg"|"${t}scalable/places/folder-projects.svg"|' \
+         -e 's|"${t}places/16/folder-|"${t}16/places/folder-|g' \
+         -e 's|"places/${size}" "places@2x/${size}"|"${size}/places" "${size}@2x/places"|' \
+         -e 's|"${t}places/symbolic|"${t}symbolic/places|g' "${srcdir}/plasma-theme-overlay/install-overlay.sh"
+  grep -q '"${t}16/places/folder-projects.svg"' "${srcdir}/plasma-theme-overlay/install-overlay.sh" \
+    || { echo "the Projects icon step of the overlay was not moved to the Fluent layout" >&2; return 1; }
+  bash "${srcdir}/plasma-theme-overlay/install-overlay.sh" "${pkgdir}"
+  rm -rf "${pkgdir}/usr/share/plasma/look-and-feel/org.choutes.horizon.desktop" "${pkgdir}/usr/share/plasma/look-and-feel/org.choutes.horizon.light.desktop" "${pkgdir}/usr/share/color-schemes/HorizonDark.colors" "${pkgdir}/usr/share/color-schemes/HorizonLight.colors"
+  # Pack 212: rounded corners for every window (choutes-rounded-corners) with the radius of the window
+  # decoration, and the ChoutesOS menu icon under the names of the KDE default, so that
+  # "Reset to Default" of the Application Launcher keeps the ChoutesOS icon.
+  install -d "${pkgdir}/etc/xdg"
+  cat "${srcdir}/choutes-rounded-corners.kwinrc" >> "${pkgdir}/etc/xdg/kwinrc"
+  local _theme _icon _src
+  for _theme in Choutes Choutes-Light; do
+    [[ -d "${pkgdir}/usr/share/icons/${_theme}" ]] || continue
+    install -d "${pkgdir}/usr/share/icons/${_theme}/scalable/apps"
+    for _icon in start-here start-here-symbolic start-here-kde start-here-kde-symbolic \
+                 start-here-kde-plasma start-here-kde-plasma-symbolic; do
+      # 0.21.1: the new menu button (choutes-start), not the old one.
+      ln -sf ../../../hicolor/scalable/apps/choutes-start.svg "${pkgdir}/usr/share/icons/${_theme}/scalable/apps/${_icon}.svg"
+    done
+  done
+  # Pack 215 made the window decoration Breeze and removed the own Aurorae design (ChoutesDark,
+  # ChoutesLight). 0.19.6: the window decoration is the ChoutesOS one (choutes-decoration, set in
+  # /etc/xdg/kwinrc), in the global themes too; Klassy rounds all four corners itself, so the
+  # Rounded Corners effect stays off.
+  # install-overlay.sh (above) put the old Aurorae decoration in /etc/xdg/kwinrc; it becomes the
+  # ChoutesOS one: the application's icon and title on the left, minimise, maximise and close on
+  # the right, no border (the window edges still resize).
+  sed -i -e 's/^library=org\.kde\.kwin\.aurorae$/library=org.kde.klassy/' \
+         -e 's/^theme=__aurorae__svg__Choutes\(Dark\|Light\)$/theme=Klassy/' \
+         -e 's/^BorderSize=Tiny$/BorderSize=None/' \
+         -e 's/^kwin4_effect_shapecornersEnabled=true$/kwin4_effect_shapecornersEnabled=false/' \
+         -e 's/^# The window decoration of Choutes\( Project\|OS\).*/# The window decoration of ChoutesOS (choutes-decoration, settings in \/etc\/xdg\/klassy\/klassyrc)./' \
+         -e '/^# its 1 pixel border and its buttons/d' "${pkgdir}/etc/xdg/kwinrc"
+  grep -qx 'BorderSize=None' "${pkgdir}/etc/xdg/kwinrc" && grep -qx 'ButtonsOnRight=IAX' "${pkgdir}/etc/xdg/kwinrc" \
+    || { echo "kwinrc has not the buttons and borders of the ChoutesOS window decoration" >&2; return 1; }
+  local _lnf
+  for _lnf in "${pkgdir}"/usr/share/plasma/look-and-feel/*/contents/defaults; do
+    [[ -f "${_lnf}" ]] || continue
+    sed -i -e 's/^library=org\.kde\.\(kwin\.aurorae\|breeze\)$/library=org.kde.klassy/' \
+           -e 's/^theme=\(__aurorae__svg__Choutes\(Dark\|Light\)\|Breeze\)$/theme=Klassy/' "${_lnf}"
+  done
+  grep -qx 'library=org.kde.klassy' "${pkgdir}/etc/xdg/kwinrc" || { echo "kwinrc has not the ChoutesOS window decoration" >&2; return 1; }
+  grep -qx 'library=org.kde.klassy' "${pkgdir}/usr/share/plasma/look-and-feel/org.choutes.desktop/contents/defaults" \
+    || { echo "the global theme has not the ChoutesOS window decoration" >&2; return 1; }
+  rm -rf "${pkgdir}/usr/share/aurorae/themes/ChoutesDark" "${pkgdir}/usr/share/aurorae/themes/ChoutesLight"
+  rmdir "${pkgdir}/usr/share/aurorae/themes" "${pkgdir}/usr/share/aurorae" 2>/dev/null || true
+
+  # 0.19.1: the login splash is back (it was turned off in pack 264). Each global theme sets its
+  # own splash (ChoutesOS Light the light one), and /etc/xdg/ksplashrc turns it on for every
+  # account; choutes-splash-on.sh removes, once, the "off" that choutes-user-fixes wrote in the
+  # accounts.
+  # install-overlay.sh (above) put the splash of 0.18.0 there, so it is replaced here.
+  local _l _id
+  for _l in "${pkgdir}"/usr/share/plasma/look-and-feel/org.choutes*.desktop; do
+    _id="${_l##*/}"
+    rm -rf "${_l}/contents/splash"
+    install -Dm644 "${srcdir}/splash-Splash.qml" "${_l}/contents/splash/Splash.qml"
+    if [[ "${_id}" == *.light.desktop ]]; then
+      sed -i 's/^    readonly property bool light: false$/    readonly property bool light: true/' "${_l}/contents/splash/Splash.qml"
+      install -m644 "${srcdir}/splash-preview-light.png" "${_l}/contents/previews/splash.png"
+    else
+      install -m644 "${srcdir}/splash-preview-dark.png" "${_l}/contents/previews/splash.png"
+    fi
+    python -c 'import re, sys; p = sys.argv[1]; t = open(p).read(); open(p, "w").write(re.sub(r"^\[ksplashrc\]\[KSplash\]\n(?:[^\[\n].*\n|\n)*", "", t, flags=re.M))' "${_l}/contents/defaults"
+    printf '\n[ksplashrc][KSplash]\nEngine=KSplashQML\nTheme=%s\n' "${_id}" >> "${_l}/contents/defaults"
+    grep -qx "Theme=${_id}" "${_l}/contents/defaults" || { echo "${_id} does not set its splash" >&2; return 1; }
+  done
+  grep -qx '    readonly property bool light: true' "${pkgdir}/usr/share/plasma/look-and-feel/org.choutes.light.desktop/contents/splash/Splash.qml" \
+    || { echo "the light splash is not light" >&2; return 1; }
+  # Not in backup=() (0.19.3): pack 264 wrote Engine=none here, and a copy that was changed on a
+  # computer must not keep the splash off; every update writes this one.
+  printf '[KSplash]\nEngine=KSplashQML\nTheme=org.choutes.desktop\n' > "${pkgdir}/etc/xdg/ksplashrc"
+  grep -qx 'Engine=KSplashQML' "${pkgdir}/etc/xdg/ksplashrc" || { echo "the splash is not turned on" >&2; return 1; }
+  install -Dm644 "${srcdir}/choutes-splash-on.sh" "${pkgdir}/etc/xdg/plasma-workspace/env/choutes-splash-on.sh"
+  # The sign out, restart and shut down screens of ChoutesOS (the look of the splash), laid over
+  # Plasma's own logout screen in the Plasma shell by logout-build (run by choutes-logout.hook
+  # after every update of Plasma).
+  install -Dm755 "${srcdir}/choutes-logout-build" "${pkgdir}/usr/lib/choutes/logout-build"
+  install -Dm644 "${srcdir}/logout-ChoutesLogout.qml" "${pkgdir}/usr/share/choutes/logout/ChoutesLogout.qml"
+  install -Dm644 "${srcdir}/logout-ChoutesLogoutState.js" "${pkgdir}/usr/share/choutes/logout/ChoutesLogoutState.js"
+  install -Dm644 "${srcdir}/choutes-logout.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-logout.hook"
+  install -Dm644 "${srcdir}/choutes-logout-remove.hook" "${pkgdir}/usr/share/libalpm/hooks/choutes-logout-remove.hook"
+  grep -q '@INFO@' "${pkgdir}/usr/share/choutes/logout/ChoutesLogout.qml" || { echo "the sign out screens have no place for their settings" >&2; return 1; }
+  # The new backgrounds of the login and lock screens (pack 264); install-overlay.sh above put the
+  # backgrounds of 0.18.0 there, so they are installed again after it.
+  local _bg
+  for _bg in background background-blur background-light background-light-blur; do
+    install -m644 "${srcdir}/sddm-${_bg}.jpg" "${pkgdir}/usr/share/sddm/themes/choutes/${_bg}.jpg"
+    cmp -s "${srcdir}/sddm-${_bg}.jpg" "${pkgdir}/usr/share/sddm/themes/choutes/${_bg}.jpg" || { echo "${_bg}.jpg is not the new one" >&2; return 1; }
+  done
+  # The login screen (version 3, Wafiq's design of 20 Dec 2026): the ChoutesOS logo at the top
+  # left, no computer name and no version; Restart and Shut Down act at once (0.21.1, Wafiq on
+  # 23 Dec 2026: no question in between). The lock screen (0.19.4,
+  # Wafiq on 20 Dec 2026) has the same layout: the logo, the clock and the card on the left, the
+  # square buttons at the bottom right, and the right side free.
+  local _sd="${pkgdir}/usr/share/sddm/themes/choutes/Main.qml"
+  grep -q 'id: brand' "${_sd}" || { echo "the login screen has not the ChoutesOS logo" >&2; return 1; }
+  grep -qE 'sddm.hostName|osVersion' "${_sd}" && { echo "the login screen shows the computer name or version" >&2; return 1; }
+  local _f; for _f in Network Battery BatteryIcon; do
+    [[ -f "${pkgdir}/usr/share/sddm/themes/choutes/${_f}.qml" ]] || { echo "the login screen misses ${_f}.qml" >&2; return 1; }
+  done
+  grep -q 'confirmDialog' "${_sd}" && { echo "Restart and Shut Down still ask first" >&2; return 1; }
+  grep -q 'else if (entry.value === "powerOff") sddm.powerOff();' "${_sd}" || { echo "Shut Down does not act at once" >&2; return 1; }
+  local _lk="${pkgdir}/usr/share/choutes/lockscreen/ChoutesLock.qml"
+  grep -qE 'hostName|osVersion' "${_lk}" && { echo "the lock screen shows the computer name or version" >&2; return 1; }
+  grep -q '@LOGO@choutes-horizontal-white.svg' "${_lk}" || { echo "the lock screen has not the ChoutesOS logo" >&2; return 1; }
+  grep -q 'import "@SDDM@" as Login' "${_lk}" || { echo "the lock screen does not use the parts of the login screen" >&2; return 1; }
+  grep -q 'id: bottomRight' "${_lk}" || { echo "the lock screen has not the buttons of the login screen" >&2; return 1; }
+  # The system is called ChoutesOS in every name and description that System Settings shows
+  # (Choutes Project is the maintainer; the artwork licence keeps its name).
+  sed -i -e '/^\(Name\|Comment\|Description\)=/s/Choutes Project/ChoutesOS/g' \
+    "${pkgdir}"/usr/share/icons/*/index.theme "${pkgdir}/usr/share/sounds/choutes/index.theme"
+  sed -i -e '/"\(Name\|Description\)":/s/Choutes Project/ChoutesOS/g' "${pkgdir}"/usr/share/plasma/*/*/metadata.json
+  if grep -rlE '^(Name|Comment|Description)=.*Choutes Project|"(Name|Description)": "[^"]*Choutes Project' "${pkgdir}/usr/share"; then
+    echo "the old name of the system is still shown" >&2; return 1
+  fi
+  # Every QML file of the package must at least parse: a menu that cannot load shows an error
+  # instead of the apps (0.21.1 test, 24 Dec).
+  local _qml _bad=0
+  while IFS= read -r -d '' _qml; do
+    /usr/lib/qt6/bin/qmlformat "${_qml}" > /dev/null 2>&1 || { echo "QML does not parse: ${_qml#"${pkgdir}"}" >&2; _bad=1; }
+  done < <(find "${pkgdir}" -name '*.qml' -print0)
+  (( _bad == 0 )) || return 1
+  return 0
+}
+
+# The ChoutesOS cursors (pack 206).
+depends+=(choutes-cursors)
