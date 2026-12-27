@@ -27,6 +27,8 @@ IMAGE="${IMAGE:-docker.io/archlinux/archlinux:base-devel}"
 DRY_RUN="${DRY_RUN:-1}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 die() { echo "error: $*" >&2; exit 1; }
+# refuse: stops a real publish; a dry run only warns, so the remaining steps are still checked.
+refuse() { if [[ "${DRY_RUN}" != 0 ]]; then echo "warning (dry run): $*" >&2; else die "$*"; fi; }
 stem() { local b="${1%.pkg.tar.zst}"; echo "${b%-*}"; }   # name-version-release of a package file
 
 CHANNEL="${1:-}"
@@ -86,17 +88,41 @@ file_of() {
     | awk -v want="$2" '/^%FILENAME%/{getline; file=$0} /^%NAME%/{getline; if ($0==want && !done) {print file; done=1}}' || true
 }
 
+# seed_files DIR: when a channel has no files database yet, build one from the package files that
+# its database lists (kept in ~/.cache/choutes-pool between runs, so they download once).
+seed_files() {
+  local db="$1/${REPO_NAME}.db.tar.zst" seed pool="${HOME}/.cache/choutes-pool" f
+  local -a files
+  [[ -f "$1/${REPO_NAME}.files.tar.zst" ]] && return 0
+  echo "no files database in $1: building it from the listed packages"
+  mapfile -t files < <(bsdtar -xOf "${db}" --include '*/desc' | awk '/^%FILENAME%/{getline; print}' | sort -u)
+  (( ${#files[@]} > 0 )) || die "the database in $1 lists no package"
+  mkdir -p "${pool}"
+  printf '%s\n' "${files[@]}" >"${WORK}/seed.list"
+  rclone copy --files-from "${WORK}/seed.list" "${BUCKET}/${POOL}" "${pool}"
+  # Each package's signature comes from the database itself (%PGPSIG%), so no .sig file is needed on R2.
+  bsdtar -xOf "${db}" --include '*/desc' | awk -v dir="${pool}" '
+    /^%FILENAME%/ {getline; file=$0}
+    /^%PGPSIG%/   {getline; print dir "/" file ".sig\t" $0}' \
+    | while IFS=$'\t' read -r out sig; do base64 -d <<<"${sig}" >"${out}"; done
+  for f in "${files[@]}"; do
+    [[ -f "${pool}/${f}" ]] || die "${f} is listed in $1 but missing on R2"
+    verify "${pool}/${f}" || die "${f} on R2 is not signed by a Choutes Project key"
+  done
+  seed="$(mktemp -d -p "${WORK}")"
+  podman run --rm -v "${pool}:/pool:ro" -v "${seed}:/seed" "${IMAGE}" \
+    bash -c 'cd /pool && repo-add -q /seed/choutes.db.tar.zst "$@"' _ "${files[@]}"
+  cp "${seed}/${REPO_NAME}.files.tar.zst" "$1/"
+}
+
 echo "==> Live databases"
 fetch_db stable "${WORK}/stable"
+fetch_db beta "${WORK}/beta"
+seed_files "${WORK}/stable"
+seed_files "${WORK}/beta"
 built=(); names=()
 if [[ "${CHANNEL}" == beta ]]; then
   BASE="${WORK}/beta"
-  fetch_db beta "${BASE}"
-  if [[ ! -f "${BASE}/${REPO_NAME}.files.tar.zst" ]]; then
-    # shortcut: Beta has had no files database; it starts from Stable's, so the file lists of
-    # packages that Beta got earlier stay Stable's until they are published again.
-    cp "${WORK}/stable/${REPO_NAME}.files.tar.zst" "${BASE}/"
-  fi
 
   folders=("$@")
   if (( ${#folders[@]} == 0 )); then
@@ -131,7 +157,7 @@ if [[ "${CHANNEL}" == beta ]]; then
     if bsdtar -xOf "${p}" 2>/dev/null | grep -a -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' >/dev/null; then
       die "${f} holds a private key; nothing was published"
     fi
-    [[ -z "$(rclone lsf "${BUCKET}/${POOL}/${f}")" ]] || die "${f} is already on R2; a published file is never replaced"
+    [[ -z "$(rclone lsf "${BUCKET}/${POOL}/${f}")" ]] || refuse "${f} is already on R2; a published file is never replaced"
     built+=("${p}"); names+=("${n}")
     echo "ok    ${f}"
   done
@@ -139,12 +165,14 @@ if [[ "${CHANNEL}" == beta ]]; then
   for p in "${built[@]}"; do sign "${p}"; done
 else
   BASE="${WORK}/stable"
-  fetch_db beta "${WORK}/beta"
   for n in "$@"; do
     f="$(file_of "${WORK}/beta/${REPO_NAME}.db.tar.zst" "${n}")"
     [[ -n "${f}" ]] || die "${n} is not in the Beta database"
     rclone copyto "${BUCKET}/${POOL}/${f}" "${WORK}/out/${f}"
-    rclone copyto "${BUCKET}/${POOL}/${f}.sig" "${WORK}/out/${f}.sig"
+    # The signature that Beta lists for this file, so Stable carries exactly what Beta users tested.
+    bsdtar -xOf "${WORK}/beta/${REPO_NAME}.db.tar.zst" --include "${n}-*/desc" \
+      | awk -v want="${f}" '/^%FILENAME%/{getline; hit=($0==want)} /^%PGPSIG%/{getline; if (hit) print}' \
+      | base64 -d >"${WORK}/out/${f}.sig"
     verify "${WORK}/out/${f}" || die "${f} is not signed by a Choutes Project key"
     built+=("${WORK}/out/${f}"); names+=("${n}")
     echo "promote ${f}"
@@ -154,7 +182,7 @@ fi
 entries="$(bsdtar -tf "${BASE}/${REPO_NAME}.db.tar.zst")"
 for p in "${built[@]}"; do
   ! grep -qxF "$(stem "$(basename "${p}")")/" <<<"${entries}" \
-    || die "$(basename "${p}") is already in the ${CHANNEL} database; a published file is never replaced"
+    || refuse "$(basename "${p}") is already in the ${CHANNEL} database; a published file is never replaced"
 done
 
 echo "==> Adding to the ${CHANNEL} database"
@@ -234,7 +262,8 @@ entries="$(bsdtar -tf "${check}/${REPO_NAME}.db")"
 for p in "${built[@]}"; do
   b="$(basename "${p}")"
   grep -qxF "$(stem "${b}")/" <<<"${entries}" || die "the database on R2 has no ${b}"
-  printf '%s\n%s.sig\n' "${b}" "${b}" >>"${check}/list"
+  printf '%s\n' "${b}" >>"${check}/list"
+  [[ "${CHANNEL}" != beta ]] || printf '%s.sig\n' "${b}" >>"${check}/list"
 done
 rclone check --one-way --files-from "${check}/list" "${WORK}/out" "${BUCKET}/${POOL}" \
   || die "package files on R2 differ from the ones built here"
