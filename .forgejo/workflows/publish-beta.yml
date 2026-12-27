@@ -1,0 +1,42 @@
+name: Publish to Beta
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Package folders, separated by spaces (empty: every folder whose version Beta does not have yet)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Build and check only, upload nothing"
+        required: true
+        default: true
+        type: boolean
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: choutes-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: server
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build, sign and publish to Beta
+        env:
+          PACKAGES: ${{ inputs.packages }}
+          DRY_RUN: ${{ (inputs.dry_run == false || inputs.dry_run == 'false') && '0' || '1' }}
+        run: |
+          if [[ "${DRY_RUN}" != 1 && "${GITHUB_REF_NAME}" != release1 ]]; then
+            echo "error: a real publish runs only from release1"
+            exit 1
+          fi
+          # shellcheck disable=SC2086
+          bash scripts/server/publish-server.sh beta ${PACKAGES}
