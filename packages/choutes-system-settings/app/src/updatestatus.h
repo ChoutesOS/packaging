@@ -27,8 +27,8 @@ class UpdateStatus : public QObject
     Q_PROPERTY(QString waitReason READ waitReason NOTIFY changed)
     Q_PROPERTY(qint64 checked READ checked NOTIFY changed)
     Q_PROPERTY(qint64 pausedUntil READ pausedUntil NOTIFY changed)
-    // downloaded updates wait for a restart, or something installed
-    // outside ChoutesOS Update (a kernel from unattended-upgrades) asks for one
+    // downloaded system updates are set up for the next start (the
+    // /system-update link) and wait for the restart that installs them
     Q_PROPERTY(bool restartNeeded READ restartNeeded NOTIFY changed)
     // updates that need no restart are installing now, installPercent done
     Q_PROPERTY(bool installingNow READ installingNow NOTIFY changed)
@@ -111,8 +111,9 @@ public:
     qint64 checked() const { return m_checked; } // seconds since 1970, 0 = never
     qint64 pausedUntil() const { return m_pausedUntil; } // 0 = not paused
     // the set that is downloaded needs one (choutes-update says so in
-    // needsRestart), not just "something is downloaded"
-    bool restartNeeded() const { return (m_phase == QLatin1String("ready") && m_needsRestart) || m_rebootRequired; }
+    // needsRestart), not just "something is downloaded", and it is staged:
+    // nothing else shows "Restart now"
+    bool restartNeeded() const { return m_phase == QLatin1String("ready") && m_needsRestart && m_staged; }
     bool installingNow() const { return m_phase == QLatin1String("installing") && m_armedThen.isEmpty(); }
     int installPercent() const { return m_installPercent; }
     bool restarting() const { return m_restarting; }
@@ -181,12 +182,12 @@ public:
 
     // public so the tests can feed it a file
     void reload();
-    // for the tests: the choutes-update program, the file a package drops to
-    // ask for a restart, and the restart itself
+    // for the tests: the choutes-update program, the link that says a system
+    // update is staged for the next start, and the restart itself
     void setToolPath(const QString &path) { m_toolPath = path; m_toolPathOverridden = true; }
     void setRustDaemonPath(const QString &path);
     void setRustDaemonArguments(const QStringList &args);
-    void setRebootRequiredPath(const QString &path);
+    void setSystemUpdatePath(const QString &path);
     void setHistoryPath(const QString &path);
     void setInsiderSourcePath(const QString &path) { m_insiderPath = path; reloadChannel(); }
     void setRestartRequest(RestartRequest request) { m_restart = std::move(request); }
@@ -211,7 +212,8 @@ Q_SIGNALS:
     void channelFailed(const QString &reason);
 
 private:
-    void checkRebootRequired();
+    bool isStaged() const;
+    void checkStaged();
     void restart();
     void finish(const QString &failure);
     void runTool(const QStringList &arguments);
@@ -244,7 +246,9 @@ private:
     QVariantList m_flatpakPending;
     QString m_liveProgressMessage;
     QVariantMap m_lastSnapshot;
-    QString m_rebootRequiredPath = QStringLiteral("/run/reboot-required");
+    // the update helper's offline-arm points it at the staged set; the
+    // restart that installs the set takes it away
+    QString m_systemUpdatePath = QStringLiteral("/system-update");
     QString m_historyPath = QStringLiteral("/var/log/pacman.log");
     QString m_insiderPath = QStringLiteral("/etc/pacman.d/choutes-mirrorlist");
     QString m_channel = QStringLiteral("stable");
@@ -257,7 +261,7 @@ private:
     QString m_waitReason;
     qint64 m_checked = 0;
     qint64 m_pausedUntil = 0;
-    bool m_rebootRequired = false;
+    bool m_staged = false;
     QString m_phase = QStringLiteral("idle");
     bool m_needsRestart = false;
     int m_installPercent = 0;

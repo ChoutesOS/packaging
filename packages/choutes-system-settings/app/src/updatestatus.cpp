@@ -66,14 +66,14 @@ UpdateStatus::UpdateStatus(const QString &path, QObject *parent)
     reloadChannel();
     if (QFile::exists(path))
         m_watcher.addPath(path);
-    m_watcher.addPath(QFileInfo(m_rebootRequiredPath).absolutePath());
+    m_watcher.addPath(QFileInfo(m_systemUpdatePath).absolutePath());
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this](const QString &dir) {
         if (dir == m_watchedFolder) {
             // the state folder may have just been made: watch it instead
             watchStateFolder();
             reload();
         } else {
-            checkRebootRequired();
+            checkStaged();
         }
     });
     connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, &UpdateStatus::reload);
@@ -362,19 +362,23 @@ void UpdateStatus::watchStateFolder()
     }
     if (folder == m_watchedFolder)
         return;
-    if (!m_watchedFolder.isEmpty() && m_watchedFolder != QFileInfo(m_rebootRequiredPath).absolutePath())
+    if (!m_watchedFolder.isEmpty() && m_watchedFolder != QFileInfo(m_systemUpdatePath).absolutePath())
         m_watcher.removePath(m_watchedFolder);
     m_watchedFolder = folder;
     m_watcher.addPath(folder);
 }
 
-void UpdateStatus::checkRebootRequired()
+bool UpdateStatus::isStaged() const
 {
-    const bool required = QFile::exists(m_rebootRequiredPath);
-    if (required == m_rebootRequired)
-        return;
-    m_rebootRequired = required;
-    Q_EMIT changed();
+    // the link may point at a folder that is not there yet: read the link itself
+    return QFile::symLinkTarget(m_systemUpdatePath) == QLatin1String("/var/lib/choutes/offline-update");
+}
+
+void UpdateStatus::checkStaged()
+{
+    // reload() reads the file again and decides what a "ready" set means now
+    if (isStaged() != m_staged)
+        reload();
 }
 
 void UpdateStatus::applyStateObject(const QJsonObject &o)
@@ -439,7 +443,17 @@ void UpdateStatus::reload()
         if (!m_watcher.files().contains(m_path))
             m_watcher.addPath(m_path);
     }
-    m_rebootRequired = QFile::exists(m_rebootRequiredPath);
+    m_staged = isStaged();
+    // A set that waits for a restart is real only while it is staged. After
+    // the restart that installed it the file still says "ready", and the page
+    // showed "Restart now" with nothing left to install.
+    if (m_phase == QLatin1String("ready") && m_needsRestart && !m_staged) {
+        m_state = m_phase = QStringLiteral("idle");
+        m_needsRestart = false;
+        m_count = 0;
+        m_pending.clear();
+        m_packages.clear();
+    }
     followCheck();
     Q_EMIT changed();
     // an install that just ended has written to apt's log
@@ -674,13 +688,13 @@ void UpdateStatus::repair()
     runTool({QStringLiteral("check-now")});
 }
 
-void UpdateStatus::setRebootRequiredPath(const QString &path)
+void UpdateStatus::setSystemUpdatePath(const QString &path)
 {
     const QString stateDir = QFileInfo(m_path).absolutePath();
-    const QString oldDir = QFileInfo(m_rebootRequiredPath).absolutePath();
+    const QString oldDir = QFileInfo(m_systemUpdatePath).absolutePath();
     if (oldDir != stateDir)
         m_watcher.removePath(oldDir);
-    m_rebootRequiredPath = path;
+    m_systemUpdatePath = path;
     m_watcher.addPath(QFileInfo(path).absolutePath());
     reload();
 }

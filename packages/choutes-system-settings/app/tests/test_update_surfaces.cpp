@@ -73,11 +73,20 @@ class TestUpdateSurfaces : public QObject
         return path;
     }
 
+    // the downloaded set of these files is staged for the next start
+    QString staged() const
+    {
+        const QString link = m_dir.filePath(QStringLiteral("system-update"));
+        QFile::remove(link);
+        QFile::link(QStringLiteral("/var/lib/choutes/offline-update"), link);
+        return link;
+    }
+
     // what one surface draws, with this state file
     QStringList wordsOf(const QString &file, const QJsonObject &changes)
     {
         UpdateStatus status(stateFile(changes));
-        status.setRebootRequiredPath(m_dir.filePath(QStringLiteral("no-reboot-required")));
+        status.setSystemUpdatePath(staged());
         QQuickView view;
         view.engine()->rootContext()->setContextObject(new KLocalizedContext(view.engine()));
         view.engine()->rootContext()->setContextProperty(QStringLiteral("updates"), &status);
@@ -196,7 +205,7 @@ private Q_SLOTS:
         during.insert(QStringLiteral("pending"), QJsonArray{row("choutes-system", false, "installed"), row("choutes-account", false, "installing"),
                                                            row("choutes-shell", true, nullptr)});
         UpdateStatus status(stateFile(during));
-        status.setRebootRequiredPath(m_dir.filePath(QStringLiteral("no-reboot-required")));
+        status.setSystemUpdatePath(staged());
         QQuickView view;
         view.engine()->rootContext()->setContextObject(new KLocalizedContext(view.engine()));
         view.engine()->rootContext()->setContextProperty(QStringLiteral("updates"), &status);

@@ -25,11 +25,21 @@ private:
 
     QString path(const QString &name) const { return m_dir.filePath(name); }
 
+    // the update helper's offline-arm: the downloaded set waits for the next start
+    void stage()
+    {
+        QFile::remove(path(QStringLiteral("system-update")));
+        QVERIFY(QFile::link(QStringLiteral("/var/lib/choutes/offline-update"), path(QStringLiteral("system-update"))));
+    }
+
     void writeState(const QByteArray &state)
     {
         QFile f(path(QStringLiteral("state.json")));
         QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
         f.write("{\"version\": 2, \"state\": \"" + state + "\", \"phase\": \"" + state + "\", \"updates\": 3}");
+        // a file says "ready" once the set is staged
+        if (state == "ready")
+            stage();
     }
 
     // choutes-update as the test wants it: exits with `code`
@@ -53,7 +63,7 @@ private:
     {
         auto u = std::make_unique<UpdateStatus>(path(QStringLiteral("state.json")));
         u->setToolPath(path(QStringLiteral("choutes-update")));
-        u->setRebootRequiredPath(path(QStringLiteral("reboot-required")));
+        u->setSystemUpdatePath(path(QStringLiteral("system-update")));
         u->setInsiderSourcePath(path(QStringLiteral("choutes-mirrorlist")));
         u->setRestartRequest([this](std::function<void(bool)> done) {
             ++m_restarts;
@@ -66,7 +76,7 @@ private Q_SLOTS:
     void init()
     {
         QFile::remove(path(QStringLiteral("calls")));
-        QFile::remove(path(QStringLiteral("reboot-required")));
+        QFile::remove(path(QStringLiteral("system-update")));
         QFile::remove(path(QStringLiteral("choutes-update")));
         QFile::remove(path(QStringLiteral("choutes-mirrorlist")));
         m_restarts = 0;
@@ -84,34 +94,40 @@ private Q_SLOTS:
         QVERIFY(calls().isEmpty()); // nothing to arm
     }
 
-    void rebootRequiredAsksForARestart()
+    // After the restart that installed the downloaded set the file still says
+    // "ready", with nothing staged: no "Restart now", nothing waiting
+    void aReadySetThatIsNotStagedIsDone()
     {
-        writeState("idle");
-        QFile f(path(QStringLiteral("reboot-required")));
-        QVERIFY(f.open(QIODevice::WriteOnly));
-        f.close();
+        writeRaw(R"({"version": 2, "phase": "ready", "state": "ready", "needsRestart": true, "count": 1,
+                     "pending": [{"name": "choutes-settings", "restart": true}]})");
         auto u = make();
-        QVERIFY(u->restartNeeded());
-        u->restartAndInstall();
-        QCOMPARE(m_restarts, 1);
+        QVERIFY(!u->restartNeeded());
+        QCOMPARE(u->phase(), QStringLiteral("idle"));
+        QCOMPARE(u->count(), 0);
+        QVERIFY(u->pending().isEmpty());
+        QVERIFY(u->packages().isEmpty());
     }
 
-    // a package can ask for a restart while the window is open
-    void rebootRequiredSeenWhenItAppears()
+    // a link to anything else is not a set the update helper staged
+    void anotherLinkIsNotStaged()
     {
-        writeState("idle");
-        QDir(m_dir.path()).mkpath(QStringLiteral("run"));
+        writeRaw(R"({"version": 2, "phase": "ready", "state": "ready", "needsRestart": true,
+                     "pending": [{"name": "choutes-settings", "restart": true}]})");
+        QVERIFY(QFile::link(path(QStringLiteral("elsewhere")), path(QStringLiteral("system-update"))));
         auto u = make();
-        u->setRebootRequiredPath(path(QStringLiteral("run/reboot-required")));
         QVERIFY(!u->restartNeeded());
-        QSignalSpy changed(u.get(), &UpdateStatus::changed);
-        QFile f(path(QStringLiteral("run/reboot-required")));
-        QVERIFY(f.open(QIODevice::WriteOnly));
-        f.close();
-        QTRY_VERIFY(u->restartNeeded());
-        QVERIFY(changed.count() > 0);
-        QFile::remove(path(QStringLiteral("run/reboot-required")));
+    }
+
+    // the staged set leaves with its link while the window is open
+    void aStagedSetLeavesWithItsLink()
+    {
+        writeState("ready");
+        auto u = make();
+        QVERIFY(u->restartNeeded());
+        QCOMPARE(u->phase(), QStringLiteral("ready"));
+        QFile::remove(path(QStringLiteral("system-update")));
         QTRY_VERIFY(!u->restartNeeded());
+        QCOMPARE(u->phase(), QStringLiteral("idle"));
     }
 
     void writeRaw(const QByteArray &json)
@@ -200,7 +216,7 @@ private Q_SLOTS:
         QDir(path(QStringLiteral("fresh"))).mkpath(QStringLiteral("."));
         auto u = std::make_unique<UpdateStatus>(folder + QStringLiteral("/state.json"));
         u->setToolPath(path(QStringLiteral("choutes-update")));
-        u->setRebootRequiredPath(path(QStringLiteral("reboot-required")));
+        u->setSystemUpdatePath(path(QStringLiteral("system-update")));
         // a long give-up: only the watch can bring the change in time
         u->setCheckStartTimeout(600000);
         QCOMPARE(u->phase(), QStringLiteral("idle"));
