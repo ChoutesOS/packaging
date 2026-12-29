@@ -8,12 +8,16 @@
   windows parts NAME      vcrun (Visual C++), fonts (Microsoft fonts) or dotnet (.NET 4.8),
                           downloaded from Microsoft by winetricks
   windows reset           a fresh environment; the old one stays as ~/.wine-before-reset-DATE
+  windows purge           deletes the environment, the copies reset kept and the menu entries Wine
+                          made (after Windows App Support is removed, when the user asks for it)
 Runs as the user. The shared code is /usr/lib/choutes/apps/choutes-apps."""
 import json
 import os
+import shutil
 import sys
 import time
 from importlib.machinery import SourceFileLoader
+from pathlib import Path
 
 APPS = "/usr/lib/choutes/apps/choutes-apps"
 CHOUTES_WINE = "/opt/choutes-wine/bin"
@@ -53,6 +57,21 @@ def main(argv):
         if prefix.exists():
             prefix.rename(prefix.with_name(prefix.name + "-before-reset-" + time.strftime("%Y%m%d-%H%M%S")))
         os.execv(shared.WINDOWS_APPS, [shared.WINDOWS_APPS, "--prepare"])
+    if cmd == "purge" and len(argv) == 2:
+        home = Path.home().resolve()
+        prefix = Path(shared.WINE_PREFIX)
+        targets = [prefix, *prefix.parent.glob(prefix.name + "-before-reset-*"),
+                   home / ".local/share/applications/wine",
+                   *home.glob(".local/share/desktop-directories/wine-*"),
+                   *home.glob(".config/menus/applications-merged/wine-*")]
+        for t in targets:
+            # never anything outside the home folder, nor the home folder itself
+            if t.is_symlink() or t.is_file():
+                if home in t.parent.resolve().parents or t.parent.resolve() == home:
+                    t.unlink()
+            elif t.is_dir() and home in t.resolve().parents:
+                shutil.rmtree(t)
+        return 0
     print(__doc__, file=sys.stderr)
     return 2
 

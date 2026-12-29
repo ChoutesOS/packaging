@@ -1,0 +1,49 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Settings > Gaming > Windows App Support: installs or removes Wine.
+# Run as root through pkexec (org.choutes.settings.windowssupport).
+#
+#   windows-support install   Choutes Wine (Wine from Arch where the ChoutesOS
+#                             package lists do not have it yet)
+#   windows-support remove    Wine and the Wine parts that only it needs; the
+#                             Windows programs in the user's home stay, Settings
+#                             removes those as the user when asked to
+#
+# Wine is a protected package: the key of /usr/lib/choutes/pacman-token.sh lets
+# this helper, and nothing else, take it off.
+set -u
+
+PACMAN=/usr/bin/pacman
+# the tests stand a program in for pacman (never under pkexec)
+if [ -z "${PKEXEC_UID:-}" ] && [ -n "${CHOUTES_PACMAN:-}" ]; then
+    PACMAN=$CHOUTES_PACMAN
+fi
+WINES=(choutes-wine wine wine-staging wine-mono wine-gecko)
+
+token() {
+    # shellcheck source=/dev/null
+    . /usr/lib/choutes/pacman-token.sh && choutes_pacman_token
+}
+
+case "${1:-}" in
+install)
+    token || exit 1
+    if "$PACMAN" -Si choutes-wine >/dev/null 2>&1; then
+        exec "$PACMAN" -S --needed --noconfirm choutes-wine
+    fi
+    exec "$PACMAN" -S --needed --noconfirm wine wine-mono wine-gecko
+    ;;
+remove)
+    installed=()
+    for p in "${WINES[@]}"; do
+        "$PACMAN" -Qq "$p" >/dev/null 2>&1 && installed+=("$p")
+    done
+    [ ${#installed[@]} -eq 0 ] && exit 0
+    token || exit 1
+    exec "$PACMAN" -Rs --noconfirm "${installed[@]}"
+    ;;
+*)
+    echo "usage: windows-support install|remove" >&2
+    exit 2
+    ;;
+esac

@@ -21,6 +21,17 @@ QString AutoPlaySettings::normalized(const QString &choice)
     return QStringLiteral("ask");
 }
 
+bool AutoPlaySettings::mount() const
+{
+    return m_config->group(QStringLiteral("AutoPlay")).readEntry("Mount", true);
+}
+
+void AutoPlaySettings::setMount(bool on)
+{
+    if (on != mount())
+        writeFlag("Mount", on);
+}
+
 bool AutoPlaySettings::enabled() const
 {
     return m_config->group(QStringLiteral("AutoPlay")).readEntry("Enabled", true);
@@ -28,14 +39,18 @@ bool AutoPlaySettings::enabled() const
 
 void AutoPlaySettings::setEnabled(bool on)
 {
-    if (on == enabled())
-        return;
+    if (on != enabled())
+        writeFlag("Enabled", on);
+}
+
+void AutoPlaySettings::writeFlag(const char *key, bool on)
+{
     KConfigGroup group = m_config->group(QStringLiteral("AutoPlay"));
     // on is the default: leave no key behind for it
     if (on)
-        group.deleteEntry("Enabled", KConfig::Notify);
+        group.deleteEntry(key, KConfig::Notify);
     else
-        group.writeEntry("Enabled", false, KConfig::Notify);
+        group.writeEntry(key, false, KConfig::Notify);
     m_config->sync();
     Q_EMIT changed();
 }

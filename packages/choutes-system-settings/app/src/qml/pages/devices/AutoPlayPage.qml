@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Devices > AutoPlay: one switch for everything, then what to do with a
-// USB drive and with a memory card. The taskbar's devices applet reads
-// the choices when something is plugged in.
+// Devices > AutoPlay: whether drives mount by themselves, one switch for
+// everything, then what to do with a USB drive and with a memory card. The
+// AutoPlay service of ChoutesOS reads the choices when something is plugged in.
 import QtQuick
 import QtQuick.Layouts
 import org.choutes.settings
@@ -21,6 +21,17 @@ PageScaffold {
     ]
     function indexOf(value) {
         return Math.max(0, choices.findIndex(c => c.value === value))
+    }
+
+    ToggleCard {
+        searchId: "automount"
+        objectName: "automount"
+        iconName: "drive-removable-media-usb"
+        iconFallback: "media-removable"
+        title: i18nc("@title", "Open drives by themselves")
+        description: i18nc("@info", "USB drives, external disks and memory cards are ready to read and write as soon as they are plugged in")
+        checked: autoPlay.mount
+        onToggled: autoPlay.mount = checked
     }
 
     ToggleCard {
