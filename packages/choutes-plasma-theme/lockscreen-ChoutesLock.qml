@@ -107,15 +107,15 @@ Item {
     readonly property color textFaint: light ? "#77728C" : "#9B95B0"
     readonly property color danger: light ? "#C42B3C" : "#FF8A99"
     readonly property color warning: light ? "#9A6200" : "#F6CC77"
-    readonly property color card: light ? "#B3FFFFFF" : "#C0110E1F"
-    readonly property color surface: light ? "#99FFFFFF" : "#120F0D1A"
+    readonly property color card: light ? "#B3FFFFFF" : "#C0000000"
+    readonly property color surface: light ? "#99FFFFFF" : "#12000000"
     readonly property color surfaceHover: light ? "#E6FFFFFF" : "#26FFFFFF"
     readonly property color surfacePressed: light ? "#FFFFFFFF" : "#38FFFFFF"
     readonly property color line: light ? "#261E1B2A" : "#24FFFFFF"
     readonly property color lineStrong: light ? "#401E1B2A" : "#45FFFFFF"
-    readonly property color popup: light ? "#F7FFFFFF" : "#F2161320"
-    readonly property color field: light ? "#CCFFFFFF" : "#F222202D"
-    readonly property color fieldFocus: light ? "#FFFFFFFF" : "#F2262331"
+    readonly property color popup: light ? "#F7FFFFFF" : "#F20D0D0D"
+    readonly property color field: light ? "#CCFFFFFF" : "#F2161616"
+    readonly property color fieldFocus: light ? "#FFFFFFFF" : "#F21C1C1C"
 
     // Every size: u pixels for each pixel of a 1920x1080 design; larger with "Larger text".
     readonly property real fit: Math.max(0.62, Math.min(width / 1920, height / 1080))
@@ -295,7 +295,7 @@ Item {
     // --- Background: Choutes Night Lock or Choutes Day Lock, as on the login screen --------
     Rectangle {
         anchors.fill: parent
-        color: root.light ? "#F5F4F9" : "#0B0A12"
+        color: root.light ? "#F5F4F9" : "#000000"
     }
     Image {
         anchors.fill: parent
