@@ -1,0 +1,41 @@
+# Screenshots of the black background change: builds Settings and the ChoutesOS apps in an
+# Arch Linux container and draws their screens with the real Qt and Kirigami. Pictures are a
+# download of the run. Runs only for the black-background branch.
+name: Black background screenshots
+
+on:
+  push:
+    branches: [black-background]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and draw the ChoutesOS apps
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/software-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apps-screenshots
+          path: out/
+          retention-days: 14
+
+  settings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Settings and draw every page
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/settings-app-test/test.sh /src /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: settings-screenshots
+          path: out/
+          retention-days: 14
