@@ -1,4 +1,4 @@
-// The slim column on the left of the Windows 10 Start: the menu button at
+// The slim column on the left of the Mosaic Start: the ChoutesOS logo at
 // the top opens it over the list with the names, then at the bottom the
 // account, the folders of [Start] Folders and power. 48 px wide, square.
 import QtQuick
@@ -92,18 +92,16 @@ Item {
     RailButton {
         id: menuButton
         objectName: "railMenuButton"
-        label: i18nd("choutes_shell_start", "Start")
+        label: "ChoutesOS"
         tip: rail.expanded ? i18nd("choutes_shell_start", "Collapse") : i18nd("choutes_shell_start", "Expand")
         onClicked: rail.expanded = !rail.expanded
 
-        // three lines
-        Column {
+        // the ChoutesOS logo, in its own colours, opens the names of the column
+        Kirigami.Icon {
             anchors.centerIn: parent
-            spacing: 4
-            Repeater {
-                model: 3
-                Rectangle { width: 16; height: 1.5; color: ShellTokens.text }
-            }
+            width: 22
+            height: 22
+            source: "choutes-start"
         }
     }
     Column {

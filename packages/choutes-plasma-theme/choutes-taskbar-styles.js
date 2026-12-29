@@ -4,9 +4,11 @@
 // the chosen style. The favourites of the menu (and their order), the pinned apps, the clock
 // settings and the menu shortcut stay. Panels with widgets the user added stay as they are.
 //
-//   islands  three round glass bars: Start and search, apps, tray and clock (Default)
+//   islands  three round glass bars: Start and search, apps, tray and clock (Dynamic)
+//   horizon  one glass bar along the whole bottom: Start, search and apps in the middle, tray
+//            and clock at the right (Horizon)
 //   bar      one glass bar along the whole bottom: Start and search, apps, tray and clock
-//            (Full Bar; "classic" and "seven" of earlier releases are this one now)
+//            (Mosaic; "classic" and "seven" of earlier releases are this one now)
 //   dock     a thin bar along the top and a floating dock of apps at the bottom
 //   side     one bar along the left side of the screen
 
@@ -177,6 +179,17 @@ function choutesStyleBuild(style, saved, screen) {
         choutesStyleTray(bar);
         choutesStyleClock(bar, saved);
         choutesStyleBell(bar);
+    } else if (style === "horizon") {
+        // Two stretching spacers keep Start, search and the apps in the middle of the screen.
+        var line = choutesStyleLongBar("bottom", screen, 0, false);
+        line.addWidget("org.kde.plasma.panelspacer");
+        choutesStyleMenu(line, saved, false);
+        choutesStyleSearch(line);
+        choutesStyleApps(line, saved, false);
+        line.addWidget("org.kde.plasma.panelspacer");
+        choutesStyleTray(line);
+        choutesStyleClock(line, saved);
+        choutesStyleBell(line);
     } else if (style === "dock") {
         var top = choutesStyleLongBar("top", screen, 30, false);
         choutesStyleMenu(top, saved, false);

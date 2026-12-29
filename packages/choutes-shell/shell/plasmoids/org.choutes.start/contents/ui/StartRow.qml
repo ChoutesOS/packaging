@@ -5,7 +5,7 @@
 // whole group (these buttons and the apps after them) sits in the middle
 // of the screen. In the Windows 10 look the buttons fill the taskbar's
 // height side by side from the left edge, and the search box is a wide
-// square field ("Type here to search").
+// square field ("Search apps, files and settings").
 import QtQuick
 import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
@@ -184,7 +184,7 @@ Item {
                     id: boxText
                     anchors { left: boxGlass.right; leftMargin: 10; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                     text: row.typing && row.typed !== "" ? row.typed
-                        : row.windows10 ? i18nd("choutes_shell_start", "Type here to search") : i18nd("choutes_shell_start", "Search apps and files")
+                        : row.windows10 ? i18nd("choutes_shell_start", "Search apps, files and settings") : i18nd("choutes_shell_start", "Search apps and files")
                     elide: row.typing ? Text.ElideLeft : Text.ElideRight
                     color: Qt.alpha(ShellTokens.taskbarText, row.typing && row.typed !== "" ? 1 : 0.72)
                     font.family: "Inter"

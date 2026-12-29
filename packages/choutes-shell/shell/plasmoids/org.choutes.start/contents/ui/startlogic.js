@@ -71,6 +71,15 @@ function popupSize(screenWidth, screenHeight, panelHeight) {
     return { width: w, height: Math.max(0, h) }
 }
 
+// Start of Horizon: wider than the Dynamic one, for the list of every app
+// beside the pinned apps; 920 x 680 or what the screen has, as popupSize.
+var horizonWidth = 920
+function popupSizeHorizon(screenWidth, screenHeight, panelHeight) {
+    var w = Math.min(horizonWidth, Math.max(0, screenWidth - 2 * edgeMargin))
+    var h = Math.min(startMaxHeight, screenHeight - panelHeight - screenMargin)
+    return { width: w, height: Math.max(0, h) }
+}
+
 // Start on a bar at the side (Side): a drawer 400 wide, the whole height of
 // the screen less 12 px at each end. On a bar at the top (Dock): a wide panel
 // of big icons, 800 x 680 or what the screen has under the bar less 24 px.
@@ -85,16 +94,17 @@ function drawerSize(edge, screenWidth, screenHeight, panelHeight) {
              height: Math.max(0, Math.min(gridMaxHeight, screenHeight - panelHeight - screenMargin)) }
 }
 
-// Which Start a bar gets: "tiles" (the Full Bar look), "drawer" (Side),
-// "grid" (Dock, under the top bar) or "start" (Default, the three islands)
-function startKind(windows10, edge) {
+// Which Start a bar gets: "tiles" (Mosaic), "drawer" (Side), "grid" (Dock,
+// under the top bar), "horizon" (Horizon, a bar along the bottom) or "start"
+// (Dynamic, the three islands). look is choutesshellrc [Appearance] Look.
+function startKind(windows10, edge, look) {
     if (windows10)
         return "tiles"
     if (edge === "left" || edge === "right")
         return "drawer"
     if (edge === "top")
         return "grid"
-    return "start"
+    return look === "horizon" ? "horizon" : "start"
 }
 
 // Where it opens (screen coordinates of its top-left corner): 12 px above

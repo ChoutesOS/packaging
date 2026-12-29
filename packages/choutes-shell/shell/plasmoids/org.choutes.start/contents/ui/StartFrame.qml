@@ -5,9 +5,10 @@
 // views are separate files:
 //   start/StartView.qml    StartView { signal requestClose; property string pendingText;
 //                          property var backend; signal requestSearch(string text) }
-//                          the Default taskbar (three islands)
+//                          the Dynamic taskbar (three islands)
 //   start/DrawerView.qml   the same, for the Side bar (kind "list") and the Dock (kind "grid")
-//   start10/StartView10.qml  the same, with tiles, for the Full Bar
+//   start/HorizonView.qml  the same, every app beside the pinned ones, for Horizon
+//   start10/StartView10.qml  the same, with tiles, for Mosaic
 //   search/SearchView.qml  SearchView { property string query; property var backend;
 //                          signal requestClose; signal requestStart }
 // `backend` is Backend.qml (models, actions), made in the background
@@ -48,11 +49,12 @@ FocusScope {
     readonly property string typed: mode === "search" && searchLoader.item ? searchLoader.item.query : ""
 
     readonly property bool windows10: ShellSettings.windows10
-    // "tiles", "drawer", "grid" or "start": each taskbar style has its own Start
-    readonly property string kind: Logic.startKind(windows10, edge)
+    // "tiles", "drawer", "grid", "horizon" or "start": each taskbar style has its own Start
+    readonly property string kind: Logic.startKind(windows10, edge, ShellSettings.look)
     readonly property int tileColumns: Tiles.columnsFor(ShellSettings.startTileColumns, screenWidth)
     readonly property var size: kind === "tiles" ? Logic.popupSize10(screenWidth, screenHeight, panelHeight, tileColumns)
                               : kind === "start" ? Logic.popupSize(screenWidth, screenHeight, panelHeight)
+                              : kind === "horizon" ? Logic.popupSizeHorizon(screenWidth, screenHeight, panelHeight)
                               : Logic.drawerSize(edge, screenWidth, screenHeight, panelHeight)
     readonly property Item view: mode === "search" ? searchLoader.item : startLoader.item
     // the view of the mode is made: the panel can show
@@ -257,7 +259,8 @@ FocusScope {
             active: frame.startWanted
             asynchronous: frame.preparing
             source: frame.kind === "tiles" ? "start10/StartView10.qml"
-                  : frame.kind === "start" ? "start/StartView.qml" : "start/DrawerView.qml"
+                  : frame.kind === "start" ? "start/StartView.qml"
+                  : frame.kind === "horizon" ? "start/HorizonView.qml" : "start/DrawerView.qml"
             onLoaded: {
                 item.backend = Qt.binding(() => frame.backend)
                 if (item.kind !== undefined)

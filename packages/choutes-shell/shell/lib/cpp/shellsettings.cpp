@@ -30,7 +30,7 @@ constexpr Key Table[] = {
     // "default": Start with pinned apps (the Default and Dock styles); "tiles":
     // Start with the app list and tiles (the Full Bar style). The old values
     // of earlier releases still read the same.
-    {"Appearance", "Look", Kind::Choice, "default", "default,tiles|windows11=default,windows10=tiles,11=default,10=tiles,win11=default,win10=tiles"},
+    {"Appearance", "Look", Kind::Choice, "default", "default,horizon,tiles|windows11=default,windows10=tiles,11=default,10=tiles,win11=default,win10=tiles"},
     {"Taskbar", "Alignment", Kind::Choice, "center", "center,left"},
     // "auto" follows the look (centre for Windows 11, left for Windows 10);
     // the person's own choice then holds for either look
