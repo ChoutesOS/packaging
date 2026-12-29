@@ -1,79 +1,106 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ChoutesOS/.github/main/assets/banner.png" alt="ChoutesOS" width="100%">
+  <img src="https://raw.githubusercontent.com/ChoutesOS/.profile/main/assets/banner.png" alt="ChoutesOS" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://choutes.com"><b>Website</b></a> &nbsp;&middot;&nbsp;
-  <a href="https://discord.gg/nYdsKv7Fra"><b>Discord</b></a> &nbsp;&middot;&nbsp;
-  <a href="https://sociabuzz.com/choutesproject/tribe"><b>Donate</b></a>
+  <a href="https://choutes.com">Website</a> &nbsp;&middot;&nbsp;
+  <a href="https://choutes.com/download.html">Download</a> &nbsp;&middot;&nbsp;
+  <a href="https://help.choutes.com">Help Center</a> &nbsp;&middot;&nbsp;
+  <a href="https://blog.choutes.com">News</a> &nbsp;&middot;&nbsp;
+  <a href="https://discord.gg/nYdsKv7Fra">Discord</a> &nbsp;&middot;&nbsp;
+  <a href="https://www.youtube.com/@ChoutesOS">YouTube</a> &nbsp;&middot;&nbsp;
+  <a href="https://www.facebook.com/ChoutesOS">Facebook</a> &nbsp;&middot;&nbsp;
+  <a href="https://www.tiktok.com/@choutesproject">TikTok</a> &nbsp;&middot;&nbsp;
+  <a href="https://choutes.com/donate.html">Donate</a>
 </p>
 
-# choutes-pkgs
+# ChoutesOS packages
 
-Package sources and tooling for the signed ChoutesOS pacman repository.
+The build files of every ChoutesOS package, and the scripts that build, sign and publish them to [packages.choutes.com](https://packages.choutes.com). These packages are made for ChoutesOS only.
 
-## Status
+## Update channels
 
-ChoutesOS systems use the published repository automatically: the `[choutes]` entry in `pacman.conf` reads its mirror list from `choutes-release`. It is meant for ChoutesOS only and should not be added to other Arch-based systems.
+packages.choutes.com has two update channels:
 
-## Repository layout
+- **Stable** is the default. Every version in it has been tested.
+- **Beta** is opt-in, in Settings > Updates. New versions land here first, before they are tested.
 
-| Path | Contents |
-| --- | --- |
-| `packages/` | One directory per package, each with a `PKGBUILD` |
-| `scripts/release.sh` | Builds, signs, and optionally publishes the repository |
-| `notes.json` | What changed in the ChoutesOS packages, shown by the ChoutesOS Store |
+Every new version is published to Beta first. Once I have tested it, the same signed file moves to Stable.
+
+On ChoutesOS, system updates install from **Settings > Updates** or with `choutes update` in Terminal, and they are applied at the next restart. Apps update in **Software**.
+
+## Signing key
+
+Since 27 December 2026 every package and database is signed with this key:
+
+```
+Choutes Project <admin@choutes.com>
+924C 7A29 377D 20A2 348C 5AA8 2D16 5AAB 276E B052
+```
+
+The key file is at https://packages.choutes.com/choutes-2026.asc, and the `choutes-keyring` package carries it. A computer installed before that date needs a one-time import of the new key. The steps are in [New signing key](https://blog.choutes.com/p/new-signing-key) on the ChoutesOS blog. No private key is ever stored in this repository.
 
 ## Packages
 
-| Package | Description |
+| Package | What it is |
 | --- | --- |
-| `choutes-keyring` | ChoutesOS package signing keys for pacman |
-| `choutes-release` | ChoutesOS identity (`os-release`), repository mirror list, and the hook that applies the identity |
-| `choutes-branding` | ChoutesOS logos, application icon, and boot splash |
-| `choutes-wallpapers` | ChoutesOS wallpaper collection |
-| `choutes-settings` | Kernel and gaming tuning, zram, I/O scheduler, ntsync for Wine and Proton, default applications, and the system update helper |
-| `choutes-welcome` | ChoutesOS desktop tools: the Welcome window, the ChoutesOS Store (Flathub and the AUR, and the updates of the system, checked in the background with notifications), Driver Manager (finds missing and outdated drivers, including NVIDIA), and About ChoutesOS |
-| `plasma-setup` | The KDE first start wizard that creates the first user account, built from the KDE release that matches the Plasma version of ChoutesOS (Arch Linux does not package it) |
+| `choutes-apps` | Shared parts of the ChoutesOS apps: Software, Welcome, What's New and the system helpers |
+| `choutes-system-settings` | Settings: every setting of the computer in one window, with Updates, Driver Manager, Secure Boot, Restore Points, Reset, Cleaner, Kernel Manager and Windows App Support as pages |
+| `choutes-files` | Files, the file manager |
+| `choutes-terminal` | Terminal, the command line app with tabs and split views |
+| `choutes-task-manager` | Task Manager (Ctrl+Shift+Esc): processes, performance, startup apps, users, details and services |
+| `choutes-play` | Choutes Play, the game launcher for Windows and Linux games |
+| `choutes-proton` | Choutes Proton, the default Proton of Choutes Play and Steam |
+| `choutes-wine` | The layer that runs Windows programs (Windows App Support) |
+| `choutes-settings` | System tuning and defaults: kernel and gaming tuning, zram, I/O scheduler, ntsync, the firewall, the update helper and the `choutes` command |
+| `choutes-release` | System identity and version (`os-release`) and the package mirror list |
+| `choutes-keyring` | The package signing keys |
+| `choutes-first-start` | First start: the first account, the administrator password and a check of the system files |
+| `plasma-setup` | The first start wizard: language, keyboard, time zone, network and the first account |
+| `choutes-calamares-config` | Settings, branding and slideshow of the installer |
+| `choutes-plasma-theme` | The Dark and Light themes: colours, desktop style, icons, sounds, fonts, login and lock screens, and the taskbar layout |
+| `choutes-decoration` | Window decoration and app style |
+| `choutes-rounded-corners` | Rounded corners for every window |
+| `choutes-motion` | Motion of windows, menus, pop-ups, notifications and the taskbar |
+| `choutes-music-widgets` | Audio visualizer, lyrics line and music player on the desktop, shown only while music plays |
+| `choutes-cursors` | Cursors: Choutes (dark) and Choutes Light |
+| `choutes-polkit-agent` | The administrator password prompt |
+| `choutes-branding` | Logo, icons, boot screen and recovery screens |
+| `choutes-wallpapers` | Wallpapers (Choutes Night is the default) and the login and lock screen backgrounds |
+| `choutes-printing` | Printing and scanning: print server, drivers, network printers and Print to PDF |
+| `choutes-printing-off` | ChoutesOS without printing and scanning, for the Gaming profile |
+| `shim-signed` | The shim boot loader signed by Microsoft, for Secure Boot |
 
-Repository packages are signed with GPG using a dedicated signing subkey. Private keys are never stored in this repository.
+## Layout
 
-## Building locally
+| Path | Contents |
+| --- | --- |
+| `packages/` | One folder per package, each with its `PKGBUILD` |
+| `scripts/server/publish-server.sh` | Builds, signs and publishes packages to Beta, and moves tested versions to Stable |
+| `scripts/release.sh` | Builds and signs a repository on your own computer |
+| `scripts/build-deps.sh` | Prints the build dependencies of every package |
+| `notes.json` | The release notes of each update |
+| `CHANGELOG.md` | The history of every release |
 
-Requirements: `base-devel`, `pacman-contrib`, the build dependencies printed by `scripts/build-deps.sh` (install them with `sudo pacman -S --needed $(scripts/build-deps.sh)`), and a GPG key whose fingerprint is passed in `GPG_FINGERPRINT`.
+## Building a package
 
 ```
-GPG_FINGERPRINT=<key fingerprint> scripts/release.sh
+cd packages/<name>
+makepkg -s
 ```
-
-The repository is written to `out/x86_64/`. Packages are built for `x86_64` only.
 
 ## Publishing
 
-This repository is private. The signed repository is published in the public [ChoutesOS/packages](https://github.com/ChoutesOS/packages) repository, from the computer of the maintainer:
-
-```
-GPG_FINGERPRINT=<key fingerprint> scripts/release.sh --publish
-```
-
-The files are uploaded to the `repo-x86_64` release of ChoutesOS/packages; pacman downloads from that release directly (`https://github.com/ChoutesOS/packages/releases/download/repo-x86_64`). Packages are uploaded before the database, and files that are no longer part of the repository are removed afterwards.
-
-Version strings must not contain an epoch (`:`) or `+`, because GitHub changes those characters in file names and the repository database would no longer match.
+`scripts/server/publish-server.sh beta [folder ...]` builds the package folders you name (or, with none named, every folder whose version Beta does not have yet), signs them and adds them to Beta. `scripts/server/publish-server.sh stable name ...` moves the versions that Beta lists to Stable as they are, with no new build and no new signature. Both run as a dry run, uploading nothing, unless `DRY_RUN=0` is set.
 
 ## Help and bug reports
 
-Questions, bug reports, and ideas are handled on the [ChoutesOS Discord server](https://discord.gg/nYdsKv7Fra). To contribute, read the [contributing guide](https://github.com/ChoutesOS/.github/blob/main/CONTRIBUTING.md).
-
-## Independence
-
-ChoutesOS is an independent project and is not affiliated with Arch Linux.
+Ask on the [ChoutesOS Discord server](https://discord.gg/nYdsKv7Fra) or open an issue in this repository. To report a security problem, follow the [security policy](https://github.com/ChoutesOS/.profile/blob/main/SECURITY.md). You can also write to me at [admin@choutes.com](mailto:admin@choutes.com).
 
 ## License
 
-Source code and documentation in this repository are licensed under the GNU General Public License, version 3 or (at your option) any later version. See [LICENSE](LICENSE).
-
-The ChoutesOS name, logo and wallpapers are not covered by that license.
+GPL-3.0-or-later. See [LICENSE](LICENSE).
 
 ---
 
-<sub>© 2026 ChoutesOS. All rights reserved. ChoutesOS and the ChoutesOS logo are trademarks of ChoutesOS.</sub>
+<sub>ChoutesOS is developed by Wafiq (Choutes Project) in Malaysia. The ChoutesOS name, logo and artwork are not covered by the license of this repository.</sub>
