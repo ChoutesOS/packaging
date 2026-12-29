@@ -2,7 +2,8 @@
 // Gaming > Windows App Support: Windows programs and games on ChoutesOS.
 // Open a .exe or .msi as a program (Wine) or as a game (Choutes Play with
 // Proton), open the programs installed, add the parts many programs need,
-// the C: drive, the log, and a fresh start.
+// the C: drive, the log, a fresh start, and installing or removing
+// Windows App Support itself.
 import QtQuick
 import QtQuick.Layouts
 import org.choutes.settings
@@ -35,8 +36,8 @@ PageScaffold {
         open: win.loaded && !page.hasWine
         closable: false
         severity: "warning"
-        title: i18nc("@title", "Wine is not installed")
-        message: i18nc("@info", "Install Wine from Software to run Windows programs.")
+        title: i18nc("@title", "Windows App Support is not installed")
+        message: i18nc("@info", "Install it here to run Windows programs and games.")
     }
 
     InfoBar {
@@ -45,8 +46,11 @@ PageScaffold {
         open: win.result !== ""
         severity: win.result.startsWith("done:") ? "success" : "error"
         title: win.result.startsWith("done:") ? i18nc("@title", "Done") : i18nc("@title", "It didn't work")
-        message: win.result.startsWith("done:")
+        message: win.result === "done:remove" ? i18nc("@info", "Windows App Support was removed. You can install it again here at any time.")
+                 : win.result.startsWith("done:")
                  ? i18nc("@info %1 is a part such as Microsoft fonts", "%1 is ready.", page.partName(win.result.slice(5)))
+                 : win.result === "failed:install" || win.result === "failed:remove"
+                 ? i18nc("@info", "Check your internet connection and your password, then try again.")
                  : i18nc("@info", "Open the log to see what happened, then try again.")
     }
 
@@ -56,7 +60,9 @@ PageScaffold {
         iconFallback: "wine"
         title: i18nc("@title", "Windows environment")
         description: !win.loaded ? i18nc("@info", "Checking…")
+                     : win.busy === "remove" ? i18nc("@info", "Removing Windows App Support…")
                      : page.working ? i18nc("@info %1 is a part", "Installing %1… This can take a while.", page.partName(win.busy))
+                     : !page.hasWine ? i18nc("@info", "Not installed")
                      : page.ready ? i18nc("@info %1 is a Wine version", "Ready · %1", page.info.version || "Wine")
                      : page.info.version ? i18nc("@info %1 is a Wine version", "Not set up yet · %1", page.info.version)
                      : i18nc("@info", "Not set up yet")
@@ -66,6 +72,14 @@ PageScaffold {
             accent: true
             text: i18nc("@action:button", "Set up")
             onClicked: win.prepare()
+        }
+        Button {
+            objectName: "installWindowsSupport"
+            visible: win.loaded && !page.hasWine
+            enabled: !page.working
+            accent: true
+            text: i18nc("@action:button", "Install")
+            onClicked: win.install()
         }
     }
 
@@ -163,6 +177,32 @@ PageScaffold {
         enabled: page.hasWine && !page.working
         buttonText: i18nc("@action:button", "Start fresh")
         onButtonClicked: resetDialog.open()
+    }
+
+    ButtonCard {
+        searchId: "windows-uninstall"
+        objectName: "uninstallWindowsSupport"
+        Layout.fillWidth: true
+        visible: page.hasWine
+        iconName: "edit-delete"
+        title: i18nc("@title", "Uninstall Windows App Support")
+        description: i18nc("@info", "Removes Wine from this PC. You can install it again here.")
+        enabled: !page.working
+        buttonText: i18nc("@action:button", "Uninstall")
+        onButtonClicked: { deleteFiles.checked = false; uninstallDialog.open() }
+    }
+
+    ContentDialog {
+        id: uninstallDialog
+        title: i18nc("@title:window", "Uninstall Windows App Support?")
+        primaryText: i18nc("@action:button", "Uninstall")
+        text: i18n("Windows programs stop opening until you install it again.")
+        onAccepted: win.remove(deleteFiles.checked)
+        NetworkCheckBox {
+            id: deleteFiles
+            Layout.topMargin: Theme.s4
+            text: i18nc("@option:check", "Also delete my Windows programs and their files (the C: drive)")
+        }
     }
 
     ContentDialog {

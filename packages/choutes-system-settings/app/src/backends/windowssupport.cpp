@@ -30,6 +30,22 @@ QString WindowsSupport::helper()
     return QStringLiteral(CHOUTES_LIBEXECDIR "/windows");
 }
 
+QString WindowsSupport::rootHelper()
+{
+    return QStringLiteral(CHOUTES_LIBEXECDIR "/windows-support");
+}
+
+void WindowsSupport::install()
+{
+    start(QStringLiteral("install"), {rootHelper(), QStringLiteral("install")}, QStringLiteral("pkexec"));
+}
+
+void WindowsSupport::remove(bool deleteFiles)
+{
+    start(QStringLiteral("remove"), {rootHelper(), QStringLiteral("remove")}, QStringLiteral("pkexec"),
+          deleteFiles ? QStringList{QStringLiteral("purge")} : QStringList{});
+}
+
 void WindowsSupport::refresh()
 {
     if (m_lister)
@@ -45,22 +61,28 @@ void WindowsSupport::refresh()
     process->start(helper(), {QStringLiteral("info")});
 }
 
-void WindowsSupport::start(const QString &task, const QStringList &arguments)
+void WindowsSupport::start(const QString &task, const QStringList &arguments, const QString &program, const QStringList &then)
 {
-    if (!m_busy.isEmpty())
+    if (!m_busy.isEmpty() && m_busy != task)
         return;
     m_busy = task;
     m_result.clear();
     Q_EMIT changed();
     auto *process = new QProcess(this);
-    connect(process, &QProcess::finished, this, [this, process, task](int code, QProcess::ExitStatus status) {
+    connect(process, &QProcess::finished, this, [this, process, task, then](int code, QProcess::ExitStatus status) {
         process->deleteLater();
+        const bool ok = status == QProcess::NormalExit && code == 0;
+        if (ok && !then.isEmpty()) {
+            // the next step, as the user (the files of this user only)
+            start(task, then);
+            return;
+        }
         m_busy.clear();
-        m_result = (status == QProcess::NormalExit && code == 0 ? QStringLiteral("done:") : QStringLiteral("failed:")) + task;
+        m_result = (ok ? QStringLiteral("done:") : QStringLiteral("failed:")) + task;
         Q_EMIT changed();
         refresh();
     });
-    process->start(helper(), arguments);
+    process->start(program.isEmpty() ? helper() : program, arguments);
 }
 
 void WindowsSupport::chooseFile(bool game)
