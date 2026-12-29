@@ -36,7 +36,10 @@ SHOW = """
     readonly property bool choutesShown: choutesEditMode || (choutesGate.shown{extra})
     opacity: (choutesShown || {panel}) ? 1 : 0
     enabled: choutesShown || {panel}
-    Behavior on opacity {{ NumberAnimation {{ duration: 400; easing.type: Easing.InOutQuad }} }}
+    // ChoutesOS: the settings of these widgets are in the Settings app, not in the widget.
+    Plasmoid.hasConfigurationInterface: false
+    // Kirigami durations follow the animation switch in Settings (none when it is off).
+    Behavior on opacity {{ NumberAnimation {{ duration: Kirigami.Units.veryLongDuration; easing.type: Easing.InOutQuad }} }}
     ChoutesMusicGate {{
         id: choutesGate
         musicPlayer: {player}

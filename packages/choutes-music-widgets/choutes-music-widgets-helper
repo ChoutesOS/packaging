@@ -1,0 +1,87 @@
+#!/bin/bash
+# ChoutesOS: turns the music widgets on the desktop on or off. The Settings app runs it
+# (Personalization > Music widgets on the desktop); it runs as the user, no password needed.
+#   music-widgets on      put the widgets on the desktop again (if none are there) and keep them
+#   music-widgets off     take the widgets off every desktop and keep them off
+#   music-widgets status  print on or off
+#   music-widgets apply   at login: put the widgets back if they are on and none are there,
+#                         for example after the desktop layout was reset
+# The choice is kept in kdeglobals [ChoutesOS] MusicWidgets (true when not set).
+set -u
+
+updates=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates
+types='["luisbocanegra.audio.visualizer", "com.github.ocelotshark.spotifylyrics", "com.mcc45tr.musicplayer"]'
+
+flag() {
+    [[ "$(kreadconfig6 --file kdeglobals --group ChoutesOS --key MusicWidgets --default true)" != false ]]
+}
+
+# Runs a desktop script in the running desktop shell and prints what it prints.
+shell() {
+    busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$1" 2>/dev/null \
+        | sed -e 's/^s "//' -e 's/"$//'
+}
+
+# The desktop shell takes scripts only once it is up, with its panels.
+wait_shell() {
+    local i n
+    for ((i = 0; i < 60; i++)); do
+        n=$(shell 'print(panels().length)')
+        [[ "$n" =~ ^[1-9] ]] && return 0
+        sleep 1
+    done
+    echo "music-widgets: the desktop is not running" >&2
+    return 1
+}
+
+count() {
+    shell "var t = $types; var n = 0; var all = desktops();
+for (var d = 0; d < all.length; d++) for (var i = 0; i < t.length; i++) n += all[d].widgets(t[i]).length;
+print(n);"
+}
+
+# A desktop that is locked takes no new widgets: unlock it while the widgets are added or taken off.
+locked_run() {
+    shell "var choutesLocked = locked; locked = false;
+$1
+locked = choutesLocked;"
+}
+
+add() {
+    [[ "$(count)" == 0 ]] || return 0
+    local script='' f
+    # The same scripts that put the widgets on the desktop of every user when they were first
+    # installed, in order, each in its own scope.
+    for f in choutes-music-widgets-1.0.0.js choutes-music-widgets-1.1.0.js choutes-music-widgets-1.2.0.js; do
+        script+="(function () {
+$(cat "$updates/$f")
+})();
+"
+    done
+    locked_run "$script" >/dev/null
+}
+
+remove() {
+    locked_run "var t = $types; var all = desktops();
+for (var d = 0; d < all.length; d++) for (var i = 0; i < t.length; i++) {
+    var w = all[d].widgets(t[i]);
+    for (var j = 0; j < w.length; j++) w[j].remove();
+}" >/dev/null
+}
+
+case "${1:-}" in
+    on)
+        kwriteconfig6 --file kdeglobals --group ChoutesOS --key MusicWidgets true
+        wait_shell && add ;;
+    off)
+        kwriteconfig6 --file kdeglobals --group ChoutesOS --key MusicWidgets false
+        wait_shell && remove ;;
+    status)
+        flag && echo on || echo off ;;
+    apply)
+        flag || exit 0
+        wait_shell && add ;;
+    *)
+        echo "usage: music-widgets on|off|status|apply" >&2
+        exit 2 ;;
+esac
