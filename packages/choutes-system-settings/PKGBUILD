@@ -8,6 +8,7 @@ pkgdesc='Settings of ChoutesOS: every setting of the computer in one window, in 
 arch=('x86_64')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
+options=('!debug')
 depends=('qt6-base' 'qt6-declarative' 'qt6-multimedia' 'qt6-multimedia-ffmpeg' 'ffmpeg' 'plasma-workspace'
          'kcoreaddons' 'ki18n' 'kcmutils' 'kirigami' 'kconfig' 'kdbusaddons' 'kio' 'solid'
          'knotifications' 'kwindowsystem' 'networkmanager-qt' 'bluez-qt'
