@@ -1,6 +1,6 @@
 /*
     Background of the ChoutesOS applications since 5.5.14, as on the ChoutesOS login and lock
-    screens: Choutes Night Lock (dark) or Choutes Day Lock (light), the blurred login backgrounds
+    screens: plain black (dark, Dec 2026) or Choutes Day Lock (light), the blurred login backgrounds
     of choutes-plasma-theme (without the logo, which looked like a button behind the cards),
     behind the see-through glass of rust-glass. Without those pictures it
     is the same night (or day) as a soft gradient. The background never moves by itself: an idle
@@ -22,9 +22,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0; color: backdrop.dark ? "#141022" : "#F4F1FA" }
-            GradientStop { position: 0.55; color: backdrop.dark ? "#100D1B" : "#EEEAF6" }
-            GradientStop { position: 1; color: backdrop.dark ? "#09080E" : "#E7E2F1" }
+            GradientStop { position: 0; color: backdrop.dark ? "#000000" : "#F4F1FA" }
+            GradientStop { position: 0.55; color: backdrop.dark ? "#000000" : "#EEEAF6" }
+            GradientStop { position: 1; color: backdrop.dark ? "#000000" : "#E7E2F1" }
         }
     }
     // the Rust-glass effect off in Settings: the plain window colour of Settings
@@ -42,8 +42,9 @@ Item {
         fillMode: Image.PreserveAspectCrop
         horizontalAlignment: Image.AlignRight
         smooth: true
-        // with rust-glass off in Settings the window is a plain colour
-        visible: status === Image.Ready && theme.glass
+        // with rust-glass off in Settings the window is a plain colour; dark windows are
+        // plain black (Dec 2026), so the purple login picture shows only behind light ones
+        visible: status === Image.Ready && theme.glass && !backdrop.dark
     }
 
     // --- The entrance (rust-glass): every other part of the window rises into place ------------

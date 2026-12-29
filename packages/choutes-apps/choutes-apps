@@ -4498,10 +4498,10 @@ SAMPLE_STATE = {"flatpak": {"com.spotify.Client"}, "packages": {"steam", "firefo
 # of the logo only where it means something.
 PALETTES = {
     # 5.5.14: glass of rust-glass on the aurora of ChoutesBackdrop, in the layout of the ChoutesOS
-    # apps. Surfaces, borders and soft tones see through to the aurora (#AARRGGBB); the
+    # apps. Dec 2026: the dark window is black (#000000), the purple only an accent. Surfaces, borders and soft tones see through to the aurora (#AARRGGBB); the
     # window colour, text, the accent and menus (popup) stay solid.
     "dark": {
-        "bg": "#120F1A", "sidebar": "#0E0C15", "surface": "#14FFFFFF", "surfaceAlt": "#0DFFFFFF",
+        "bg": "#000000", "sidebar": "#000000", "surface": "#14FFFFFF", "surfaceAlt": "#0DFFFFFF",
         "surfaceHover": "#1FFFFFFF", "raised": "#24FFFFFF", "border": "#1FFFFFFF", "borderStrong": "#38FFFFFF",
         "divider": "#14FFFFFF", "track": "#29FFFFFF",
         "text": "#F4F2F8", "textMuted": "#BDB8C8", "textFaint": "#9C97A8", "onAccent": "#FFFFFF",
@@ -4510,15 +4510,15 @@ PALETTES = {
         "success": "#5FE0A1", "successSoft": "#1F5FE0A1", "successBorder": "#405FE0A1", "successText": "#6EE7A8",
         "warning": "#FFC857", "warningSoft": "#1FFFC857", "warningBorder": "#40FFC857", "warningText": "#FFD27A",
         "danger": "#FF6B85", "dangerSoft": "#21FF6B85", "dangerBorder": "#45FF6B85", "dangerText": "#FF9AAB",
-        "heroTop": "#1AFFFFFF", "glow": "#339660F8", "glowEnd": "#009660F8",
+        "heroTop": "#1AFFFFFF", "glow": "#1F9660F8", "glowEnd": "#009660F8",
         "supportStart": "#14FFFFFF", "supportEnd": "#14FFFFFF",
         "codeBg": "#40000000", "codeText": "#D3CFDC",
         "btnBg": "#1AFFFFFF", "btnHover": "#29FFFFFF", "btnPressed": "#10FFFFFF", "btnBorder": "#2EFFFFFF",
         "checkBorder": "#9A96A6", "sheen": "#2EFFFFFF", "rim": "#3DFFFFFF",
         # The page panel and what floats over the page (menus, questions, bars).
-        "glassTint": "#33100C18", "popup": "#241F2E",
+        "glassTint": "#33000000", "popup": "#161616",
         # Bars that float over a page (footers, the work bar): frosted, nearly solid glass.
-        "bar": "#E61B1626",
+        "bar": "#E60D0D0D",
     },
     "light": {
         "bg": "#F6F3FB", "sidebar": "#EFEBF7", "surface": "#B8FFFFFF", "surfaceAlt": "#80FFFFFF",
@@ -4617,7 +4617,7 @@ def palette(dark, accent):
             "accent": a, "accentHover": _mix(a, white, 0.12), "accentPressed": _mix(a, black, 0.14),
             "accentSoft": "#2E" + a[1:], "accentSoftBorder": "#66" + a[1:],
             "accentText": _mix(a, white, 0.45), "accentDeep": _mix(a, black, 0.12),
-            "glow": "#33" + a[1:], "glowEnd": "#00" + a[1:]})
+            "glow": "#1F" + a[1:], "glowEnd": "#00" + a[1:]})
     else:
         colours.update({
             "accent": a, "accentHover": _mix(a, white, 0.1), "accentPressed": _mix(a, black, 0.12),

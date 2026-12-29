@@ -23,11 +23,11 @@ PageScaffold {
     property string mode: wallpaperSettings.mode
     readonly property url choutesWallpaper: wallpaperSettings.wallpapers.length > 0 ? wallpaperSettings.wallpapers[0].preview : ""
 
-    // the colours of Windows' solid colour grid, drawn again for ChoutesOS: deep first
-    readonly property var solidColors: ["#0e0a17", "#1a1028", "#2a1052", "#3d1d78", "#4b2a8f", "#7b3cff",
+    // the colours of Windows' solid colour grid, drawn again for ChoutesOS: black first
+    readonly property var solidColors: ["#000000", "#1a1028", "#2a1052", "#3d1d78", "#4b2a8f", "#7b3cff",
                                         "#5a1846", "#7a2a2a", "#8a4a12", "#6b5a12", "#1f4d2e", "#145a5a",
                                         "#123d6b", "#1d2f7a", "#3a3a4a", "#5f6b7d", "#9a8f80", "#c9c2d6",
-                                        "#c040ff", "#d6336c", "#ff7a3d", "#3f8f3a", "#2672d9", "#000000"]
+                                        "#c040ff", "#d6336c", "#ff7a3d", "#3f8f3a", "#2672d9", "#0e0a17"]
 
     // the still of the animation on the desktop, else the first of ChoutesOS's
     readonly property url animationPreview: {
