@@ -111,11 +111,14 @@ class ConfigManager:
                 self.config[key] = default_value
                 updated = True
 
-        # Move everyone to the Home view once; after that their own pick stays.
-        if self.config.get('home-view-set') != 'True':
-            self.config['interface-mode'] = 'Home'
-            self.config['home-view-set'] = 'True'
-            updated = True
+        # Choutes Play always uses its Home view, the system title bar and the
+        # ChoutesOS look; these are no longer settings.
+        for key, value in (('interface-mode', 'Home'), ('home-view-set', 'True'), ('header-bar', 'False'),
+                           ('hide-title-bar', 'False'), ('theme-engine', 'adwaita'),
+                           ('appimage-update-check', 'False')):
+            if self.config.get(key) != value:
+                self.config[key] = value
+                updated = True
 
         if updated or not os.path.isfile(CONFIG_FILE_DIR):
             self.save_config()

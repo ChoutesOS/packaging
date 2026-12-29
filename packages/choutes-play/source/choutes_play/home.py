@@ -21,18 +21,18 @@ KDEGLOBALS = os.path.join(GLib.get_user_config_dir(), "kdeglobals")
 # The ChoutesOS tokens (the values of Settings and Software), night and day.
 TOKENS = {
     True: {
-        "backdrop": "#141318", "pane": "#100f13", "layer": "#1b1a1f",
-        "card": "#212026", "card_hover": "#28272d", "card_border": "rgba(0,0,0,0.20)",
+        "backdrop": "#000000", "pane": "#000000", "layer": "#0a0a0a",
+        "card": "#141414", "card_hover": "#1c1c1c", "card_border": "rgba(255,255,255,0.06)",
         "glass_layer": "rgba(255,255,255,0.03)", "glass_card": "rgba(255,255,255,0.05)",
         "glass_card_hover": "rgba(255,255,255,0.08)", "rim": "rgba(255,255,255,0.06)",
         "control": "rgba(255,255,255,0.07)", "control_hover": "rgba(255,255,255,0.10)",
-        "control_pressed": "rgba(255,255,255,0.04)", "input": "#100f13",
+        "control_pressed": "rgba(255,255,255,0.04)", "input": "#000000",
         "subtle_hover": "rgba(255,255,255,0.06)", "subtle_selected": "rgba(255,255,255,0.09)",
         "stroke": "rgba(255,255,255,0.07)", "stroke_surface": "rgba(255,255,255,0.09)",
-        "text": "#f1f0f4", "text2": "#b5b3bc", "text3": "#97949f",
+        "text": "#f2f2f2", "text2": "#b3b3b3", "text3": "#949494",
         "accent_hover": "#a475fa", "accent_pressed": "#8550ea", "accent_text": "#c9aeff",
-        "success": "#5fe0a1", "glow": "rgba(150,96,248,0.30)", "glow2": "rgba(192,64,255,0.14)",
-        "hero_from": "rgba(150,96,248,0.38)", "shadow": "rgba(0,0,0,0.35)", "flyout": "#211f26",
+        "success": "#5fe0a1", "glow": "rgba(150,96,248,0.10)", "glow2": "rgba(192,64,255,0.05)",
+        "hero_from": "rgba(150,96,248,0.16)", "shadow": "rgba(0,0,0,0.50)", "flyout": "#141414",
     },
     False: {
         "backdrop": "#f5f4f7", "pane": "#eeedf1", "layer": "#fbfbfc",
@@ -145,7 +145,7 @@ CSS = """
     padding: 0; color: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.30); {motion} }}
 .cp-round-play:hover {{ background-color: {accent_hover}; }}
 .cp-round-play image {{ color: #ffffff; }}
-.cp-playing-badge {{ background-color: rgba(16,15,19,0.82); color: {success_dark}; border-radius: 999px;
+.cp-playing-badge {{ background-color: rgba(0,0,0,0.82); color: {success_dark}; border-radius: 999px;
     padding: 2px 8px; font-size: 11px; font-weight: 700; }}
 
 /* Hero */
@@ -231,8 +231,8 @@ def texture(path, width, height):
 class SizedPicture(Gtk.Picture):
     """Picture that asks for a fixed size (0 = take what it is given), whatever the image size."""
 
-    def __init__(self, paintable, width, height):
-        super().__init__(paintable=paintable, content_fit=Gtk.ContentFit.COVER, can_shrink=True)
+    def __init__(self, paintable, width, height, fit=Gtk.ContentFit.COVER):
+        super().__init__(paintable=paintable, content_fit=fit, can_shrink=True)
         self.fixed = (width, height)
 
     def do_measure(self, orientation, for_size):
@@ -582,12 +582,13 @@ class ChoutesShell(Gtk.Box):
             box.add_css_class(hue_class(title_hue(game.title)))
             icon = first_file(f"{ICONS_DIR}/{game.gameid}.png")
             if icon and (tex := texture(icon, 96, 96)) is not None:
-                img = Gtk.Picture.new_for_paintable(tex)
-                side = min(72, width - 8)
-                img.set_size_request(side, side)
+                # fixed size so a small icon is never stretched to the cover size
+                side = min(72, width - 8, height - 8)
+                img = SizedPicture(tex, side, side, Gtk.ContentFit.CONTAIN)
                 img.set_halign(Gtk.Align.CENTER)
                 img.set_valign(Gtk.Align.CENTER)
                 img.set_hexpand(True)
+                img.set_vexpand(True)
                 box.append(img)
             elif width >= 60:
                 initials = "".join(w[0] for w in game.title.split()[:2]).upper() or "?"
@@ -698,30 +699,51 @@ class ChoutesShell(Gtk.Box):
         if (now := self.now_playing()) is not None:
             self.home_box.append(now)
 
+        # the hero game is shown once, above the shelves
+        rest = [r for r in rows if r is not hero]
         shelves = (
             (_("Jump back in"), [r for r in played if r is not hero][:12], lambda r: self.last_text(r["last"])),
-            (_("Most played"), sorted((r for r in rows if r["playtime"] >= 60), key=lambda r: r["playtime"], reverse=True)[:12],
+            (_("Most played"), sorted((r for r in rest if r["playtime"] >= 60), key=lambda r: r["playtime"], reverse=True)[:12],
              lambda r: self.playtime_text(r["playtime"])),
-            (_("Recently added"), sorted(rows, key=lambda r: r["added"], reverse=True)[:12], lambda r: self.playtime_text(r["playtime"])),
-            (_("Not played yet"), [r for r in rows if not r["playtime"] and not r["last"]][:12], lambda r: _("New in your library")),
+            (_("Recently added"), sorted(rest, key=lambda r: r["added"], reverse=True)[:12], lambda r: self.playtime_text(r["playtime"])),
+            (_("Not played yet"), [r for r in rest if not r["playtime"] and not r["last"]][:12], lambda r: _("New in your library")),
         )
+        shown = []
         for title, items, sub in shelves:
-            if items:
-                self.home_box.append(self.shelf(title, items, sub))
+            ids = {r["game"].gameid for r in items}
+            # skip a shelf whose games another shelf already shows
+            if not ids or any(ids <= s for s in shown):
+                continue
+            shown.append(ids)
+            self.home_box.append(self.shelf(title, items, sub))
 
     def shelf(self, title, items, sub):
         more = Gtk.Button(label=self._("See all"))
         more.add_css_class("cp-link")
         more.connect("clicked", lambda _b: self.show("library"))
         box = self.section(title, more)
-        strip = Gtk.Box(spacing=12, margin_bottom=8)
+        strip = Gtk.Box(spacing=12, margin_bottom=8, halign=Gtk.Align.START)
         for row in items:
-            strip.append(self.card(row["game"], sub(row)))
+            card = self.card(row["game"], sub(row))
+            card.set_hexpand(False)
+            strip.append(card)
         sw = Gtk.ScrolledWindow()
         sw.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.NEVER)
         sw.set_child(strip)
+        # the mouse wheel over a shelf scrolls the page, not the shelf
+        wheel = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
+        wheel.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        wheel.connect("scroll", self.on_shelf_wheel)
+        sw.add_controller(wheel)
         box.append(sw)
         return box
+
+    def on_shelf_wheel(self, _controller, _dx, dy):
+        page = self.stack.get_child_by_name("home")
+        adj = page.get_vadjustment()
+        step = dy * 60 if abs(dy) >= 1 else dy * 20
+        adj.set_value(min(max(adj.get_value() + step, adj.get_lower()), adj.get_upper() - adj.get_page_size()))
+        return True
 
     def empty_state(self):
         _ = self._
@@ -949,7 +971,7 @@ class ChoutesShell(Gtk.Box):
         _ = self._
         self.lib_flow.remove_all()
         for row in self.rows:
-            child = Gtk.FlowBoxChild()
+            child = Gtk.FlowBoxChild(halign=Gtk.Align.START, valign=Gtk.Align.START)
             child.set_focusable(False)
             child.add_css_class("cp-lib-child")
             child.row = row

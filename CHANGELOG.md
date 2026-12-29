@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### ChoutesOS, 29 December 2026
+
+- `choutes-play` 1.2.0 (Beta): Choutes Play settings are a page of Settings now (Gaming > Choutes Play), and the Settings button in Choutes Play opens it; changes there apply to an open Choutes Play window at once. Proton Manager, Winetricks, Winecfg, backup and restore open from that page. Covers of games with only an icon are no longer stretched, the game at the top of Home no longer shows again in the shelves below it, and the mouse wheel over a shelf scrolls the page. The backgrounds are black, with purple only as the accent colour. Add game has its own title, folder buttons to browse, and a click on the empty cover opens the art menu.
+
 ### ChoutesOS, 26 December 2026
 
 - `choutes-terminal` 1.0.0: Terminal, the ChoutesOS terminal, takes the place of Konsole. It has its own name, icon and look in the ChoutesOS colours, and opens with Ctrl+Alt+T and from Start. Its windows are see-through with blur, and they turn solid at once when the Rust-glass effect switch in Settings is off. About shows the version of Terminal. Konsole is replaced when the update installs, and its keyboard shortcut, taskbar and Start pins and the chosen default terminal move to Terminal by themselves. Terminal is based on Konsole 26.12.0 (GPL-2.0-or-later), and About keeps that credit.
