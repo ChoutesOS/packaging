@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### ChoutesOS, 1 January 2027
 
 - `choutes-system-settings` 2027.01.01 (Stable): Settings > Updates shows Restart now only while a downloaded system update waits for the restart. After the restart has installed it, the page no longer asks for another restart. Updates that are not downloaded yet show Download and install. This version also brings the Settings tested in Beta since 26 December: own pages for Drivers, Restore points, Secure Boot and Kernel, the update check in the background every 6 hours with a notification, and the ChoutesOS themes and pointers only.
+- `choutes-branding` 5.3.0-1 (Beta): the boot screen is the new ChoutesOS boot screen v13.1, in dark and light. The recovery screens stay as they were.
+- `choutes-apps` 5.5.19-8 (Beta): an update that installs at restart shows Upgrading ChoutesOS when it is a big update (a new kernel, a new release, the desktop or the base system, or 50 packages and more) and Installing updates for fixes and drivers. Both keep the progress bar and the reminder not to turn off the computer, and the update still installs only at restart.
 
 ### ChoutesOS, 26 December 2026
 
