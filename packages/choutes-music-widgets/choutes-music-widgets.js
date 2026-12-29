@@ -84,23 +84,6 @@ function hasMusicWidget(desktop) {
         + desktop.widgets(PLAYER).length > 0;
 }
 
-// ChoutesOS 1.3.0: the lyrics line sits exactly in the middle of the screen, as wide as the
-// screen allows: beside the music player card when there is room, above it on smaller screens.
-// W x H is the screen, availH the height above the bottom panels.
-function choutesLyricsPlace(W, H, availH) {
-    var s = Math.min(1.5, Math.max(0.6, H / 1080));
-    var vizTop = availH - Math.round(25 * s) - Math.round(224 * s);
-    var cardX = W - 17 - 421, cardY = vizTop - 25 - 165;
-    var h = Math.round(90 * s);
-    var half = Math.min(Math.round(W * 0.3), Math.floor(cardX - 24 - W / 2));
-    var y = vizTop - Math.round(30 * s) - h;
-    if (half < Math.round(W * 0.2)) {   // no room beside the card: above it
-        half = Math.round(W * 0.3);
-        y = cardY - Math.round(16 * s) - h;
-    }
-    return { x: Math.round(W / 2) - half, y: Math.max(0, y), w: 2 * half, h: h };
-}
-
 // Height of the panels at the bottom of the screen; the desktop widgets sit above them.
 function bottomPanels(screen, height) {
     var used = 0;
@@ -122,32 +105,7 @@ for (var d = 0; d < all.length; d++) {
 if (desktop === null && all.length > 0)
     desktop = all[0];
 
-// The ChoutesOS desktop is locked (no Edit Mode); Plasma adds widgets only while it is unlocked,
-// so it is unlocked for this script and locked again at the end, as it was.
-var wasLocked = false;
-try {
-    wasLocked = locked;
-    locked = false;
-} catch (error) {
-    print("ChoutesOS: " + error);
-}
-
-// Settings > Personalization > Desktop turns the music widgets on or off (kdeglobals [ChoutesOS]
-// MusicWidgets, on when not set; /usr/lib/choutes/music-widgets).
-// /usr/lib/choutes/music-widgets passes the setting as it is now (musicOnNow); Plasma's own copy
-// of kdeglobals is the one from when it started.
-var musicOn = true;
-if (typeof musicOnNow !== "undefined") {
-    musicOn = musicOnNow !== "off";
-} else {
-    try {
-        musicOn = String(ConfigFile("kdeglobals", "ChoutesOS").readEntry("MusicWidgets", "true")).toLowerCase() !== "false";
-    } catch (error) {
-        print("ChoutesOS: " + error);
-    }
-}
-
-if (musicOn && desktop !== null && !hasMusicWidget(desktop)) {
+if (desktop !== null && !hasMusicWidget(desktop)) {
     var screen = desktop.screen < 0 ? 0 : desktop.screen;
     var geometry = screenGeometry(screen);
     var W = Math.round(geometry.width);
@@ -163,7 +121,10 @@ if (musicOn && desktop !== null && !hasMusicWidget(desktop)) {
     var card = { w: 421, h: 165 };
     card.x = W - 17 - card.w;
     card.y = vizTop - 25 - card.h;
-    var lyr = choutesLyricsPlace(W, H, availH);
+    var lyr = { w: 600, h: 90 };
+    var centre = Math.min(Math.round(W * 0.512), card.x - 40 - lyr.w / 2);
+    lyr.x = Math.max(0, Math.round(centre - lyr.w / 2));
+    lyr.y = vizTop - 120;
 
     var placed = [];
     function isWidget(applet) {
@@ -209,11 +170,4 @@ if (musicOn && desktop !== null && !hasMusicWidget(desktop)) {
         }
         desktop.reloadConfig();
     }
-}
-
-try {
-    if (wasLocked)
-        locked = true;
-} catch (error) {
-    print("ChoutesOS: " + error);
 }
