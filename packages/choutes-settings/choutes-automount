@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""ChoutesOS AutoPlay (a user service, choutes-automount.service).
+
+USB sticks, external disks and memory cards are mounted by themselves at sign-in and when
+they are plugged in, through udisks, so the user can read and write them (NTFS too: see
+/etc/udisks2/mount_options.conf). Then AutoPlay does what Settings > Bluetooth & devices >
+AutoPlay says (choutesshellrc, [AutoPlay]):
+  Mount           false: nothing is mounted by itself
+  Enabled         false: drives are mounted, nothing more happens
+  RemovableDrive  ask | open | nothing   (USB drives and disks)
+  MemoryCard      ask | open | nothing   (SD and other cards; unset: as RemovableDrive)
+Disks inside the computer, encrypted disks and drives the user unmounted are left alone.
+"""
+import configparser
+import json
+import os
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+CONF = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "choutesshellrc"
+# a devices applet of the taskbar that does the AutoPlay part itself: then this service only mounts
+APPLET = Path("/usr/share/plasma/plasmoids/org.choutes.devices")
+SKIP_FS = {"", "swap", "crypto_LUKS", "LVM2_member", "linux_raid_member", "iso9660_hidden", "BitLocker"}
+
+
+def autoplay():
+    cp = configparser.ConfigParser(interpolation=None, strict=False)
+    try:
+        cp.read(CONF)
+    except configparser.Error:
+        pass
+    get = lambda key, fallback: cp.get("AutoPlay", key, fallback=fallback).strip().lower()
+    choice = lambda v: v if v in ("open", "nothing") else "ask"
+    drive = choice(get("RemovableDrive", "ask"))
+    card = get("MemoryCard", "")
+    return {"mount": get("Mount", "true") != "false", "enabled": get("Enabled", "true") != "false",
+            "drive": drive, "card": choice(card) if card else drive}
+
+
+def devices():
+    """Partitions (or whole disks with a file system) on removable or hot-plugged drives."""
+    try:
+        out = subprocess.run(["lsblk", "-J", "-o", "PATH,FSTYPE,MOUNTPOINT,HOTPLUG,RM,TRAN,TYPE,LABEL,SIZE"],
+                             capture_output=True, text=True, timeout=10).stdout
+        tree = json.loads(out).get("blockdevices", [])
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return {}
+    found = {}
+
+    def walk(nodes, removable, tran):
+        for d in nodes:
+            rem = removable or d.get("hotplug") in (True, "1") or d.get("rm") in (True, "1")
+            tr = d.get("tran") or tran or ""
+            if rem and d.get("type") in ("part", "disk") and (d.get("fstype") or "") not in SKIP_FS:
+                found[d["path"]] = {"mounted": d.get("mountpoint"), "card": tr == "mmc" or "mmcblk" in d["path"],
+                                    "label": d.get("label") or d.get("size") or d["path"]}
+            walk(d.get("children") or [], rem, tr)
+
+    walk(tree, False, "")
+    return found
+
+
+def mount(path):
+    try:
+        r = subprocess.run(["udisksctl", "mount", "-b", path, "--no-user-interaction"],
+                           capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    # "Mounted /dev/sdb1 at /run/media/user/USB"
+    if r.returncode == 0 and " at " in r.stdout:
+        return r.stdout.rsplit(" at ", 1)[1].strip().rstrip(".")
+    return None
+
+
+def notify(title, body, action=None):
+    if not shutil.which("notify-send"):
+        return None
+    args = ["notify-send", "--app-name=ChoutesOS", "--icon=drive-removable-media", "--expire-time=8000"]
+    if action:
+        args += ["--action=open=" + action, "--wait"]
+    try:
+        return subprocess.Popen(args + [title, body], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    except OSError:
+        return None
+
+
+def open_folder(where):
+    subprocess.Popen(["xdg-open", where], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def main():
+    known = {}            # device -> mounted at the last look (None: not mounted)
+    asking = []           # (notification, mount point)
+    first = True
+    while True:
+        conf = autoplay()
+        now = devices()
+        for path, dev in now.items():
+            if path in known or not conf["mount"]:
+                continue
+            # another automounter may have been quicker: then only the AutoPlay choice is left
+            where = dev["mounted"] or mount(path)
+            if not where:
+                notify("Drive could not be opened", f"{dev['label']} could not be mounted.")
+            elif conf["enabled"] and not first and not APPLET.exists():
+                what = conf["card"] if dev["card"] else conf["drive"]
+                if what == "open":
+                    open_folder(where)
+                elif what == "ask":
+                    n = notify(dev["label"], "The drive is ready.", "Open folder")
+                    if n:
+                        asking.append((n, where))
+        known = {p: d["mounted"] for p, d in now.items()}
+        for n, where in list(asking):
+            if n.poll() is not None:
+                asking.remove((n, where))
+                if (n.stdout.read() or "").strip() == "open":
+                    open_folder(where)
+        first = False
+        time.sleep(2)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass
