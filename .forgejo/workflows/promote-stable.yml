@@ -37,5 +37,6 @@ jobs:
             echo "error: a real promote runs only from release1"
             exit 1
           fi
+          export CONTAINERS_CONF_OVERRIDE="${PWD}/scripts/server/containers.conf"
           # shellcheck disable=SC2086
           bash scripts/server/publish-server.sh stable ${PACKAGES}
