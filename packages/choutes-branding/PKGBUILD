@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-branding
 pkgver=5.2.0
-pkgrel=7
+pkgrel=8
 _assetver=5.0.3
 pkgdesc='ChoutesOS logo, icons, boot screen, and recovery screens'
 arch=('any')
@@ -22,6 +22,7 @@ source=("${pkgname}-assets-${_assetver}.tar.gz"
         'recovery-no-endless-wait.patch'
         'recovery-arrow-keys.patch'
         'recovery-arrows-only.patch'
+        'recovery-system-language.patch'
         'choutes-boot-splash'
         'choutes-boot-setup'
         'choutes-boot-setup.hook'
@@ -50,6 +51,7 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
             '1118fcd4ef887361393aee5a1a770c5560b46bc7847ed0d7b62ac90ea0e0f2c1'
             '61392ebc5505c95980cc0f1bea34326742c757549d75c507da4ac4070906d2e0'
             '289ef1a84ef189d56cf025f8d560354016acdaa476d3cc62e4bf4dab63093d24'
+            '58e28802f456ae0d460dd9060d847de29d0fbd1cdad542e68f1b1af1f023900c'
             '74c77ecee637f6357245dfea7368b31c88b51c0b2afd2e7b1ed419e67411a6d8'
             '96e8bec744fd6149bab118c81ffcf1b5f91b3970e31a9bd1b8515e04b616518a'
             '0296a23f2d7c4f79be6ad84cb48dcf52e9847ebd29fc373f54ac28c967df41b9'
@@ -92,6 +94,9 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
 # key-forward reads the whole key, and Enter has watchers of its own.
 # 5.2.0-6: recovery-arrows-only.patch: only the up and down arrow keys and Enter choose on the recovery
 # screens; the number keys (1 2 3) and the letters j k h do nothing any more.
+# 5.2.0-8: recovery-system-language.patch: the messages of choutes-recovery-ctl (pacman hooks, status,
+# desktop notices) and of the boot hook follow the language of the system, with English when there
+# is no translation; before, some were always in Malay and some always in English.
 prepare() {
   # The two archives of the maintainer: the dark theme, the light theme, and the same recovery files.
   local dark="${srcdir}/choutesos-plymouth-v12.1-dark" light="${srcdir}/choutesos-plymouth-v12.1-light"
@@ -163,6 +168,10 @@ fun rc_validate_input (entry, add)\
 Plymouth.SetValidateInputFunction (rc_validate_input);' "${sc}"
     grep -qx 'Plymouth.SetValidateInputFunction (rc_validate_input);' "${sc}" || { echo "the change of ${t}.script failed" >&2; return 1; }
   done
+  # 5.2.0-8: messages in the language of the system.
+  patch -d "${r}" -p1 --forward --no-backup-if-mismatch < "${srcdir}/recovery-system-language.patch" \
+    || { echo "recovery-system-language.patch does not apply" >&2; return 1; }
+  grep -q '^cr_t()' "${r}/lib/lib.sh" || { echo "the change of the message language failed" >&2; return 1; }
   sh -n "${r}/lib/lib.sh" && sh -n "${r}/bin/choutes-recovery-ctl"
 }
 

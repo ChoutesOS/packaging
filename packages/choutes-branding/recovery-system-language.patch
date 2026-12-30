@@ -1,0 +1,194 @@
+diff -ruN a/bin/choutes-recovery-ctl b/bin/choutes-recovery-ctl
+--- a/bin/choutes-recovery-ctl	2026-12-30 05:22:47.953867200 +0000
++++ b/bin/choutes-recovery-ctl	2026-12-30 05:23:43.426089790 +0000
+@@ -102,24 +102,24 @@
+         [ -z "${CHOUTES_SKIP_PREFLIGHT:-}" ] || exit 0
+         kb=$(free_kb); need=$((MIN_FREE_MB * 1024))
+         if [ -n "$kb" ] && [ "$kb" -lt "$need" ]; then
+-            echo "choutes-recovery: ruang bebas $((kb / 1024)) MiB, perlukan sekurang-kurangnya $MIN_FREE_MB MiB. Kemas kini dibatalkan; tiada apa-apa diubah." >&2
++            echo "choutes-recovery: $(cr_t "$((kb / 1024)) MiB free, at least $MIN_FREE_MB MiB needed. The update was cancelled; nothing was changed." "ruang bebas $((kb / 1024)) MiB, perlukan sekurang-kurangnya $MIN_FREE_MB MiB. Kemas kini dibatalkan; tiada apa-apa diubah.")" >&2
+             mkdir -p "$S"; echo "REASON=space" > "$S/last-preflight"
+-            notice 11 "Not enough space to update" "ChoutesOS needs at least $((MIN_FREE_MB / 1024)) GB free on the system disk. Nothing was changed. Free some space (for example old Snapper snapshots) and try again."; exit 1
++            notice 11 "$(cr_t "Not enough space to update" "Ruang tidak cukup untuk kemas kini")" "$(cr_t "ChoutesOS needs at least $((MIN_FREE_MB / 1024)) GB free on the system disk. Nothing was changed. Free some space (for example old Snapper snapshots) and try again." "ChoutesOS perlukan sekurang-kurangnya $((MIN_FREE_MB / 1024)) GB ruang kosong pada cakera sistem. Tiada apa-apa diubah. Kosongkan sedikit ruang (contohnya snapshot Snapper lama) dan cuba lagi.")"; exit 1
+         fi
+         pct=$(on_battery_pct)
+         if [ -n "$pct" ] && [ "$pct" -lt "$MIN_BATTERY" ]; then
+-            echo "choutes-recovery: bateri ${pct}% (perlukan $MIN_BATTERY% atau pengecas). Kemas kini dibatalkan; tiada apa-apa diubah." >&2
++            echo "choutes-recovery: $(cr_t "battery at ${pct}% (needs $MIN_BATTERY% or the charger). The update was cancelled; nothing was changed." "bateri ${pct}% (perlukan $MIN_BATTERY% atau pengecas). Kemas kini dibatalkan; tiada apa-apa diubah.")" >&2
+             mkdir -p "$S"; echo "REASON=battery" > "$S/last-preflight"
+-            notice 12 "Plug in your PC to update" "The battery is at ${pct}%. Connect the charger so the update cannot be cut short. Nothing was changed."; exit 1
++            notice 12 "$(cr_t "Plug in your PC to update" "Sambungkan pengecas untuk kemas kini")" "$(cr_t "The battery is at ${pct}%. Connect the charger so the update cannot be cut short. Nothing was changed." "Bateri pada ${pct}%. Sambungkan pengecas supaya kemas kini tidak terhenti di tengah jalan. Tiada apa-apa diubah.")"; exit 1
+         fi
+         exit 0 ;;
+     begin)
+-        r=$(find_pre 900) || { echo "choutes-recovery: tiada snapshot pre baharu (snap-pac?); kemas kini terganggu tidak dapat dipulihkan" >&2; exit 0; }
++        r=$(find_pre 900) || { echo "choutes-recovery: $(cr_t "no new pre snapshot (snap-pac?); an interrupted update cannot be undone" "tiada snapshot pre baharu (snap-pac?); kemas kini yang terganggu tidak dapat dipulihkan")" >&2; exit 0; }
+         write_marker update-in-progress "$r" ;;
+     arm)
+-        r=$(find_pre 21600) || { echo "choutes-recovery: tiada snapshot pre dijumpai; tidak diaktifkan" >&2; rm -f "$S/update-in-progress"; exit 0; }
++        r=$(find_pre 21600) || { echo "choutes-recovery: $(cr_t "no pre snapshot found; not turned on" "tiada snapshot pre dijumpai; tidak diaktifkan")" >&2; rm -f "$S/update-in-progress"; exit 0; }
+         write_marker armed "$r"; echo 0 > "$S/attempts"; rm -f "$S/update-in-progress"
+-        echo "choutes-recovery: aktif (kembali ke snapshot ${r%%|*} jika boot gagal dua kali)" ;;
++        echo "choutes-recovery: $(cr_t "on (goes back to snapshot ${r%%|*} if the system fails to start twice)" "aktif (kembali ke snapshot ${r%%|*} jika boot gagal dua kali)")" ;;
+     booted)
+         [ -f "$S/armed" ] || exit 0
+         if cr_armed_stale; then rm -f "$S/armed" "$S/attempts" "$S/logins"; exit 0; fi
+@@ -146,7 +146,7 @@
+                 nm=$(echo "$row" | awk '{print $3}')
+                 if [ $(( $(now) - t0 )) -ge 30 ] && ${CR_PGREP:-pgrep} -u "$nm" -x plasmashell >/dev/null 2>&1; then
+                     rm -f "$S/armed" "$S/attempts" "$S/logins" "$S/update-in-progress" "$S/.watch"
+-                    echo "choutes-recovery: sesi Plasma bertahan; kemas kini disahkan"; exit 0
++                    echo "choutes-recovery: $(cr_t "the desktop session stayed up; the update is confirmed" "sesi desktop bertahan; kemas kini disahkan")"; exit 0
+                 fi
+             done < "$S/.watch"
+             $SL 3
+@@ -156,19 +156,19 @@
+         rm -f "$S/armed" "$S/attempts" "$S/logins" "$S/update-in-progress" "$S/.watch" ;;
+     update-failed)
+         case "${2:-other}" in
+-            space) n=11; t="Not enough space to update"; b="The update stopped because the system disk is full. Free some space and try again." ;;
+-            battery) n=12; t="Plug in your PC to update"; b="The update stopped because the battery is low. Connect the charger and try again." ;;
+-            *) n=13; t="The update couldn't be installed"; b="Nothing was changed. ChoutesOS will keep working as before." ;;
++            space) n=11; t="$(cr_t "Not enough space to update" "Ruang tidak cukup untuk kemas kini")"; b="$(cr_t "The update stopped because the system disk is full. Free some space and try again." "Kemas kini berhenti kerana cakera sistem penuh. Kosongkan sedikit ruang dan cuba lagi.")" ;;
++            battery) n=12; t="$(cr_t "Plug in your PC to update" "Sambungkan pengecas untuk kemas kini")"; b="$(cr_t "The update stopped because the battery is low. Connect the charger and try again." "Kemas kini berhenti kerana bateri lemah. Sambungkan pengecas dan cuba lagi.")" ;;
++            *) n=13; t="$(cr_t "The update couldn't be installed" "Kemas kini tidak dapat dipasang")"; b="$(cr_t "Nothing was changed. ChoutesOS will keep working as before." "Tiada apa-apa diubah. ChoutesOS akan terus berfungsi seperti biasa.")" ;;
+         esac
+         mkdir -p "$S"; echo "REASON=${2:-other}" > "$S/last-preflight"
+         notice "$n" "$t" "$b" ;;
+     status)
+-        [ -f "$S/update-in-progress" ] && echo "kemas kini sedang berjalan/terganggu: $(tr '\n' ' ' < "$S/update-in-progress")"
+-        if [ -f "$S/armed" ]; then echo "armed: $(tr '\n' ' ' < "$S/armed")"; echo "attempts: $(cr_attempts)  logins gagal: $(cr_logins)"; else echo "tidak aktif (tiada kemas kini yang belum disahkan)"; fi
+-        [ -f "$S/running" ] && echo "sesi sedang berjalan (jika ini dilihat selepas boot baharu: penutupan terakhir tidak bersih)"
+-        [ -f "$S/last-rollback" ] && { echo "rollback terakhir:"; sed 's/^/  /' "$S/last-rollback"; }
+-        [ -d "$S/crash" ] && { echo "laporan ranap:"; ls -1 "$S/crash" | sed 's/^/  /'; } ;;
++        [ -f "$S/update-in-progress" ] && echo "$(cr_t "update running or interrupted:" "kemas kini sedang berjalan/terganggu:") $(tr '\n' ' ' < "$S/update-in-progress")"
++        if [ -f "$S/armed" ]; then echo "armed: $(tr '\n' ' ' < "$S/armed")"; echo "$(cr_t "failed starts:" "boot gagal:") $(cr_attempts)  $(cr_t "failed sign-ins:" "log masuk gagal:") $(cr_logins)"; else echo "$(cr_t "off (no update waiting to be confirmed)" "tidak aktif (tiada kemas kini yang belum disahkan)")"; fi
++        [ -f "$S/running" ] && echo "$(cr_t "a session is running (if you see this after a fresh start, the last shutdown was not clean)" "sesi sedang berjalan (jika ini dilihat selepas boot baharu: penutupan terakhir tidak bersih)")"
++        [ -f "$S/last-rollback" ] && { echo "$(cr_t "last time the system went back:" "pemulihan terakhir:")"; sed 's/^/  /' "$S/last-rollback"; }
++        [ -d "$S/crash" ] && { echo "$(cr_t "crash reports:" "laporan ranap:")"; ls -1 "$S/crash" | sed 's/^/  /'; } ;;
+     check)
+         cr_boot_check ;;
+-    *) echo "guna: choutes-recovery-ctl preflight|begin|arm|booted|watch-session|ok|update-failed|status|check" >&2; exit 2 ;;
++    *) echo "$(cr_t "usage" "guna"): choutes-recovery-ctl preflight|begin|arm|booted|watch-session|ok|update-failed|status|check" >&2; exit 2 ;;
+ esac
+diff -ruN a/lib/lib.sh b/lib/lib.sh
+--- a/lib/lib.sh	2026-12-30 05:22:47.953587130 +0000
++++ b/lib/lib.sh	2026-12-30 05:23:43.425587701 +0000
+@@ -13,6 +13,22 @@
+ CR_RUN=${CR_RUN:-/run/choutes-recovery}
+ CR_SYSRUN=${CR_SYSRUN:-/run/systemd/system}
+ 
++# Messages follow the language of the system (LC_ALL, LC_MESSAGES, LANG, else /etc/locale.conf);
++# English when no translation exists. cr_t "English" "Bahasa Melayu"
++cr_lang() {
++    _l=${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}
++    if [ -z "$_l" ]; then
++        for _f in "${CR_ROOT:-}/etc/locale.conf" /etc/locale.conf; do
++            [ -r "$_f" ] || continue
++            _l=$(sed -n 's/^LC_MESSAGES=//p' "$_f" | tr -d '"' | head -n 1)
++            [ -n "$_l" ] || _l=$(sed -n 's/^LANG=//p' "$_f" | tr -d '"' | head -n 1)
++            [ -n "$_l" ] && break
++        done
++    fi
++    case $_l in ms|ms_*|ms.*) echo ms ;; *) echo en ;; esac
++}
++cr_t() { if [ "$(cr_lang)" = ms ] && [ -n "${2:-}" ]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
++
+ cr_log() { echo "choutes-recovery: $*" >&2; [ -d "$CR_RUN" ] && echo "$*" >> "$CR_RUN/log"; return 0; }
+ 
+ cr_load_conf() {
+@@ -71,7 +87,7 @@
+     if [ "$prev" -ge "$MAX_FAILED_BOOTS" ]; then echo show; return 0; fi
+     # Sistem sampai ke skrin log masuk tetapi Plasma gagal berulang kali selepas log masuk
+     if [ "$MAX_FAILED_LOGINS" -gt 0 ] && [ "$(cr_logins)" -ge "$MAX_FAILED_LOGINS" ]; then echo show; return 0; fi
+-    echo $((prev + 1)) > "$CR_ROOT$CR_STATE/attempts" 2>/dev/null || cr_log "tak boleh tulis pengira boot"
++    echo $((prev + 1)) > "$CR_ROOT$CR_STATE/attempts" 2>/dev/null || cr_log "$(cr_t "cannot write the boot counter" "tak boleh tulis pengira boot")"
+     echo skip
+ }
+ 
+@@ -265,30 +281,30 @@
+ # akar lama dinamakan semula kepada ROOTSUB-failed-TS. Pulangan 0 jika berjaya; jika gagal, dikembalikan seperti asal.
+ cr_swap() {
+     TOP=$1; ROOTSUB=$2; SNAP=$3; TS=$4
+-    case $SNAP in ''|*[!0-9]*) cr_log "nombor snapshot tak sah"; return 1 ;; esac
++    case $SNAP in ''|*[!0-9]*) cr_log "$(cr_t "the snapshot number is not valid" "nombor snapshot tak sah")"; return 1 ;; esac
+     NESTED=0
+     if [ -d "$TOP/$SNAPSHOTS_SUBVOL/$SNAP/snapshot" ]; then
+         SRC="$TOP/$SNAPSHOTS_SUBVOL/$SNAP/snapshot"
+     elif [ -d "$TOP/$ROOTSUB/.snapshots/$SNAP/snapshot" ]; then
+         SRC="$TOP/$ROOTSUB/.snapshots/$SNAP/snapshot"; NESTED=1
+     else
+-        cr_log "snapshot $SNAP tidak dijumpai (cuba $SNAPSHOTS_SUBVOL dan $ROOTSUB/.snapshots)"; return 1
++        cr_log "$(cr_t "snapshot $SNAP not found (tried $SNAPSHOTS_SUBVOL and $ROOTSUB/.snapshots)" "snapshot $SNAP tidak dijumpai (cuba $SNAPSHOTS_SUBVOL dan $ROOTSUB/.snapshots)")"; return 1
+     fi
+-    [ -d "$SRC/etc" ] && [ -d "$SRC/usr" ] || { cr_log "snapshot $SNAP nampak tak lengkap"; return 1; }
++    [ -d "$SRC/etc" ] && [ -d "$SRC/usr" ] || { cr_log "$(cr_t "snapshot $SNAP looks incomplete" "snapshot $SNAP nampak tak lengkap")"; return 1; }
+     FAILED="$ROOTSUB-failed-$TS"
+-    [ -e "$TOP/$FAILED" ] && { cr_log "$FAILED sudah wujud"; return 1; }
+-    mv "$TOP/$ROOTSUB" "$TOP/$FAILED" || { cr_log "tak boleh namakan semula $ROOTSUB"; return 1; }
++    [ -e "$TOP/$FAILED" ] && { cr_log "$(cr_t "$FAILED already exists" "$FAILED sudah wujud")"; return 1; }
++    mv "$TOP/$ROOTSUB" "$TOP/$FAILED" || { cr_log "$(cr_t "cannot rename $ROOTSUB" "tak boleh namakan semula $ROOTSUB")"; return 1; }
+     # susun atur bersarang: sumber berada di dalam akar yang baru dinamakan semula
+     [ "$NESTED" = 1 ] && SRC="$TOP/$FAILED/.snapshots/$SNAP/snapshot"
+     if ! btrfs subvolume snapshot "$SRC" "$TOP/$ROOTSUB" >/dev/null; then
+-        cr_log "snapshot gagal; mengembalikan akar asal"
++        cr_log "$(cr_t "snapshot failed; putting the original root back" "snapshot gagal; mengembalikan akar asal")"
+         mv "$TOP/$FAILED" "$TOP/$ROOTSUB"; return 1
+     fi
+     if [ "$NESTED" = 1 ]; then
+         # .snapshots bersarang tidak ikut snapshot: pindahkan yang asal ke akar baharu
+         rmdir "$TOP/$ROOTSUB/.snapshots" 2>/dev/null
+         if ! mv "$TOP/$FAILED/.snapshots" "$TOP/$ROOTSUB/.snapshots"; then
+-            cr_log ".snapshots tak boleh dipindahkan; mengembalikan akar asal"
++            cr_log "$(cr_t ".snapshots could not be moved; putting the original root back" ".snapshots tak boleh dipindahkan; mengembalikan akar asal")"
+             btrfs subvolume delete "$TOP/$ROOTSUB" >/dev/null 2>&1 || rm -rf "$TOP/$ROOTSUB"
+             mv "$TOP/$FAILED" "$TOP/$ROOTSUB"; return 1
+         fi
+@@ -303,24 +319,24 @@
+ cr_rollback_initramfs() {
+     snap=$1
+     line=$(grep " $CR_ROOT " /proc/mounts | head -n 1)
+-    [ -n "$line" ] || { cr_log "akar tidak dijumpai dalam /proc/mounts"; return 1; }
++    [ -n "$line" ] || { cr_log "$(cr_t "the root was not found in /proc/mounts" "akar tidak dijumpai dalam /proc/mounts")"; return 1; }
+     set -- $line
+     dev=$1; fstype=$3; opts=$4
+-    [ "$fstype" = btrfs ] || { cr_log "akar bukan btrfs ($fstype)"; return 1; }
++    [ "$fstype" = btrfs ] || { cr_log "$(cr_t "the root is not btrfs ($fstype)" "akar bukan btrfs ($fstype)")"; return 1; }
+     rootsub=""
+     oldifs=$IFS; IFS=,
+     for o in $opts; do case $o in subvol=*) rootsub=${o#subvol=} ;; esac; done
+     IFS=$oldifs
+     rootsub=${rootsub#/}
+-    [ -n "$rootsub" ] || { cr_log "akar guna subvolume lalai; susun atur tidak disokong"; return 1; }
++    [ -n "$rootsub" ] || { cr_log "$(cr_t "the root uses the default subvolume; this layout is not supported" "akar guna subvolume lalai; susun atur tidak disokong")"; return 1; }
+     CR_TOP=${CR_TOP:-/run/choutes-top}
+     mkdir -p "$CR_TOP"
+-    mount -t btrfs -o subvolid=5 "$dev" "$CR_TOP" || { cr_log "tak boleh pasang btrfs peringkat atas"; return 1; }
++    mount -t btrfs -o subvolid=5 "$dev" "$CR_TOP" || { cr_log "$(cr_t "cannot mount the top level of btrfs" "tak boleh pasang btrfs peringkat atas")"; return 1; }
+     if grep -qE '^[^#]*[[:space:]]/boot[[:space:]]' "$CR_ROOT/etc/fstab" 2>/dev/null || grep -qsx systemd-boot "$CR_ROOT/etc/choutes/bootloader"; then
+         kv=$(uname -r)
+         S="$CR_TOP/$SNAPSHOTS_SUBVOL/$snap/snapshot"; [ -d "$S" ] || S="$CR_TOP/$rootsub/.snapshots/$snap/snapshot"
+         if [ ! -d "$S/usr/lib/modules/$kv" ]; then
+-            cr_log "/boot berasingan dan snapshot tiada modul untuk kernel $kv; rollback dibatalkan"
++            cr_log "$(cr_t "/boot is separate and the snapshot has no modules for kernel $kv; going back was cancelled" "/boot berasingan dan snapshot tiada modul untuk kernel $kv; rollback dibatalkan")"
+             umount "$CR_TOP"; return 1
+         fi
+     fi
+@@ -377,7 +393,7 @@
+     [ -f "$CR_ROOT$CR_STATE/armed" ] && . "$CR_ROOT$CR_STATE/armed"
+     mkdir -p "$CR_RUN"
+     cr_send_date "$PRE_DATE"
+-    cr_keys_start || { cr_log "papan kekunci tak tersedia; sambung boot biasa"; return 0; }
++    cr_keys_start || { cr_log "$(cr_t "no keyboard; normal boot continues" "papan kekunci tak tersedia; sambung boot biasa")"; return 0; }
+     cr_menu
+     cr_keys_stop
+     cr_apply_result "$CR_RESULT" "$SNAP"
+@@ -389,7 +405,7 @@
+     . "$CR_ROOT$CR_STATE/update-in-progress"
+     mkdir -p "$CR_RUN"
+     cr_send_date "$PRE_DATE"
+-    cr_keys_start || { cr_log "papan kekunci tak tersedia; sambung boot biasa"; return 0; }
++    cr_keys_start || { cr_log "$(cr_t "no keyboard; normal boot continues" "papan kekunci tak tersedia; sambung boot biasa")"; return 0; }
+     ic=$COUNTDOWN; [ "$AUTO_ROLLBACK" = 1 ] || ic=0
+     isel=0
+     while :; do

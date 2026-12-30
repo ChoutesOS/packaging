@@ -151,7 +151,8 @@
         "5.1.0-5": "Fixes the computers that stayed at the boot screen after the last update: the recovery screens need the tools date and tr, which were missing at boot. The boot image is made again with them.",
         "5.1.0-6": "The boot screen and the recovery screens of 5.1.0-2 again (the changes of 5.1.0-3 to 5.1.0-5 are taken out).",
         "5.2.0-6": "On the recovery screens at start-up, only the arrow keys and Enter are used, so the computer never stops at the boot screen.",
-        "5.2.0-7": "From the boot menu to the login screen you only see the ChoutesOS boot screen: no lines of text and no blinking cursor before or after it."
+        "5.2.0-7": "From the boot menu to the login screen you only see the ChoutesOS boot screen: no lines of text and no blinking cursor before or after it.",
+        "5.2.0-8": "Messages about updates and restore points follow the language of your system, with English when there is no translation. Before, some were always in Malay and some always in English."
     },
     "choutes-wallpapers": {
         "0.2.0-2": "New default wallpaper \"Choutes Project (light and dark)\": white contour lines with Choutes Project Light, black ones with Choutes Project Dark.",

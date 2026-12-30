@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### ChoutesOS, 30 December 2026
+
+- `choutes-branding` 5.2.0-8: the messages of the update safety checks and restore points (after installing or updating, in `choutes-recovery-ctl status` and in desktop notices) follow the language of the system, with English when there is no translation. Before, some always showed in Malay, such as "tiada snapshot pre dijumpai; tidak diaktifkan" after an install, and some always in English.
+
 ### ChoutesOS, 26 December 2026
 
 - `choutes-terminal` 1.0.0: Terminal, the ChoutesOS terminal, takes the place of Konsole. It has its own name, icon and look in the ChoutesOS colours, and opens with Ctrl+Alt+T and from Start. Its windows are see-through with blur, and they turn solid at once when the Rust-glass effect switch in Settings is off. About shows the version of Terminal. Konsole is replaced when the update installs, and its keyboard shortcut, taskbar and Start pins and the chosen default terminal move to Terminal by themselves. Terminal is based on Konsole 26.12.0 (GPL-2.0-or-later), and About keeps that credit.
