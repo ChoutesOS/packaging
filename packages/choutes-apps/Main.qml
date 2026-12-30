@@ -33,6 +33,9 @@ Window {
     readonly property var storage: JSON.parse(backend.storageInfo)
     readonly property int columns: Math.max(2, Math.min(4, Math.floor((content.width + 16) / 250)))
     readonly property real cell: (content.width - (columns - 1) * 16) / columns
+    // the four status cards: two rows of two rather than three and one left alone
+    readonly property int statusColumns: columns === 3 ? 2 : columns
+    readonly property real statusCell: (content.width - (statusColumns - 1) * 16) / statusColumns
 
     readonly property string greeting: {
         var h = new Date().getHours();
@@ -423,19 +426,20 @@ Window {
                     width: parent.width
                     spacing: 16
                     StatusCard {
-                        width: root.cell
+                        width: root.statusCell
                         glyph: "download"
                         c1: "#B98CFF"
                         c2: "#5B18E5"
                         label: qsTr("Updates")
-                        value: root.summary.count > 0 ? qsTr("%n waiting", "", root.summary.count) : qsTr("Up to date")
+                        value: root.summary.count > 0 ? qsTr("%n waiting", "", root.summary.count)
+                             : root.summary.checked !== "" ? qsTr("Up to date") : qsTr("Not checked yet")
                         note: root.summary.release !== "" ? qsTr("ChoutesOS %1 is ready").arg(root.summary.release)
-                            : root.summary.checked !== "" ? qsTr("Checked %1").arg(root.summary.checked) : qsTr("Not checked yet")
-                        action: root.summary.count > 0 ? qsTr("Install") : qsTr("Open Software")
+                            : root.summary.checked !== "" ? qsTr("Checked %1").arg(root.summary.checked) : ""
+                        action: root.summary.count > 0 ? qsTr("Install") : qsTr("Open Updates")
                         onActivated: backend.openApp("update")
                     }
                     StatusCard {
-                        width: root.cell
+                        width: root.statusCell
                         glyph: "gpu"
                         c1: "#5ED2FF"
                         c2: "#2361D6"
@@ -446,7 +450,7 @@ Window {
                         onActivated: backend.openApp("drivers")
                     }
                     StatusCard {
-                        width: root.cell
+                        width: root.statusCell
                         glyph: "layers"
                         c1: root.storage.percent >= 90 ? "#FF9AA8" : "#6EE7A1"
                         c2: root.storage.percent >= 90 ? "#D62F4B" : "#16804A"
@@ -457,7 +461,7 @@ Window {
                         onActivated: backend.openApp("cleaner")
                     }
                     StatusCard {
-                        width: root.cell
+                        width: root.statusCell
                         glyph: "cpu"
                         c1: "#FFB15C"
                         c2: "#D9531E"
@@ -872,7 +876,7 @@ Window {
                 }
             }
 
-            // Keyboard shortcuts: like Windows, or the original ones of KDE.
+            // Keyboard shortcuts: the ChoutesOS ones, like Windows.
             Rectangle {
                 id: shortcutsCard
                 width: parent.width
@@ -887,65 +891,16 @@ Window {
                     y: 20
                     width: parent.width - 40
                     spacing: 16
-                    Item {
+                    Heading {
+                        id: keysHead
                         width: parent.width
-                        height: keysHead.implicitHeight
-                        Heading {
-                            id: keysHead
-                            width: parent.width - keysChoice.width - 16
-                            title: qsTr("Keyboard Shortcuts")
-                            text: backend.shortcutsPending ? qsTr("Your choice is set the next time you sign in.")
-                                                           : qsTr("The shortcuts you know from Windows work here too.")
-                        }
-                        Rectangle {
-                            id: keysChoice
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: keysButtons.width + 8
-                            height: 42
-                            radius: theme.windows10 ? 0 : 16
-                            color: theme.c.surfaceAlt
-                            border.width: 1
-                            border.color: theme.c.border
-                            Row {
-                                id: keysButtons
-                                x: 4
-                                anchors.verticalCenter: parent.verticalCenter
-                                Repeater {
-                                    model: [{ id: "choutes", label: qsTr("ChoutesOS") }, { id: "kde", label: qsTr("Classic") }]
-                                    Rectangle {
-                                        id: keysButton
-                                        required property var modelData
-                                        readonly property bool current: backend.shortcutMode === keysButton.modelData.id
-                                        width: keysText.implicitWidth + 28
-                                        height: 34
-                                        radius: theme.windows10 ? 0 : 10
-                                        color: keysButton.current ? theme.c.accent : keysArea.containsMouse ? theme.c.surfaceHover : "transparent"
-                                        Text {
-                                            id: keysText
-                                            anchors.centerIn: parent
-                                            text: keysButton.modelData.label
-                                            color: keysButton.current ? theme.c.onAccent : theme.c.textMuted
-                                            font.family: "Inter"
-                                            font.pixelSize: 12
-                                            font.weight: Font.DemiBold
-                                        }
-                                        MouseArea {
-                                            id: keysArea
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: backend.setShortcutMode(keysButton.modelData.id)
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        title: qsTr("Keyboard Shortcuts")
+                        text: backend.shortcutsPending ? qsTr("The ChoutesOS shortcuts are set the next time you sign in.")
+                                                       : qsTr("The shortcuts you know from Windows work here too.")
                     }
                     Flow {
                         width: parent.width
                         spacing: 10
-                        visible: backend.shortcutMode === "choutes"
                         Repeater {
                             model: [
                                 { keys: ["Win"], text: qsTr("Start menu") },
@@ -963,9 +918,9 @@ Window {
                                 { keys: ["Win", "↓"], text: qsTr("Minimize") },
                                 { keys: ["Win", "V"], text: qsTr("Clipboard history") },
                                 { keys: ["Win", "."], text: qsTr("Emoji") },
-                                { keys: ["Win", "Shift", "S"], text: qsTr("Screenshot of an area") },
+                                { keys: ["Win", "Shift", "S"], text: qsTr("Area screenshot") },
                                 { keys: ["PrtSc"], text: qsTr("Screenshot") },
-                                { keys: ["Ctrl", "Alt", "Del"], text: qsTr("Sign out or shut down") }
+                                { keys: ["Ctrl", "Alt", "Del"], text: qsTr("Power menu") }
                             ]
                             Rectangle {
                                 id: keyRow

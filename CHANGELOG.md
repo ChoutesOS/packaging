@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### ChoutesOS, 29 December 2026
+
+- `choutes-apps` 5.5.19-8: Software has its store layout again, with Home, Apps and Games in a narrow rail, Library and Settings at the bottom and the search box above the pages; with the Rust-glass effect switch of Settings on, its pages are glass over a blurred picture of the lock screen. Software no longer opens a window when you sign in, and it checks for app updates as often as Settings > Updates says (every 6 hours by default). Drivers, Cleaner, Restore Points, Reset this PC and Windows App Support are pages of Settings now, so their separate windows and menu entries are gone; the weekly cleaning and the GPU check stay and open the matching Settings page. Welcome opens Settings for updates and the system tools, its Updates card says Not checked yet until a check has run, and Welcome and What's New fit their windows. The trash on the desktop is called Bin. Only the ChoutesOS look and keyboard shortcuts remain: an account that used the second set of shortcuts gets the ChoutesOS ones once, and shortcuts you changed stay.
+
 ### ChoutesOS, 26 December 2026
 
 - `choutes-terminal` 1.0.0: Terminal, the ChoutesOS terminal, takes the place of Konsole. It has its own name, icon and look in the ChoutesOS colours, and opens with Ctrl+Alt+T and from Start. Its windows are see-through with blur, and they turn solid at once when the Rust-glass effect switch in Settings is off. About shows the version of Terminal. Konsole is replaced when the update installs, and its keyboard shortcut, taskbar and Start pins and the chosen default terminal move to Terminal by themselves. Terminal is based on Konsole 26.12.0 (GPL-2.0-or-later), and About keeps that credit.

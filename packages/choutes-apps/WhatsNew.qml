@@ -14,8 +14,8 @@ import QtQuick.Controls as Controls
 
 Window {
     id: root
-    width: 780
-    height: 680
+    width: 920
+    height: 700
     minimumWidth: 640
     minimumHeight: 520
     visible: true
@@ -458,6 +458,8 @@ Window {
             color: theme.c.textMuted
             font.family: "Inter"
             font.pixelSize: 13
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
             elide: Text.ElideRight
         }
         Row {

@@ -63,7 +63,8 @@
         "5.5.16-1": "Welcome has the new ChoutesOS design: a glass side panel with Home, Your computer, the ChoutesOS tools, and help, and a new icon. ChoutesOS Setup shows its steps at the top and one glass panel for each step.",
         "5.5.19-5": "Updated together with choutes-app-base 5.5.19-5.",
         "5.5.19-6": "Updated together with choutes-store 5.5.19-6.",
-        "5.5.19-7": "The ChoutesOS windows look like Settings: the same pane on the left, colours and corners. The Rust-glass effect switch in Settings turns their glass and motion off, and the Windows 10 look of Settings gives them square corners. Welcome names the desktop ChoutesOS's own."
+        "5.5.19-7": "The ChoutesOS windows look like Settings: the same pane on the left, colours and corners. The Rust-glass effect switch in Settings turns their glass and motion off, and the Windows 10 look of Settings gives them square corners. Welcome names the desktop ChoutesOS's own.",
+        "5.5.19-8": "Welcome opens Settings for updates and the system tools, and its Updates card says Not checked yet until a check has run. Welcome and What's New fit their windows. The trash on the desktop is called Bin. Only the ChoutesOS keyboard shortcuts are offered; an account that used the second set gets the ChoutesOS shortcuts once, and shortcuts you changed stay."
     },
     "choutes-release": {
         "0.3.0-1": "Choutes Project packages are now downloaded from the new Choutes Project package repository.",
@@ -288,7 +289,8 @@
         "5.5.19-4": "Choutes Play takes the place of Faugus Launcher among the game launchers.",
         "5.5.19-5": "Pause updates is in Settings > Updates only; Software's Library no longer shows it twice. Helium can be removed like any other app, so you can change your browser. Other file managers and app stores are not offered, because ChoutesOS has its own Files and Software.",
         "5.5.19-6": "Software has a new design, like a modern app store: Home with a large carousel and rows of apps, Apps and Games with their kinds, a search that suggests apps while you type, and an app page with screenshots, details, ratings and reviews from the Open Desktop Ratings Service. Library shows what is downloading, waiting and installed, the app updates, and an Add AppImage button. Installs wait in turn and can be cancelled. Settings checks for app updates by itself, repairs apps and removes unused runtimes with their data. Colours follow ChoutesOS light and dark and the accent colour. The ChoutesOS tools such as Cleaner are pages of Settings and are no longer listed in Software.",
-        "5.5.19-7": "Software looks like Settings: the pane on the left holds the search box, Home, Apps, Games, Library and Settings, with the page beside it. It follows the Rust-glass effect switch and the Windows 10 look of Settings. Its icons are drawn for ChoutesOS, with a plain X to close. When an install or update fails, the message always says why. About shows the version of Software."
+        "5.5.19-7": "Software looks like Settings: the pane on the left holds the search box, Home, Apps, Games, Library and Settings, with the page beside it. It follows the Rust-glass effect switch and the Windows 10 look of Settings. Its icons are drawn for ChoutesOS, with a plain X to close. When an install or update fails, the message always says why. About shows the version of Software.",
+        "5.5.19-8": "Software has its store layout again: a narrow rail with Home, Apps and Games, Library and Settings at the bottom, and the search box above the pages. With the Rust-glass effect switch of Settings on, the pages are glass over a blurred picture of the lock screen; off, they are solid. Software no longer opens its window when you sign in, and it checks for app updates as often as Settings > Updates says (every 6 hours by default)."
     },
     "choutes-driver-manager": {
         "3.0.0-1": "Driver Manager is now a package of its own.",
@@ -345,7 +347,8 @@
         "5.5.16-1": "Driver Manager has the new ChoutesOS design: a glass side panel with this computer, updates, and every kind of device, and a new icon.",
         "5.5.19-5": "Updated together with choutes-app-base 5.5.19-5.",
         "5.5.19-6": "Updated together with choutes-store 5.5.19-6.",
-        "5.5.19-7": "The ChoutesOS windows look like Settings: the same pane on the left, colours and corners. The Rust-glass effect switch in Settings turns their glass and motion off, and the Windows 10 look of Settings gives them square corners."
+        "5.5.19-7": "The ChoutesOS windows look like Settings: the same pane on the left, colours and corners. The Rust-glass effect switch in Settings turns their glass and motion off, and the Windows 10 look of Settings gives them square corners.",
+        "5.5.19-8": "Drivers, Cleaner, Restore Points, Reset this PC and Windows App Support are pages of Settings now, so their separate windows and menu entries are gone. The weekly cleaning, the GPU check and the helpers stay, and notifications open the matching page in Settings."
     },
     "choutes-about": {
         "3.0.0-1": "About Choutes Project is now a package of its own.",
@@ -422,7 +425,8 @@
         "5.5.19-4": "Choutes Play takes the place of Faugus Launcher in Software, the Gaming profile, Windows App Support and ChoutesOS Setup. Computers that have Faugus Launcher get Choutes Play with the system update.",
         "5.5.19-5": "Every update of ChoutesOS, also of the ChoutesOS applications, is installed again when the computer restarts, with the Updating screen at start-up. ChoutesOS updates no longer ask for your password; apps from outside ChoutesOS (the AUR) still do. Other file managers, app stores and AUR helpers such as yay cannot be installed, because ChoutesOS has its own Files, Software and choutes.",
         "5.5.19-6": "Updated together with choutes-store 5.5.19-6.",
-        "5.5.19-7": "The ChoutesOS windows look like Settings: the same pane on the left, colours and corners. The Rust-glass effect switch in Settings turns their glass and motion off, and the Windows 10 look of Settings gives them square corners."
+        "5.5.19-7": "The ChoutesOS windows look like Settings: the same pane on the left, colours and corners. The Rust-glass effect switch in Settings turns their glass and motion off, and the Windows 10 look of Settings gives them square corners.",
+        "5.5.19-8": "Welcome opens Settings for updates and the system tools, and its Updates card says Not checked yet until a check has run. Welcome and What's New fit their windows. The trash on the desktop is called Bin. Only the ChoutesOS keyboard shortcuts are offered; an account that used the second set gets the ChoutesOS shortcuts once, and shortcuts you changed stay. Drivers, Cleaner, Restore Points, Reset this PC and Windows App Support are pages of Settings now, so their separate windows and menu entries are gone. The weekly cleaning, the GPU check and the helpers stay, and notifications open the matching page in Settings."
     },
     "choutes-cleaner": {
         "3.1.0-1": "New: Choutes Project Cleaner frees space by removing old versions of packages, unused Flatpak runtimes, old logs, old thumbnails, and AUR build files. It also cleans by itself once a week and tells you how much space was freed.",
@@ -476,7 +480,8 @@
         "5.5.16-1": "Cleaner has the new ChoutesOS design: a glass side panel with Overview, What to clear, and Automatic cleaning, and a new icon.",
         "5.5.19-5": "Updated together with choutes-app-base 5.5.19-5.",
         "5.5.19-6": "Updated together with choutes-store 5.5.19-6.",
-        "5.5.19-7": "The ChoutesOS windows look like Settings: the same pane on the left, colours and corners. The Rust-glass effect switch in Settings turns their glass and motion off, and the Windows 10 look of Settings gives them square corners."
+        "5.5.19-7": "The ChoutesOS windows look like Settings: the same pane on the left, colours and corners. The Rust-glass effect switch in Settings turns their glass and motion off, and the Windows 10 look of Settings gives them square corners.",
+        "5.5.19-8": "Drivers, Cleaner, Restore Points, Reset this PC and Windows App Support are pages of Settings now, so their separate windows and menu entries are gone. The weekly cleaning, the GPU check and the helpers stay, and notifications open the matching page in Settings."
     },
     "choutes-backgrounds": {
         "5.0.0-1": "Fourteen wallpapers in a dark and a light version."

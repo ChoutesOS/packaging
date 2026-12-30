@@ -30,6 +30,8 @@ starts (/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh). Nothing the user c
      are no longer pinned in Places of Dolphin, and the empty Games & Applications folder of 5.5.8
      goes away; once per account. ChoutesPlay and winboat folders (made by Choutes Play and WinBoat)
      get their own folder icon at every sign-in when they are there.
+  12. (choutes-apps 5.5.19) The trash on the desktop is called Bin: a desktop link to trash:/ that
+     still has the old name Wastebin is renamed; a name the user chose stays.
   0. Horizon was removed (pack 169): an account on Horizon goes back to Classic (first step).
   6. (Before pack 169) Horizon of pack 164 (with the Icons-only Task Manager): Plasma makes the new Horizon panels
      (Choutes Dock, the active application in the top bar). The panels before are kept in
@@ -42,7 +44,7 @@ import subprocess
 import time
 from pathlib import Path
 
-VERSION = "264"
+VERSION = "265"
 HOME = Path.home()
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", str(HOME / ".config")))
 DATA = Path(os.environ.get("XDG_DATA_HOME", str(HOME / ".local/share")))
@@ -545,6 +547,20 @@ def fastfetch_shell():
     stamp.write_text("212\n")
 
 
+def bin_name():
+    desktop = HOME / "Desktop"
+    try:
+        found = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True, timeout=5).stdout.strip()
+        if found:
+            desktop = Path(found)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    for link in desktop.glob("*.desktop"):
+        if edit(link, lambda text: re.sub(r"(?m)^Name=Wastebin$", "Name=Bin", text)
+                if re.search(r"(?m)^URL=trash:/$", text) else text):
+            log(f"{link.name}: the trash is called Bin")
+
+
 def main():
     # The setup session of Plasma Setup (user plasma-setup) is left exactly as Plasma Setup makes it.
     if os.environ.get("USER") == "plasma-setup" or HOME.name == "plasma-setup":
@@ -569,7 +585,7 @@ def main():
     except OSError:
         pass
     for step in (horizon_off, projects, decoration, favourites, keep_look, discord_activity, gtk_buttons, fastfetch_shell,
-                 wallpapers):
+                 wallpapers, bin_name):
         try:
             step()
         except Exception as error:      # never stops the login

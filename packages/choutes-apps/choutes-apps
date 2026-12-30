@@ -43,10 +43,11 @@ CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) 
 # The steps of Welcome; the older page names still open the step that has replaced them.
 PAGES = ["welcome", "performance", "look", "system", "apps", "done"]
 PAGE_ALIASES = {"drivers": "system", "updates": "system", "gaming": "performance", "help": "done"}
-APPS_QML = {"welcome": "Main.qml", "drivers": "DriverManager.qml", "store": "org/choutes/software/Software.qml",
-            "cleaner": "Cleaner.qml", "reset": "Reset.qml", "whatsnew": "WhatsNew.qml",
-            "setup": "Setup.qml",
-            "restore": "RestorePoints.qml", "windows": "WindowsApps.qml"}   # Game Center and System Health are gone since 5.5.16   # About is part of Settings since 5.0
+APPS_QML = {"welcome": "Main.qml", "store": "org/choutes/software/Software.qml",
+            "whatsnew": "WhatsNew.qml", "setup": "Setup.qml"}
+# Drivers, Cleaner, Reset, Restore Points and Windows App Support are pages of Settings since
+# 2026.12.26 (SETTINGS_PAGES); their helpers below stay, Settings uses them. Game Center and System Health are gone since
+# 5.5.16; About is part of Settings since 5.0.
 DRIVER_HELPER = "/usr/lib/choutes/driver-install"
 SECURE_BOOT_HELPER = "/usr/lib/choutes/secure-boot"   # Secure Boot setup of Software (password)
 SECURE_BOOT_GUIDE = "https://help.choutes.com/secure-boot.html"   # the MokManager steps and password
@@ -102,7 +103,20 @@ PAUSE_CHOICES = (7, 14, 21, 30)    # Pause updates: 1, 2, 3 weeks, or 1 month (n
 PAUSE_MAX = 31 * DAY
 # Settings of Software (pack 267), in ~/.local/state/choutes/updates.json ("settings").
 STORE_SETTINGS = {"auto_check": True, "check_hours": 6, "notify": True, "show_aur": True, "show_flatpark": True}
-CHECK_CHOICES = (6, 24, 168)      # how often ChoutesOS and the applications are checked
+CHECK_CHOICES = (6, 24, 168)      # how often ChoutesOS and the applications are checked (no longer used)
+# How often Software and Settings look for updates: one value for both, set in Settings > Updates >
+# Advanced options: choutesrc [Updates] CheckIntervalHours, 1 to 24 hours, 6 when it was never set.
+CHOUTESRC = os.path.expanduser("~/.config/choutesrc")
+
+
+def check_interval_hours():
+    config = configparser.ConfigParser(strict=False, interpolation=None)
+    try:
+        config.read(CHOUTESRC)
+        hours = int(config.get("Updates", "CheckIntervalHours", fallback="6").strip())
+    except (configparser.Error, ValueError):
+        return 6
+    return min(24, max(1, hours))
 # AppImages (pack 267): kept in ~/Applications, with a launcher in the menu of the user.
 DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share")))
 APPIMAGE_DIR = Path.home() / "Applications"
@@ -1441,7 +1455,7 @@ def private_db_in_use(db):
 
 def sync_private_db(conf, db):
     """pacman -Sy into the private copy. A check that is already running is waited for; a lock
-    that a stopped check left behind (the Store was restarted, or the computer turned off,
+    that a stopped check left behind (Software was restarted, or the computer turned off,
     during a check) and a damaged package list are cleared, and the check is tried once more.
     Returns "" or the reason it failed."""
     reason = ""
@@ -1760,8 +1774,7 @@ def store_settings(state=None):
         value = saved.get(key, default)
         if isinstance(default, bool) and isinstance(value, bool):
             out[key] = value
-        elif key == "check_hours" and value in CHECK_CHOICES:
-            out[key] = value
+    out["check_hours"] = check_interval_hours()
     return out
 
 
@@ -2188,13 +2201,14 @@ def update_key(u):
 
 def scheduled_check(first):
     """One check of the background Software. first: the first check since login, which always
-    runs. Otherwise ChoutesOS and the Flatpak applications are checked every 6 hours; the
+    runs. Otherwise ChoutesOS and the Flatpak applications are checked every CheckIntervalHours
+    (choutesrc [Updates], 6 by default); the
     system packages and the AUR once a week. Returns (checked, state, updates, new): checked is
     False when nothing was due or the repositories could not be reached; new are the updates
     not shown in a notification before."""
     state = read_state()
     now = time.time()
-    every = max(QUICK_INTERVAL, store_settings(state)["check_hours"] * 3600)
+    every = check_interval_hours() * 3600
     if not first and now - state.get("last_check", 0) < every:
         return False, state, [], []
     # While the system updates wait for a KDE Plasma version, every check is a full one, so that
@@ -2291,6 +2305,22 @@ def open_store(install):
     argv = [sys.executable, os.path.abspath(sys.argv[0]), "--app", "update"] + (["--install"] if install else [])
     try:
         subprocess.Popen(argv, start_new_session=True, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        pass
+
+
+# The system tools are pages of Settings (choutes-system-settings 2026.12.26-2 or later).
+SETTINGS_PAGES = {"update": "updates", "drivers": "system/drivers", "cleaner": "system/storage",
+                  "restore": "system/restore-points", "secureboot": "system/secure-boot",
+                  "windows": "gaming/windows-programs", "reset": "system/recovery#reset-pc",
+                  "kernel": "system/kernel"}
+
+
+def open_settings_page(page):
+    """Opens a page of Settings, one of SETTINGS_PAGES."""
+    try:
+        subprocess.Popen(["systemsettings", "--page", page], start_new_session=True, stdin=subprocess.DEVNULL,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError:
         pass
@@ -2780,7 +2810,7 @@ def folder_icon(folder, icon):
 
 
 def user_setup():
-    """Once per account, after ChoutesOS Setup: the Wastebin on the desktop, the Projects, Games, and
+    """Once per account, after ChoutesOS Setup: the Bin on the desktop, the Projects, Games, and
     Applications folders with their own icons (not pinned in Places of Dolphin), and on a desktop
     PC no automatic sleep.
     Nothing that the user already has or changed is replaced."""
@@ -2793,8 +2823,8 @@ def user_setup():
         desktop.mkdir(parents=True, exist_ok=True)
         has_bin = any("URL=trash:/" in f.read_text(errors="replace") for f in desktop.glob("*.desktop"))
         if not has_bin:
-            (desktop / "wastebin.desktop").write_text(
-                "[Desktop Entry]\nName=Wastebin\nType=Link\nURL=trash:/\nIcon=user-trash-full\nEmptyIcon=user-trash\n")
+            (desktop / "bin.desktop").write_text(
+                "[Desktop Entry]\nName=Bin\nType=Link\nURL=trash:/\nIcon=user-trash-full\nEmptyIcon=user-trash\n")
     except OSError:
         pass
     for name, icon in OWN_FOLDERS:
@@ -4912,17 +4942,12 @@ def weekly_cleaning():
     write_cleaner_state(state)
     if total >= 1024 ** 2 and state.get("notify", True) is not False:
         # Clicking the notification or its button opens Cleaner.
-        answer = notify("Cleaner", f"{size_text(total)} of space was freed this week. "
+        answer = notify("Storage", f"{size_text(total)} of space was freed this week. "
                         "Old versions of packages, unused runtimes, and old caches were removed.",
-                        [("open", "Open Cleaner")], app="Cleaner",
-                        icon="choutes-cleaner", default="Open Cleaner")
+                        [("open", "Open Storage")], app="Storage",
+                        icon="choutes-cleaner", default="Open Storage")
         if answer in ("open", "default"):
-            try:
-                subprocess.Popen([sys.executable, os.path.abspath(sys.argv[0]), "--app", "cleaner"],
-                                 start_new_session=True, stdin=subprocess.DEVNULL,
-                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            except OSError:
-                pass
+            open_settings_page(SETTINGS_PAGES["cleaner"])
     return 0
 
 
@@ -5100,7 +5125,7 @@ def root_session_class():
 
 def main():
     parser = argparse.ArgumentParser(description="ChoutesOS desktop tools")
-    parser.add_argument("--app", choices=list(APPS_QML) + ["update"], default="welcome")
+    parser.add_argument("--app", choices=sorted(set(APPS_QML) | set(SETTINGS_PAGES)), default="welcome")
     parser.add_argument("--page", choices=PAGES + list(PAGE_ALIASES), default="welcome")
     parser.add_argument("--autostart", action="store_true")
     parser.add_argument("--background", action="store_true")
@@ -5120,6 +5145,11 @@ def main():
     if args.show and not re.fullmatch(r"(flathub|flatpark|ref|pkg|pacman|aur):[A-Za-z0-9._+-]{1,200}", args.show):
         args.show = ""
 
+    # Drivers, Cleaner, Restore Points, Reset, Windows App Support are pages of Settings:
+    # their old launchers, shortcuts and notifications open those pages.
+    if args.app in SETTINGS_PAGES and args.app != "update":
+        open_settings_page(SETTINGS_PAGES[args.app])
+        return 0
     # Software Update is part of Software: its Updates page.
     if args.app == "update":
         args.app, args.page = "store", "updates"
@@ -5595,34 +5625,12 @@ def main():
         def dataDir(self):
             return str(SHARE)
 
-        # Keyboard shortcuts (Welcome): like Windows, or the original ones of KDE.
-        @pyqtProperty(str, notify=lookChanged)
-        def shortcutMode(self):
-            try:
-                for line in (CONFIG.parent / "choutes-shortcutsrc").read_text(encoding="utf-8").splitlines():
-                    if line.strip() == "Mode=kde":
-                        return "kde"
-            except OSError:
-                pass
-            return "choutes"
-
+        # Keyboard shortcuts (Welcome): the ChoutesOS ones, like Windows.
         @pyqtProperty(bool, notify=lookChanged)
         def shortcutsPending(self):
             """The chosen shortcuts are set at the next sign in."""
             out = run(["/usr/lib/choutes/shortcuts", "--status"], timeout=5)
             return "applied=no" in out
-
-        @pyqtSlot(str)
-        def setShortcutMode(self, mode):
-            if mode not in ("choutes", "kde"):
-                return
-            path = CONFIG.parent / "choutes-shortcutsrc"
-            try:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(f"[General]\nMode={mode}\n", encoding="utf-8")
-            except OSError:
-                return
-            self.lookChanged.emit()
 
         # Automatic login (Welcome) ---------------------------------------------------------
         _autologinBusy = False
@@ -5653,93 +5661,10 @@ def main():
                 self.lookChanged.emit()
             threading.Thread(target=work, daemon=True).start()
 
-        # Themes: Classic or Horizon, each dark or light (Welcome) ----------------------------------
-        @pyqtProperty(str, notify=lookChanged)
-        def themeFamily(self):
-            if self._familyChosen:
-                return self._familyChosen
-            return "horizon" if "horizon" in kde_setting("KDE", "LookAndFeelPackage") else "classic"
-
-        _familyChosen = ""
-
-        @pyqtProperty(bool, notify=lookChanged)
-        def layoutSaved(self):
-            return (STATE_DIR / "layout-backup" / "plasma-org.kde.plasma.desktop-appletsrc").exists()
-
+        # Theme: the ChoutesOS look, dark or light (Welcome) --------------------------------------
         @staticmethod
-        def theme_effects(family):
-            """Horizon minimises with Magic Lamp, Classic with Squash; KWin reads it at once."""
-            if not shutil.which("kwriteconfig6"):
-                return
-            horizon = family == "horizon"
-            for key, value in (("magiclampEnabled", horizon), ("squashEnabled", not horizon)):
-                subprocess.run(["kwriteconfig6", "--file", "kwinrc", "--group", "Plugins", "--key", key,
-                                "--type", "bool", "true" if value else "false"], timeout=10)
-            subprocess.run(["dbus-send", "--session", "--type=method_call", "--dest=org.kde.KWin", "/KWin",
-                            "org.kde.KWin.reconfigure"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
-
-        @staticmethod
-        def look_package(family, scheme):
-            if family == "horizon":
-                return "org.choutes.horizon.light.desktop" if scheme == "light" else "org.choutes.horizon.desktop"
+        def look_package(scheme):
             return "org.choutes.light.desktop" if scheme == "light" else "org.choutes.desktop"
-
-        @pyqtSlot(str)
-        def setThemeFamily(self, family):
-            """Classic or Horizon: the panels change, so the panels of now are saved first and can
-            come back (restoreLayout). Colours, icons, and wallpaper follow the theme."""
-            if family not in ("classic", "horizon") or family == self.themeFamily:
-                return
-            scheme = self.colourScheme
-            self._familyChosen = family
-            self.lookChanged.emit()
-
-            def work():
-                backup = STATE_DIR / "layout-backup"
-                try:
-                    backup.mkdir(parents=True, exist_ok=True)
-                    for name in ("plasma-org.kde.plasma.desktop-appletsrc", "plasmashellrc"):
-                        source = CONFIG.parent / name
-                        if source.exists():
-                            shutil.copy2(source, backup / name)
-                    (backup / "theme").write_text(self.look_package("classic" if family == "horizon" else "horizon", scheme))
-                except OSError as error:
-                    log_problem("layout backup", error)
-                subprocess.run(["plasma-apply-lookandfeel", "--apply", self.look_package(family, scheme), "--resetLayout"],
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
-                self.theme_effects(family)
-                if os.access(ACCENT_FOLDERS, os.X_OK):
-                    subprocess.run([ACCENT_FOLDERS], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
-                self.lookChanged.emit()
-            threading.Thread(target=work, daemon=True).start()
-
-        @pyqtSlot()
-        def restoreLayout(self):
-            """The panels as they were before the last switch of theme."""
-            backup = STATE_DIR / "layout-backup"
-            applets = backup / "plasma-org.kde.plasma.desktop-appletsrc"
-            if not applets.exists():
-                return
-
-            def work():
-                theme = ""
-                try:
-                    theme = (backup / "theme").read_text().strip()
-                except OSError:
-                    pass
-                if theme.startswith("org.choutes."):
-                    subprocess.run(["plasma-apply-lookandfeel", "--apply", theme], stdout=subprocess.DEVNULL,
-                                   stderr=subprocess.DEVNULL, timeout=120)
-                    self.theme_effects("horizon" if "horizon" in theme else "classic")
-                subprocess.run(["systemctl", "--user", "stop", "plasma-plasmashell.service"], timeout=60)
-                for name in ("plasma-org.kde.plasma.desktop-appletsrc", "plasmashellrc"):
-                    if (backup / name).exists():
-                        shutil.copy2(backup / name, CONFIG.parent / name)
-                subprocess.run(["systemctl", "--user", "start", "plasma-plasmashell.service"], timeout=60)
-                shutil.rmtree(backup, ignore_errors=True)
-                self._familyChosen = ""
-                self.lookChanged.emit()
-            threading.Thread(target=work, daemon=True).start()
 
         # Game Center, Restore Points, System Health ---------------------------------------------
         _gamesInfo = "{}"
@@ -6211,7 +6136,7 @@ def main():
 
         @pyqtSlot(str)
         def setColourScheme(self, scheme):
-            theme = self.look_package(self.themeFamily, scheme)
+            theme = self.look_package(scheme)
             self._schemeChosen = "light" if scheme == "light" else "dark"
             self.lookChanged.emit()
             def work():
@@ -6369,8 +6294,12 @@ def main():
 
         @pyqtSlot(str)
         def openApp(self, name):
+            # system updates and the system tools are in Settings
+            if name in SETTINGS_PAGES:
+                open_settings_page(SETTINGS_PAGES[name])
+                return
             # Every application is a package of its own: open it only when it is installed.
-            qml = APPS_QML.get("store" if name == "update" else name)
+            qml = APPS_QML.get(name)
             if qml and not (SHARE / qml).is_file():
                 print(f"choutes-apps: {name} is not installed", file=sys.stderr)
                 return
@@ -8295,9 +8224,11 @@ def main():
             if saved["x"] is not None and app.screenAt(QPoint(saved["x"] + 40, saved["y"] + 40)) is not None:
                 window.setPosition(saved["x"], saved["y"])     # (Wayland places windows itself)
             normal["geometry"] = window.geometry()
-            if saved["state"] == "maximized":
+            # a window started hidden (Software at login) stays hidden: shown() below
+            # restores the state when it is opened
+            if saved["state"] == "maximized" and window.isVisible():
                 window.showMaximized()
-            elif saved["state"] == "fullscreen":
+            elif saved["state"] == "fullscreen" and window.isVisible():
                 window.showFullScreen()
 
         def plain():
