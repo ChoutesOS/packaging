@@ -28,7 +28,7 @@ starts (/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh). Nothing the user c
   11. (choutes-apps 5.5.11) The Games and Applications folders in the home, each with its own
      folder icon (in the accent colour like the other folders); Projects and Games & Applications
      are no longer pinned in Places of Dolphin, and the empty Games & Applications folder of 5.5.8
-     goes away; once per account. ChoutesPlay and winboat folders (made by Choutes Play and WinBoat)
+     goes away; once per account. TritronLauncher, ChoutesPlay and winboat folders (made by Tritron Launcher and WinBoat)
      get their own folder icon at every sign-in when they are there.
   12. (choutes-apps 5.5.19) The trash on the desktop is called Bin: a desktop link to trash:/ that
      still has the old name Wastebin is renamed; a name the user chose stays.
@@ -109,9 +109,9 @@ OWN_FOLDERS = (("Games", "folder-games"), ("Applications", "folder-appimage"))
 OLD_GAMES = "Games & Applications"           # the one folder of choutes-apps 5.5.8
 OLD_GAMES_DIRECTORY = "[Desktop Entry]\nIcon=folder-games\n"
 PINNED = ("choutes-projects", "choutes-games")   # IDs of the places that ChoutesOS added
-# Folders that applications make in the home (Choutes Play, WinBoat): their own icon when they are
+# Folders that applications make in the home (Tritron Launcher, WinBoat): their own icon when they are
 # there, checked at every sign-in, so a folder made later gets it at the next sign-in.
-APP_FOLDERS = (("ChoutesPlay", "folder-wine"), ("winboat", "folder-vbox"), ("WinBoat", "folder-vbox"))
+APP_FOLDERS = (("TritronLauncher", "folder-wine"), ("ChoutesPlay", "folder-wine"), ("winboat", "folder-vbox"), ("WinBoat", "folder-vbox"))
 
 
 def folder_icon(folder, icon, make=True):
