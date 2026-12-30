@@ -19,6 +19,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build and draw the ChoutesOS apps
         run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/software-test/test.sh /src /out
+      - name: Print the pictures into the log
+        if: always()
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          mkdir -p small
+          find out -name '*.png' | while read -r f; do convert "$f" -resize '1100x>' -quality 70 "small/$(echo "${f#out/}" | tr / _ | sed 's/\.png$/.jpg/')"; done
+          echo "=== PICTURES BEGIN"; tar -C small -czf - . | base64 -w0; echo; echo "=== PICTURES END"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -33,6 +40,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build Settings and draw every page
         run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/settings-app-test/test.sh /src /out
+      - name: Print the pictures into the log
+        if: always()
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          mkdir -p small
+          find out -name '*.png' | while read -r f; do convert "$f" -resize '1100x>' -quality 70 "small/$(echo "${f#out/}" | tr / _ | sed 's/\.png$/.jpg/')"; done
+          echo "=== PICTURES BEGIN"; tar -C small -czf - . | base64 -w0; echo; echo "=== PICTURES END"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
