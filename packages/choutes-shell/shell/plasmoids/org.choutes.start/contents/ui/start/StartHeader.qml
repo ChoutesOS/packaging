@@ -45,7 +45,7 @@ Item {
         topRightRadius: ShellTokens.radiusFlyout
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Qt.alpha(ShellTokens.accent, Tokens.night ? 0.22 : 0.14) }
+            GradientStop { position: 0; color: Qt.alpha(ShellTokens.accent, Tokens.night ? 0.12 : 0.14) }
             GradientStop { position: 1; color: Qt.alpha(ShellTokens.accent, 0.0) }
         }
     }
