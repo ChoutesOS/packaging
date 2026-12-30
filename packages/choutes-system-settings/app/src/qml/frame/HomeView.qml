@@ -109,13 +109,13 @@ FocusScope {
                 color: "transparent"
                 gradient: Theme.windows10 ? null : heroGradient
                 border.width: Theme.windows10 ? 0 : 1
-                border.color: Qt.alpha(Theme.accent, Theme.night ? 0.28 : 0.2)
+                border.color: Qt.alpha(Theme.accent, Theme.night ? 0.16 : 0.2)
                 Gradient {
                     id: heroGradient
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: Qt.alpha(Theme.accent, Theme.night ? 0.26 : 0.14) }
-                    GradientStop { position: 0.6; color: Qt.alpha(Theme.accent, Theme.night ? 0.10 : 0.06) }
-                    GradientStop { position: 1; color: Qt.alpha(Theme.accentGlowEnd, Theme.night ? 0.22 : 0.12) }
+                    GradientStop { position: 0; color: Qt.alpha(Theme.accent, Theme.night ? 0.10 : 0.14) }
+                    GradientStop { position: 0.6; color: Qt.alpha(Theme.accent, Theme.night ? 0.03 : 0.06) }
+                    GradientStop { position: 1; color: Qt.alpha(Theme.accentGlowEnd, Theme.night ? 0.06 : 0.12) }
                 }
             GridLayout {
                 id: hero
