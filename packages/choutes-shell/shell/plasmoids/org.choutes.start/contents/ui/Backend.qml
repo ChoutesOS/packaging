@@ -115,6 +115,11 @@ Item {
             Launcher.openUrl("appstream://" + key)
         done()
     }
+    // no Uninstall for the apps that are part of ChoutesOS
+    function canUninstall(id) {
+        const v = Menu.pinId(id)
+        return v.indexOf("://") < 0 && Launcher.canUninstall(v)
+    }
     function addToDesktop(id) {
         Launcher.addToDesktop(Menu.pinId(id))
         done()

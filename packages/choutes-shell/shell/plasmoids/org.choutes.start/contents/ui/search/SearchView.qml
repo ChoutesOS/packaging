@@ -484,7 +484,7 @@ FocusScope {
                     onClicked: view.backend.appSettings(card.appId)
                 }
                 CardAction {
-                    visible: card.kind === "app" && card.appId !== ""
+                    visible: card.kind === "app" && card.appId !== "" && view.backend.canUninstall(card.appId)
                     text: i18nd("choutes_shell_start", "Uninstall")
                     iconName: "edit-delete"
                     onClicked: view.backend.uninstall(card.appId)

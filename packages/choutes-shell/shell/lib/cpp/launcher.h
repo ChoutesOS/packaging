@@ -34,6 +34,11 @@ public:
     // the file of an installed app, for dragging it onto the desktop; empty when unknown
     Q_INVOKABLE QUrl desktopFileUrl(const QString &desktopId) const;
     static bool isDesktopId(const QString &id);
+    // false for an app that is part of ChoutesOS (Files, Settings, Software, ...):
+    // the system keeps those (see /usr/lib/choutes/remove-guard), so Start offers
+    // no Uninstall for them
+    Q_INVOKABLE bool canUninstall(const QString &desktopId) const;
+    static bool isSystemPackage(const QString &package);
     // "End task": stops one of the user's own processes at once (SIGKILL);
     // false for any other process
     Q_INVOKABLE bool endProcess(qint64 pid);

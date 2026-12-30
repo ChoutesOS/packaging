@@ -149,6 +149,43 @@ QUrl Launcher::desktopFileUrl(const QString &desktopId) const
     return service && !service->entryPath().isEmpty() ? QUrl::fromLocalFile(service->entryPath()) : QUrl();
 }
 
+bool Launcher::isSystemPackage(const QString &package)
+{
+    // the same packages as /usr/lib/choutes/remove-guard keeps, as far as they have apps
+    static const QStringList core{u"dolphin"_s, u"systemsettings"_s, u"plasma-workspace"_s,
+                                  u"plasma-desktop"_s, u"kwin"_s, u"sddm-kcm"_s, u"kscreen"_s,
+                                  u"powerdevil"_s, u"plasma-nm"_s, u"plasma-pa"_s, u"fastfetch"_s};
+    return package.startsWith(u"choutes-"_s) || core.contains(package);
+}
+
+bool Launcher::canUninstall(const QString &desktopId) const
+{
+    if (!isDesktopId(desktopId))
+        return false;
+    KService::Ptr service = KService::serviceByStorageId(desktopId);
+    if (!service && !desktopId.endsWith(u".desktop"_s))
+        service = KService::serviceByStorageId(desktopId + u".desktop"_s);
+    if (!service || service->entryPath().isEmpty())
+        return false;
+    QString path = service->entryPath();
+    // ChoutesOS keeps changed copies of some launchers in /var/lib/choutes/xdg
+    // (Helium, for one): the package is the one of the original launcher
+    if (path.startsWith(u"/var/lib/choutes/xdg/"_s)) {
+        const QString original = u"/usr/share/"_s + path.mid(21);
+        if (QFile::exists(original))
+            path = original;
+    }
+    // Flatpak apps, AppImages and the user's own launchers belong to no package
+    if (!path.startsWith(u"/usr/"_s))
+        return true;
+    QProcess pacman;
+    pacman.start(u"/usr/bin/pacman"_s, {u"-Qqo"_s, u"--"_s, path});
+    if (!pacman.waitForFinished(2000) || pacman.exitCode() != 0)
+        return true;
+    const QString owner = QString::fromUtf8(pacman.readAllStandardOutput()).trimmed();
+    return !isSystemPackage(owner);
+}
+
 bool Launcher::addToDesktop(const QString &desktopId)
 {
     if (!isDesktopId(desktopId)) {
