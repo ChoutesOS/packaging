@@ -22,17 +22,31 @@ concurrency:
   group: choutes-publish
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   publish:
-    runs-on: server
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
+
+      - name: Tools, signing key and R2 access
+        env:
+          CHOUTES_SIGNING_KEY: ${{ secrets.CHOUTES_SIGNING_KEY }}
+        run: bash scripts/server/github-setup.sh
 
       - name: Build, sign and publish to Beta
         env:
           PACKAGES: ${{ inputs.packages }}
           DRY_RUN: ${{ (inputs.dry_run == false || inputs.dry_run == 'false') && '0' || '1' }}
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
         run: |
           if [[ "${DRY_RUN}" != 1 && "${GITHUB_REF_NAME}" != release1 ]]; then
             echo "error: a real publish runs only from release1"

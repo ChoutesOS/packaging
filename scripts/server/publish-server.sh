@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Builds, signs and publishes ChoutesOS packages on the build server, from Forgejo Actions
-# (.forgejo/workflows/publish-beta.yml and promote-stable.yml). No secret lives in this
-# repository: the signing key is in the runner's own GnuPG home, the R2 access in its rclone config.
+# Builds, signs and publishes ChoutesOS packages, from GitHub Actions
+# (.github/workflows/publish-beta.yml and promote-stable.yml). No secret lives in this
+# repository: the signing key is imported from a repository secret by github-setup.sh, and the
+# R2 access comes from repository secrets through rclone environment variables.
 #
 #   publish-server.sh beta [folder ...]   build package folders (none named: every folder whose
 #                                         version the Beta database does not list yet), sign them
@@ -37,10 +38,10 @@ shift || true
 [[ "${CHANNEL}" == beta || $# -gt 0 ]] || die "name the packages whose Beta version moves to Stable"
 for n in "$@"; do [[ "${n}" =~ ^[a-z0-9][a-z0-9.+_-]*$ ]] || die "not a package name: ${n}"; done
 for t in gpg rclone bsdtar podman flock sha256sum cmp; do
-  command -v "${t}" >/dev/null || die "${t} is not installed on the server"
+  command -v "${t}" >/dev/null || die "${t} is not installed on the runner"
 done
 
-# One publish at a time on this server.
+# One publish at a time on this runner.
 exec 9>"${HOME}/.choutes-publish.lock"
 flock -n 9 || { echo "another publish is running: waiting for it"; flock 9; }
 
