@@ -77,6 +77,13 @@ case "${choice}" in
     prepare || exit 1
     say "Opening ${name}" "With Windows App Support (Wine)."
     cd "$(dirname -- "${file}")" || true
+    # Direct3D for this graphics card: DXVK, DXVK-Sarek on older cards, or OpenGL
+    if command -v choutes-wine-d3d >/dev/null; then
+      set -a
+      eval "$(choutes-wine-d3d 2>>"${LOG}")"
+      set +a
+      export WINEDLLOVERRIDES="${CHOUTES_WINE_OVERRIDES:-}${WINEDLLOVERRIDES:+;${WINEDLLOVERRIDES}}"
+    fi
     case "${name,,}" in
       *.msi) exec env WINEDEBUG=-all wine msiexec /i "${file}" >>"${LOG}" 2>&1 ;;
       *) exec env WINEDEBUG=-all wine start /unix "${file}" >>"${LOG}" 2>&1 ;;
