@@ -581,6 +581,9 @@
         "1.0.0-1": "Choutes Play replaces Faugus Launcher: the ChoutesOS game launcher for Windows and Linux games, with its own icon. Its default runner is Choutes Proton. Your games, prefixes, covers and settings move over by themselves when you sign in, the Faugus folder in your home becomes ChoutesPlay, and your menu, desktop and Steam shortcuts open Choutes Play. Games and prefixes you keep in other folders stay where they are.",
         "1.1.0-1": "Choutes Play has the look of the other ChoutesOS apps: a sidebar with Home and Library, search at the top, a Home page with the game to continue, what is playing now and shelves of games, a Library with categories and sorting, and a page for each game with its playtime and stats. Rust-glass follows the Rust-glass effect switch in Settings, and the colours follow light and dark mode. The donate buttons and the monthly donate message are removed."
     },
+    "tritron-launcher": {
+        "2.0.0-1": "Choutes Play is now Tritron Launcher, with its own icon. Your games, prefixes, covers and settings move over by themselves, the ChoutesPlay folder in your home becomes TritronLauncher, and your shortcuts open Tritron Launcher. Its settings are a page of Settings (Gaming), and its Settings button opens it. Proton Manager searches every Proton build at once, adds Proton-EM, Proton-Sarek and Luxtorpeda, shows the date and size of each build, installs a build from a file, and lists your installed builds with their size, the games that use them and a button to make one the default. Covers of games that only have an icon are no longer stretched, the game at the top of Home is not repeated in the shelves, and the backgrounds are black."
+    },
     "choutes-proton": {
         "11.19-1": "Choutes Proton, the Proton build that runs Windows games in Choutes Play by default. You can also pick it in Steam."
     },

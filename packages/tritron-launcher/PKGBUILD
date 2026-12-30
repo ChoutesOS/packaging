@@ -1,0 +1,40 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+# Tritron Launcher (formerly Choutes Play) is based on Faugus Launcher
+# (https://github.com/Faugus/faugus-launcher, MIT). Its source is in its own repository.
+pkgname=tritron-launcher
+pkgver=2.0.0
+pkgrel=1
+pkgdesc='Tritron Launcher: the game launcher of ChoutesOS for Windows and Linux games'
+arch=('any')
+url='https://github.com/ChoutesOS/tritron-launcher'
+license=('MIT' 'CC-BY-4.0')
+# choutes-release: Tritron Launcher is made for ChoutesOS only.
+depends=('python' 'python-gobject' 'python-requests' 'python-pillow' 'python-vdf' 'python-psutil'
+         'python-qrcode' 'python-pefile' 'icoextract' 'gtk4' 'libadwaita' 'libmanette' 'webkitgtk-6.0'
+         'choutes-release' 'choutes-proton' 'choutes-system-settings>=2026.12.26-2')
+optdepends=('mangohud: performance overlay'
+            'gamemode: system tweaks while a game runs'
+            'gamescope: game window compositor')
+makedepends=('git' 'meson' 'gettext')
+# Choutes Play and Faugus Launcher installed from a package are replaced by this one.
+provides=('choutes-play')
+conflicts=('choutes-play' 'faugus-launcher')
+replaces=('choutes-play' 'faugus-launcher')
+install=tritron-launcher.install
+source=("${pkgname}::git+https://github.com/ChoutesOS/tritron-launcher.git#tag=v${pkgver}")
+sha256sums=('SKIP')
+
+build() {
+  meson setup --prefix=/usr --buildtype=plain "${srcdir}/build" "${srcdir}/${pkgname}"
+  meson compile -C "${srcdir}/build"
+}
+
+check() {
+  cd "${srcdir}/${pkgname}"
+  python3 -c 'import ast, sys; [ast.parse(open(f).read(), f) for f in sys.argv[1:]]' tritron_launcher/*.py
+}
+
+package() {
+  meson install -C "${srcdir}/build" --destdir "${pkgdir}"
+  install -Dm644 "${srcdir}/${pkgname}/assets/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/ASSETS-LICENSE"
+}

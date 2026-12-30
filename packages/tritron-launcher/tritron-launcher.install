@@ -1,5 +1,5 @@
-# Faugus Launcher is replaced by Choutes Play. Each user's games and settings move over when
-# they log in (/etc/xdg/autostart/com.choutes.ChoutesPlay.migrate.desktop); the app itself is
+# Faugus Launcher is replaced by Tritron Launcher. Each user's games and settings move over when
+# they log in (/etc/xdg/autostart/com.choutes.TritronLauncher.migrate.desktop); the app itself is
 # removed here. Its data in ~/.var/app stays until that move has happened.
 remove_faugus() {
   if command -v flatpak >/dev/null 2>&1 \
