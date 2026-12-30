@@ -35,6 +35,7 @@ jobs:
       - name: Tools, signing key and R2 access
         env:
           CHOUTES_SIGNING_KEY: ${{ secrets.CHOUTES_SIGNING_KEY }}
+          CHOUTES_SIGNING_PASSPHRASE: ${{ secrets.CHOUTES_SIGNING_PASSPHRASE }}
         run: bash scripts/server/github-setup.sh
 
       - name: Build, sign and publish to Beta
