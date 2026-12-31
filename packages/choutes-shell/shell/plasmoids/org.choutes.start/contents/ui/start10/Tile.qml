@@ -44,12 +44,12 @@ Item {
         opacity: tile.dragging ? 0.85 : 1
         Behavior on scale { NumberAnimation { duration: ShellTokens.durationFaster; easing: Motion.pointToPoint } }
 
+        // a dark card with a thin purple edge: purple stays the accent, not the tile
         Rectangle {
             anchors.fill: parent
-            gradient: Gradient {
-                GradientStop { position: 0; color: Qt.lighter(ShellTokens.accent, 1.12) }
-                GradientStop { position: 1; color: ShellTokens.accent }
-            }
+            color: tile.hovered ? Tokens.bgCardHoverSolid : Tokens.bgCardSolid
+            border.width: 1
+            border.color: Qt.alpha(ShellTokens.accent, 0.35)
         }
         // the light frame of a tile under the pointer
         Rectangle {
@@ -79,7 +79,7 @@ Item {
                       leftMargin: 8; rightMargin: 8; bottomMargin: 6 }
             text: tile.name
             elide: Text.ElideRight
-            color: ShellTokens.textOnAccent
+            color: ShellTokens.text
             font: Tokens.caption
             textFormat: Text.PlainText
         }

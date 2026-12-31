@@ -75,7 +75,7 @@ ChoutesMenu {
     ChoutesMenuItem {
         text: i18nd("choutes_shell_start", "Uninstall")
         icon.name: "edit-delete"
-        visible: menu.isApp && menu.backend.canUninstall(menu.appId)
+        visible: menu.isApp && !!menu.backend && menu.backend.canUninstall(menu.appId)
         height: visible ? implicitHeight : 0
         onTriggered: menu.backend.uninstall(menu.appId)
     }
