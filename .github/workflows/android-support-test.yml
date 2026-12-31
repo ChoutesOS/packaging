@@ -1,0 +1,65 @@
+# Settings > Apps > Android Support on a whole test PC in QEMU: the Choutes Kernel, the
+# firewall on, then install, start, an app, stop and removal through the helpers of Settings.
+# Nothing is signed or published.
+name: Android Support test
+
+on:
+  push:
+    branches: [settings-android-support]
+    paths:
+      - packages/choutes-system-settings/app/data/libexec/android*
+      - scripts/android-support-test/**
+      - .github/workflows/android-support-test.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-support-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Android images on offer
+        run: |
+          for u in system/lineage/waydroid_x86_64/VANILLA vendor/waydroid_x86_64/MAINLINE; do
+            curl -fsSL "https://ota.waydro.id/$u.json" | jq -c '.response[0]'
+          done
+      - name: Room and tools
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 imagemagick >/dev/null
+          sudo chmod 666 /dev/kvm
+          df -h / /mnt | cat
+      - name: An Android app to install
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/apk && cd /tmp/apk
+          url=$(gh api repos/FossifyOrg/Calculator/releases/latest --jq '[.assets[].browser_download_url | select(endswith(".apk"))][0]')
+          curl -fsSLo calculator.apk "$url" && ls -l
+      - name: Disk of the test PC
+        run: |
+          docker run --rm --privileged -v "$PWD:/src:ro" -v /tmp/image:/out -v /tmp/apk:/apk:ro archlinux:latest \
+            bash /src/scripts/android-support-test/make-image.sh /src /out
+          sudo chown -R "$USER" /tmp/image
+      - name: Run it
+        run: python3 scripts/android-support-test/run-vm.py /tmp/image /tmp/shots
+      - name: Pictures
+        if: ${{ !cancelled() }}
+        run: |
+          # small, in the log, for readers who cannot download the run's files
+          for f in /tmp/shots/*.png; do
+            convert "$f" -resize '1100x>' -quality 70 /tmp/s.jpg && echo "SHOT $(basename "$f" .png) $(base64 -w0 /tmp/s.jpg)"
+          done
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: android-support-pictures
+          path: /tmp/shots
+          retention-days: 14

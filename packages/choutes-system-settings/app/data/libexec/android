@@ -1,0 +1,235 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Settings > Apps > Android Support, on Waydroid.
+
+  android info            one JSON line: whether Android is installed and running, what stops this PC
+                          from running it, how it draws, the free space and memory, the Android apps
+  android start           starts Android and waits until it is ready
+  android stop            stops Android and frees its memory
+  android open            shows the Android screen in a window
+  android install FILE    installs an .apk file, starting Android first when it is stopped
+  android launch PACKAGE  opens an Android app
+  android remove PACKAGE  removes an Android app
+  android tidy            takes the Android apps off the Start menu (after Android Support is removed)
+When something fails the last line is "error:WHY".
+Runs as the user. android-support installs and removes Waydroid itself, as root."""
+import glob
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import time
+import zipfile
+from pathlib import Path
+
+ROOT = Path(os.environ.get("CHOUTES_ROOT", "/"))
+HOME = Path.home()
+DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "choutes"
+MENU = DATA / "applications"
+PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")
+READY = "is ready"
+PC_CHIPS = {"x86", "x86_64"}
+
+
+class Problem(Exception):
+    """Its text is the WHY of error:WHY."""
+
+
+def waydroid(*arguments, timeout=60):
+    return subprocess.run(["waydroid", *arguments], stdin=subprocess.DEVNULL, capture_output=True,
+                          text=True, timeout=timeout, check=False)
+
+
+def installed():
+    return (ROOT / "var/lib/waydroid/rootfs").is_dir() and shutil.which("waydroid") is not None
+
+
+def running():
+    return installed() and "RUNNING" in waydroid("status").stdout.partition("\n")[0]
+
+
+def read(path):
+    try:
+        return (ROOT / path).read_text(errors="replace")
+    except OSError:
+        return ""
+
+
+def problem():
+    """What this PC lacks to run Android, "" when it has all of it."""
+    flags = re.search(r"^flags\s*:(.*)$", read("proc/cpuinfo"), re.M)
+    if not flags or "ssse3" not in flags[1].split():
+        return "cpu"
+    if "binder" not in read("proc/filesystems").split():
+        return "kernel"
+    return ""
+
+
+def graphics():
+    """Android draws with the first graphics card that is not NVIDIA's own driver, else with the processor."""
+    for node in glob.glob("sys/class/drm/renderD*/device/uevent", root_dir=ROOT):
+        driver = re.search(r"^DRIVER=(.*)$", read(node), re.M)
+        if driver and driver[1] != "nvidia":
+            return "card"
+    return "processor"
+
+
+def apps():
+    """The Android apps in the Start menu: Waydroid writes an entry for each, and hides those of Android itself."""
+    found = []
+    for path in MENU.glob("waydroid.*.desktop"):
+        entry = {}
+        for line in path.read_text(errors="replace").splitlines()[1:]:
+            if line.startswith("["):
+                break
+            key, _, value = line.partition("=")
+            entry[key.strip()] = value.strip()
+        if entry.get("NoDisplay", "").lower() != "true" and entry.get("Name"):
+            found.append({"package": path.name.removeprefix("waydroid.").removesuffix(".desktop"),
+                          "name": entry["Name"], "icon": entry.get("Icon", "")})
+    return sorted(found, key=lambda app: app["name"].casefold())
+
+
+def info():
+    memory = re.search(r"^MemTotal:\s*(\d+)", read("proc/meminfo"), re.M)
+    disk = shutil.disk_usage(ROOT / "var/lib")
+    here = installed()
+    return {"installed": here, "running": running(), "problem": problem(), "graphics": graphics(),
+            "freeGB": round(disk.free / 1e9, 1), "memoryGB": round(int(memory[1]) * 1024 / 1e9, 1) if memory else 0,
+            "apps": apps() if here else []}
+
+
+def start():
+    if running():
+        return
+    STATE.mkdir(parents=True, exist_ok=True)
+    log = STATE / "android.log"
+    with log.open("w") as out:
+        session = subprocess.Popen(["waydroid", "session", "start"], stdin=subprocess.DEVNULL, stdout=out,
+                                   stderr=subprocess.STDOUT, start_new_session=True)
+    end = time.monotonic() + 180
+    while time.monotonic() < end:
+        if READY in log.read_text(errors="replace"):
+            return
+        if session.poll() is not None:
+            break
+        time.sleep(0.5)
+    waydroid("session", "stop")
+    raise Problem("start")
+
+
+def manifest_package(data):
+    """The package name in an AndroidManifest.xml, which an .apk holds in Android's binary form."""
+    strings, at = [], 8
+    while at + 8 <= len(data):
+        kind, header, size = struct.unpack_from("<HHI", data, at)
+        if size < 8:
+            break
+        if kind == 0x0001:
+            count, _, flags, first = struct.unpack_from("<IIII", data, at + 8)
+            for offset in struct.unpack_from(f"<{count}I", data, at + header):
+                p = at + first + offset
+                if flags & 0x100:
+                    # the length in characters, then in bytes, each of one or two bytes
+                    p += 2 if data[p] & 0x80 else 1
+                    length = data[p]
+                    p += 1
+                    if length & 0x80:
+                        length = (length & 0x7F) << 8 | data[p]
+                        p += 1
+                    strings.append(data[p:p + length].decode("utf-8", "replace"))
+                else:
+                    length, = struct.unpack_from("<H", data, p)
+                    strings.append(data[p + 2:p + 2 + 2 * length].decode("utf-16-le", "replace"))
+        elif kind == 0x0102:
+            _, name, first, each, count = struct.unpack_from("<IIHHH", data, at + 16)
+            if strings[name] == "manifest":
+                for i in range(count):
+                    _, key, value = struct.unpack_from("<IIi", data, at + 16 + first + i * each)
+                    if strings[key] == "package" and value >= 0:
+                        return strings[value]
+        at += size
+    return ""
+
+
+def check_apk(path):
+    """The package name of an .apk that this PC can run."""
+    try:
+        with zipfile.ZipFile(path) as apk:
+            names = apk.namelist()
+            if "AndroidManifest.xml" not in names:
+                # .xapk, .apks and .apkm hold several .apk files
+                raise Problem("bundle" if any(n.endswith(".apk") for n in names) else "file")
+            chips = {n.split("/")[1] for n in names if n.startswith("lib/") and n.count("/") == 2}
+            if chips and not chips & PC_CHIPS:
+                raise Problem("arm")
+            package = manifest_package(apk.read("AndroidManifest.xml"))
+    except (OSError, zipfile.BadZipFile, struct.error, IndexError, NotImplementedError, RuntimeError):
+        raise Problem("file") from None
+    if not PACKAGE.fullmatch(package):
+        raise Problem("file")
+    return package
+
+
+def packages():
+    return set(re.findall(r"^packageName: (\S+)$", waydroid("app", "list").stdout, re.M))
+
+
+def wait_for(package, there):
+    for _ in range(60):
+        if (package in packages()) == there:
+            return
+        time.sleep(1)
+    raise Problem("app")
+
+
+def install(path):
+    package = check_apk(path)
+    start()
+    waydroid("app", "install", path, timeout=600)
+    # waydroid does not say whether Android took the file: the app is there or it is not
+    wait_for(package, True)
+
+
+def main(argv):
+    command, arguments = (argv[1] if len(argv) > 1 else ""), argv[2:]
+    if command == "info" and not arguments:
+        print(json.dumps(info()))
+    elif command == "start" and not arguments:
+        start()
+    elif command == "stop" and not arguments:
+        waydroid("session", "stop")
+        if running():
+            raise Problem("stop")
+    elif command == "open" and not arguments:
+        start()
+        waydroid("show-full-ui")
+    elif command == "install" and len(arguments) == 1:
+        install(arguments[0])
+    elif command in ("launch", "remove") and len(arguments) == 1 and PACKAGE.fullmatch(arguments[0]):
+        start()
+        waydroid("app", command, arguments[0])
+        if command == "remove":
+            wait_for(arguments[0], False)
+    elif command == "tidy" and not arguments:
+        for path in MENU.glob("waydroid.*.desktop"):
+            path.unlink()
+    else:
+        print(__doc__, file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv))
+    except Problem as why:
+        print(f"error:{why}")
+        sys.exit(1)
+    except subprocess.TimeoutExpired:
+        print("error:slow")
+        sys.exit(1)
