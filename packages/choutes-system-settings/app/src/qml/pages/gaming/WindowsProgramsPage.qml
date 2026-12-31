@@ -82,6 +82,12 @@ PageScaffold {
             onClicked: win.install()
         }
     }
+    ProgressBar {
+        objectName: "windowsProgress"
+        Layout.fillWidth: true
+        visible: page.working
+        indeterminate: true
+    }
 
     SectionHeader { text: i18nc("@title:group", "Open a Windows file") }
     ButtonCard {

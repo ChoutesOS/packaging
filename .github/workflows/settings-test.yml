@@ -34,6 +34,18 @@ jobs:
             packagekit-qt6 layer-shell-qt flatpak pam libxcrypt dbus noto-fonts inter-font \
             papirus-icon-theme imagemagick
       - uses: actions/checkout@v4
+      - name: Wine is not preinstalled
+        shell: bash
+        run: |
+          # Windows App Support is installed from Settings only: nothing that every PC gets may pull Wine in
+          printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
+          pacman -Sy --noconfirm
+          deps=$(source packages/choutes-settings/PKGBUILD; printf '%s\n' "${depends[@]}" | grep -v '^choutes-')
+          pulled=$(pacman -Sp --print-format '%n' $deps)
+          if grep -qxE 'wine|wine-staging|wine-mono|wine-gecko|choutes-wine' <<<"$pulled"; then
+            echo "::error::choutes-settings pulls in Wine:"; grep -xE 'wine.*|choutes-wine' <<<"$pulled"; exit 1
+          fi
+          echo "choutes-settings pulls in no Wine ($(wc -l <<<"$pulled") packages checked)"
       - name: Build the packages
         run: |
           useradd -m builder
