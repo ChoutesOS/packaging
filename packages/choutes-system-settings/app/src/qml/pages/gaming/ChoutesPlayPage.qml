@@ -46,13 +46,12 @@ PageScaffold {
     }
     function save(key, value) { play.set(key, value) }
 
-    InfoBar {
+    InstallBar {
         Layout.fillWidth: true
         open: !play.installed
-        severity: "informational"
-        closable: false
         title: i18nc("@title", "Choutes Play is not installed")
-        message: i18nc("@info", "Install Choutes Play from Software to play your games.")
+        about: i18nc("@info", "Install Choutes Play here to play your games. It downloads from the internet.")
+        packages: ["choutes-play"]
     }
     InfoBar {
         Layout.fillWidth: true
@@ -172,6 +171,13 @@ PageScaffold {
         font: Theme.caption
         color: Theme.textSecondary
         wrapMode: Text.Wrap
+    }
+    InstallBar {
+        Layout.fillWidth: true
+        open: play.installed && (page.available.mangohud === false || page.available.gamemode === false)
+        title: i18nc("@title", "Some game tools aren't installed")
+        about: i18nc("@info", "Install MangoHud and GameMode here. They download from the internet.")
+        packages: ["mangohud", "gamemode"]
     }
     PlaySwitch {
         key: "mangohud"

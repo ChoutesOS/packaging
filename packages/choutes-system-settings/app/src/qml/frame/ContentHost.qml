@@ -106,6 +106,10 @@ Item {
                 host.searchQuery = ""
             host.refresh()
         }
+        function onReloadRequested() {
+            host._shownKey = ""
+            host.refresh()
+        }
     }
     onSearchQueryChanged: refresh()
     Component.onCompleted: refresh()

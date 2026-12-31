@@ -33,9 +33,15 @@ PageScaffold {
         return i18nc("@info a phone", "Not linked")
     }
 
+    InstallBar {
+        Layout.fillWidth: true
+        open: !link.installed
+        title: i18nc("@title", "Phone linking isn't installed")
+        packages: ["kdeconnect"]
+    }
     InfoBar {
         Layout.fillWidth: true
-        open: !link.available
+        open: link.installed && !link.available
         closable: false
         severity: link.starting ? "informational" : "warning"
         title: link.starting ? i18nc("@title", "Starting phone linking…")

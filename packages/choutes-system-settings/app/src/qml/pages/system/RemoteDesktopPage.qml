@@ -24,13 +24,11 @@ PageScaffold {
     }
 
     // start wide: a bar first laid out narrow loops on its own width
-    InfoBar {
+    InstallBar {
         implicitWidth: Theme.contentMaxWidth
-        severity: "warning"
-        closable: false
         open: !remote.installed
         title: i18n("Remote Desktop is not installed")
-        message: i18n("Install the latest updates to get it back.")
+        packages: ["krdp"]
     }
 
     InfoBar {

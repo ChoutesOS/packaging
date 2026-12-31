@@ -98,6 +98,8 @@ public:
     Q_INVOKABLE void goHome() { navigate(QStringLiteral("home")); }
     Q_INVOKABLE void back();
     Q_INVOKABLE void forward();
+    // builds the page on screen again, after a part it needs was installed
+    Q_INVOKABLE void reloadPage() { Q_EMIT reloadRequested(); }
 
     // The route a target would open, "" when the layout does not know it.
     Q_INVOKABLE QString resolve(const QString &target) const;
@@ -135,6 +137,7 @@ Q_SIGNALS:
     // the row to flash, after the page is on screen
     void anchorRequested(const QString &anchor);
     void requirementsChanged();
+    void reloadRequested();
 
 private:
     struct Step {

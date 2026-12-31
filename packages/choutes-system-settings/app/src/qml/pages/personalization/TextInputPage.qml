@@ -13,6 +13,12 @@ PageScaffold {
 
     TextInputSettings { id: input }
 
+    InstallBar {
+        Layout.fillWidth: true
+        open: !input.available
+        title: i18nc("@title", "The on-screen keyboard isn't installed")
+        packages: ["plasma-keyboard"]
+    }
     ToggleCard {
         objectName: "onScreenKeyboard"
         Layout.fillWidth: true
