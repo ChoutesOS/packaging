@@ -11,9 +11,9 @@
 # is built from the KDE Dolphin release in the repositories (dolphinvcs.cmake).
 pkgname=choutes-files
 pkgver=25.12.3.r20261226
-pkgrel=1
+pkgrel=2
 _src=choutes-files-src-20261225                           # Files and its archive library, 25 Dec 2026
-_srccommit=4c1ff0d774888b460d47e939dd786982a16a17a6   # sources branch of this repository
+_srccommit=4893266541147b5fd7b3042a1c70c6efdc64fb79   # sources branch of this repository
 _dolphin=26.12.0                                          # KDE Dolphin, for libdolphinvcs
 pkgdesc='ChoutesOS Files: file manager with tabs in the title bar, Home and Quick access (based on Dolphin)'
 arch=('x86_64')
@@ -35,7 +35,7 @@ provides=("dolphin=${_dolphin}")
 conflicts=('dolphin')
 replaces=('dolphin')
 backup=('etc/xdg/xdg-desktop-portal/portals.conf')
-source=("${_src}.tar.xz::https://raw.githubusercontent.com/ChoutesOS/pkgbuilds/${_srccommit}/${_src}.tar.bin"
+source=("${_src}.tar.xz::https://raw.githubusercontent.com/ChoutesOS/packaging/${_srccommit}/${_src}.tar.bin"
         "https://download.kde.org/stable/release-service/${_dolphin}/src/dolphin-${_dolphin}.tar.xz"
         'dolphinvcs.cmake'
         '0001-choutesos-logo.patch'
@@ -50,10 +50,20 @@ source=("${_src}.tar.xz::https://raw.githubusercontent.com/ChoutesOS/pkgbuilds/$
         '0010-russian-network-drive-text.patch'
         '0011-sidebar-sections.patch'
         '0012-two-panes-button.patch'
+        '0013-choutesos-window-buttons.patch'
+        '0014-close-last-tab-closes-window.patch'
+        '0015-bin.patch'
+        '0016-bin-icon-empty-full.patch'
+        '0017-bin-in-pages-and-tests.patch'
         'choutes-files-drive.svg'
         'choutes-files-usb.svg')
 sha256sums=('2e430511f937fad6dc12c6b7787ac724b76155bc94d92b495f97166542a7dd0d'
             '9183717f72c2a937fead2a5819b5d6f400c38b1345e73fa389a456d20d586a16'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
             'SKIP'
             'SKIP'
             'SKIP'
