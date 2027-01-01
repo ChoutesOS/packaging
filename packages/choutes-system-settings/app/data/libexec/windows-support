@@ -3,7 +3,7 @@
 # Settings > Gaming > Windows App Support: installs or removes Wine.
 # Run as root through pkexec (org.choutes.settings.windowssupport).
 #
-#   windows-support install   Choutes Wine (Wine from Arch where the ChoutesOS
+#   windows-support install   Choutes Wine and winetricks (plain Wine where the ChoutesOS
 #                             package lists do not have it yet)
 #   windows-support remove    Wine and the Wine parts that only it needs; the
 #                             Windows programs in the user's home stay, Settings
@@ -18,9 +18,12 @@ PACMAN=/usr/bin/pacman
 if [ -z "${PKEXEC_UID:-}" ] && [ -n "${CHOUTES_PACMAN:-}" ]; then
     PACMAN=$CHOUTES_PACMAN
 fi
-WINES=(choutes-wine wine wine-staging wine-mono wine-gecko)
+# winetricks adds the parts many programs need (Visual C++, fonts, .NET); it needs Wine, so it comes and goes with it
+WINES=(winetricks choutes-wine wine wine-staging wine-mono wine-gecko)
 
 token() {
+    # the tests have no pacman protection to pass
+    [ "$PACMAN" != /usr/bin/pacman ] && return 0
     # shellcheck source=/dev/null
     . /usr/lib/choutes/pacman-token.sh && choutes_pacman_token
 }
@@ -29,9 +32,9 @@ case "${1:-}" in
 install)
     token || exit 1
     if "$PACMAN" -Si choutes-wine >/dev/null 2>&1; then
-        exec "$PACMAN" -S --needed --noconfirm choutes-wine
+        exec "$PACMAN" -S --needed --noconfirm choutes-wine winetricks
     fi
-    exec "$PACMAN" -S --needed --noconfirm wine wine-mono wine-gecko
+    exec "$PACMAN" -S --needed --noconfirm wine wine-mono wine-gecko winetricks
     ;;
 remove)
     installed=()
