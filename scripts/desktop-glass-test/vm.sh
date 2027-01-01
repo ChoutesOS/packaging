@@ -439,13 +439,15 @@ functions_test() {
   q move 26 $((H - 26)); sleep 1; q click; sleep 3
   shot "${tag}-33-menu-names"
   q keys esc; sleep 2
-  # The five taskbar styles (no window open: a big window hides the bars), each with its Start.
+  # The three taskbar styles (no window open: a big window hides the bars), each with its Start.
   vs 'pkill -x konsole' || true; sleep 2
   vs '/usr/lib/choutes/taskbar-style --list'
-  for style in horizon bar dock side islands; do
+  for style in horizon bar islands; do
     vs "/usr/lib/choutes/taskbar-style ${style}" || true
     sleep 18
     vs 'kreadconfig6 --file choutesshellrc --group Appearance --key Look; ls ~/.config/klassy 2>/dev/null' || true
+    echo "--- panels of ${style}:"
+    vs 'qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat ~/panels.js)"' 2>/dev/null || true
     q move $((W / 2)) $((H / 2)); sleep 1
     shot "${tag}-4x-style-${style}"
     q keys meta_l; sleep 4
@@ -455,8 +457,20 @@ functions_test() {
     shot "${tag}-4x-style-${style}-typed"
     q keys esc; sleep 2
   done
+  # Dock and Side Bar are gone: the tool no longer takes them as they were, and an account that
+  # still has one gets Dynamic, made again by the tidy at login.
+  vs '/usr/lib/choutes/taskbar-style --list | cut -f1 | tr "\n" " "; echo' || true
+  vs 'kwriteconfig6 --file choutesrc --group Taskbar --key Style dock; /usr/lib/choutes/tray-tidy' || true
+  sleep 30
+  vs 'echo "after dock: $(kreadconfig6 --file choutesrc --group Taskbar --key Style)"; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat ~/panels.js)"' 2>/dev/null || true
+  q move $((W / 2)) $((H / 2)); sleep 1
+  shot "${tag}-4x-style-from-dock"
+  vs 'kwriteconfig6 --file choutesrc --group Taskbar --key Style side; /usr/lib/choutes/tray-tidy' || true
+  sleep 30
+  vs 'echo "after side: $(kreadconfig6 --file choutesrc --group Taskbar --key Style)"' || true
+  shot "${tag}-4x-style-from-side"
   # An account that had the old Classic style: Mosaic and the ChoutesOS decoration at login.
-  vs 'kwriteconfig6 --file choutesrc --group Taskbar --key Style seven; mkdir -p ~/.config/klassy; printf "# ChoutesOS taskbar style \"seven\": old\n" > ~/.config/klassy/klassyrc; /usr/lib/choutes/tray-tidy; /usr/lib/choutes/taskbar-style --current; ls ~/.config/klassy' || true
+  vs 'kwriteconfig6 --file choutesrc --group Taskbar --key Style seven; mkdir -p ~/.config/klassy; printf "# ChoutesOS taskbar style \"seven\": old\n" > ~/.config/klassy/klassyrc; /usr/lib/choutes/tray-tidy; sleep 30; /usr/lib/choutes/taskbar-style --current; ls ~/.config/klassy' || true
   # Right-click on the taskbar after the styles: still no panel settings.
   q move $((W / 2 - 200)) $((H - 26)); sleep 1; q click right; sleep 3
   shot "${tag}-4y-taskbar-menu-after-styles"

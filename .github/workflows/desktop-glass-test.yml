@@ -7,7 +7,7 @@ name: Desktop glass test
 
 on:
   push:
-    branches: [desktop-shell]
+    branches: [desktop-shell, taskbar-three-styles]
   workflow_dispatch:
 
 permissions:
