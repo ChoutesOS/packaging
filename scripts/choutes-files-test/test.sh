@@ -6,7 +6,7 @@
 # Usage: test.sh SOURCE_DIR OUT_DIR
 set -euo pipefail
 SRC="$1"; OUT="$2"
-FILES_SRC=https://raw.githubusercontent.com/ChoutesOS/pkgbuilds/4c1ff0d774888b460d47e939dd786982a16a17a6/choutes-files-src-20261225.tar.bin
+FILES_SRC=https://raw.githubusercontent.com/ChoutesOS/packaging/4893266541147b5fd7b3042a1c70c6efdc64fb79/choutes-files-src-20261225.tar.bin
 FILES_SHA=2e430511f937fad6dc12c6b7787ac724b76155bc94d92b495f97166542a7dd0d   # Files and its archive library, 25 Dec 2026
 mkdir -p "${OUT}"
 pacman -Syu --noconfirm --needed base-devel git cmake ninja extra-cmake-modules python \
@@ -59,7 +59,7 @@ else
 fi 2>&1 | tee "${OUT}/vcs-check.txt"
 
 # ChoutesOS colours, icons and logo, from the packages users have.
-REL=https://github.com/ChoutesOS/packages/releases/download/repo-x86_64
+REL=https://packages.choutes.com/x86_64
 curl -fsSL --retry 3 -L "${REL}/choutes.db" -o /tmp/choutes.db
 mkdir -p /tmp/db && bsdtar -xf /tmp/choutes.db -C /tmp/db
 for p in choutes-plasma-theme choutes-branding; do
