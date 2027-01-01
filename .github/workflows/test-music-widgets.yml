@@ -1,0 +1,70 @@
+name: Test music widgets
+
+on:
+  push:
+    branches: [music-widgets-settings]
+    paths:
+      - "packages/choutes-music-widgets/**"
+      - ".github/workflows/test-music-widgets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build tools and desktop
+        run: |
+          pacman -Syu --noconfirm --needed base-devel gcc-libs imagemagick git cmake extra-cmake-modules gettext \
+            cava plasma-workspace plasma-desktop plasma5support plasma-pa libplasma kirigami kwin spectacle \
+            qt6-base qt6-declarative qt6-5compat qt6-websockets python python-websockets kconfig \
+            noto-fonts noto-fonts-cjk python-dbus python-gobject \
+            pipewire pipewire-pulse pipewire-audio wireplumber libpulse mesa libcap xorg-server-xvfb gdb
+
+      - name: Build the package
+        run: |
+          useradd -m tester
+          cp -r packages/choutes-music-widgets /home/tester/build
+          chown -R tester /home/tester/build
+          su tester -c 'cd ~/build && makepkg --noconfirm'
+          pacman -U --noconfirm /home/tester/build/choutes-music-widgets-*.pkg.tar.zst
+          mkdir -p out && cp /home/tester/build/choutes-music-widgets-*.pkg.tar.zst out/
+          pacman -Ql choutes-music-widgets | grep -E 'lib/choutes|systemd' > out/files.txt
+          cat out/files.txt
+
+      - name: Desktop test
+        run: |
+          set +e +o pipefail
+          # kwin_wayland carries file capabilities that a container may not grant: drop them.
+          setcap -r /usr/bin/kwin_wayland || true
+          chown -R tester out
+          mkdir -p /tmp/xdg && chown tester /tmp/xdg && chmod 700 /tmp/xdg
+          su tester -c "XDG_RUNTIME_DIR=/tmp/xdg OUT=$PWD/out dbus-run-session -- bash $PWD/packages/choutes-music-widgets/test/desktop-test.sh" 2>&1 | tee out/test.log
+          result=${PIPESTATUS[0]}
+          for log in kwin plasmashell spectacle; do
+            echo "::group::${log}.log"; tail -n 150 "out/${log}.log" 2>/dev/null; echo "::endgroup::"
+          done
+          # The pictures, small, in the log of the run (base64 JPEG between the markers).
+          for png in out/*.png; do
+            [ -s "$png" ] || continue
+            echo "===PICTURE $(basename "$png" .png)==="
+            magick "$png" -resize 1280x -quality 80 jpg:- | base64 -w 0; echo
+            echo "===END==="
+          done
+          exit "$result"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: music-widgets-test
+          path: out/
