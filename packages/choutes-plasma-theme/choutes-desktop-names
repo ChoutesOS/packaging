@@ -36,6 +36,11 @@ BY_WHAT_THEY_DO = {
     "org.kde.kmousetool", "org.kde.kmag", "org.kde.kruler", "org.kde.skanlite",
     "org.kde.skanpage", "org.kde.kamoso", "org.kde.krdc", "org.kde.krfb",
 }
+# ChoutesOS's own apps built on upstream ones: always their ChoutesOS name, in every language,
+# also where the ChoutesOS package of the app is not installed yet.
+FIXED_NAMES = {"org.kde.dolphin": "Files", "systemsettings": "Settings", "kdesystemsettings": "Settings"}
+# Their GenericName repeats the old name ("System Settings") under the new one in search: dropped.
+NO_GENERIC = {"systemsettings", "kdesystemsettings"}
 # Launchers of the upstream project that ChoutesOS replaces: kept out of the menu.
 HIDDEN = {"org.kde.plasma-welcome", "org.kde.plasma-welcome.desktop"}
 # The search at the top of the screen has no keys: Alt+Space opens the search of the taskbar.
@@ -69,9 +74,19 @@ def rename_launcher(app_id, text):
             m = TEXT_KEYS.match(line)
             if entry[i] and m and m.group(1) == "GenericName":
                 generic[m.group(2) or ""] = line[m.end():]
+    fixed = FIXED_NAMES.get(app_id)
+    if fixed and f"\nName={fixed}\n" in f"\n{text}\n":
+        fixed = None  # the ChoutesOS package already names it, with its own translations
     out = []
     for i, line in enumerate(lines):
         m = TEXT_KEYS.match(line) if entry[i] else None
+        if m and m.group(1) == "GenericName" and app_id in NO_GENERIC:
+            continue
+        if m and m.group(1) == "Name" and fixed:
+            if m.group(2):
+                continue  # the upstream name in another language
+            out.append(f"Name={fixed}")
+            continue
         if m and m.group(1) == "Name" and generic:
             locale = m.group(2) or ""
             if locale in generic:
@@ -148,6 +163,14 @@ def test():
     monitor = "[Desktop Entry]\nName=Plasma System Monitor\nExec=plasma-systemmonitor\n"
     assert "Name=ChoutesOS System Monitor" in rename_launcher("x", monitor)
     assert rename_launcher("org.kde.ark", "[Desktop Entry]\nName=Ark\nExec=ark\n") is None
+    dolphin = rename_launcher("org.kde.dolphin", "[Desktop Entry]\nName=Dolphin\nName[de]=Dolphin\nExec=dolphin\n"
+                              "[Desktop Action new]\nName=New Window\n")
+    assert "\nName=Files\n" in dolphin and "Name[de]" not in dolphin and "Name=New Window" in dolphin, dolphin
+    assert "\nName=Settings\n" in rename_launcher("systemsettings", "[Desktop Entry]\nName=System Settings\nExec=systemsettings\n")
+    assert rename_launcher("systemsettings", "[Desktop Entry]\nName=Settings\nName[ms]=Tetapan\n") is None
+    got = rename_launcher("systemsettings", "[Desktop Entry]\nName=Settings\nGenericName=System Settings\nGenericName[ms]=Tetapan Sistem\nIcon=preferences-system\n")
+    assert got and "GenericName" not in got and "\nName=Settings\n" in got, got
+    assert "GenericName=File Manager" in rename_launcher("org.kde.dolphin", "[Desktop Entry]\nName=Dolphin\nGenericName=File Manager\n")
     assert rename_launcher("vlc", "[Desktop Entry]\nName=VLC\nExec=vlc\n") is None
     assert "NoDisplay=true" in rename_launcher(
         "org.kde.plasma-welcome", "[Desktop Entry]\nName=Welcome Center\nExec=plasma-welcome\n")
