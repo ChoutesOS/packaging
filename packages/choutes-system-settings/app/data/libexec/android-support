@@ -17,13 +17,13 @@
 set -u
 
 root=
-PACMAN=/usr/bin/pacman
+PACMAN=pacman
 # the tests stand programs and a folder in for the computer (never under pkexec)
 if [ -z "${PKEXEC_UID:-}" ] && [ -n "${CHOUTES_ROOT:-}" ]; then
     root=$CHOUTES_ROOT
-    PACMAN=pacman
 else
-    PATH=/usr/bin
+    # the package tools of ChoutesOS are in a folder of their own
+    export PATH=/usr/lib/choutes/pkg:/usr/bin
 fi
 STATE=$root/var/lib/waydroid
 LOG=$root/var/log/choutes-android-support.log

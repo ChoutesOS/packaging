@@ -12543,8 +12543,8 @@ msgstr "Android belegt etwa 1,5 GB Arbeitsspeicher, solange es läuft. Beenden S
 #: src/qml/pages/apps/AndroidSupportPage.qml:256
 #, kde-format
 msgctxt "@info"
-msgid "The app and its data are deleted."
-msgstr "Die App und ihre Daten werden gelöscht."
+msgid "Android asks you to confirm in its own window."
+msgstr "Android fragt in einem eigenen Fenster nach."
 
 #: src/qml/pages/apps/AndroidSupportPage.qml:263
 #, kde-format

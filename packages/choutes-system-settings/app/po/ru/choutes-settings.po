@@ -12610,8 +12610,8 @@ msgstr "Во время работы Android занимает около 1,5 Г�
 #: src/qml/pages/apps/AndroidSupportPage.qml:256
 #, kde-format
 msgctxt "@info"
-msgid "The app and its data are deleted."
-msgstr "Приложение и его данные будут удалены."
+msgid "Android asks you to confirm in its own window."
+msgstr "Android просит подтверждение в своём окне."
 
 #: src/qml/pages/apps/AndroidSupportPage.qml:263
 #, kde-format

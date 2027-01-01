@@ -12543,8 +12543,8 @@ msgstr "O Android usa cerca de 1,5 GB de memória enquanto está em execução. 
 #: src/qml/pages/apps/AndroidSupportPage.qml:256
 #, kde-format
 msgctxt "@info"
-msgid "The app and its data are deleted."
-msgstr "O aplicativo e seus dados são excluídos."
+msgid "Android asks you to confirm in its own window."
+msgstr "O Android pede confirmação na própria janela."
 
 #: src/qml/pages/apps/AndroidSupportPage.qml:263
 #, kde-format

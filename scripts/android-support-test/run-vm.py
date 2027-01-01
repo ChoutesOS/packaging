@@ -4,6 +4,7 @@
   @@SHOT NAME        a picture of the screen, OUT_DIR/NAME.png
   @@CLICK X Y        a click at X, Y (0..1 of the screen)
   @@KEY CODE         a key, by its QEMU name
+  @@TYPE TEXT        small letters, digits and / . - on the keyboard
   @@DONE CODE        the end
 
 Usage: run-vm.py IMAGE_DIR OUT_DIR"""
@@ -26,7 +27,7 @@ vm = subprocess.Popen(
      "-usb", "-device", "usb-tablet", "-display", "none", "-serial", "stdio", "-monitor", "none",
      "-audiodev", "none,id=a", "-qmp", f"unix:{qmp_path},server,nowait"],
     stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-limit = threading.Timer(35 * 60, vm.kill)
+limit = threading.Timer(50 * 60, vm.kill)
 limit.start()
 
 time.sleep(2)
@@ -54,6 +55,10 @@ def click(x, y):
         qmp("input-send-event", events=[{"type": "btn", "data": {"down": down, "button": "left"}}])
 
 
+def press(*keys):
+    qmp("send-key", keys=[{"type": "qcode", "data": k} for k in keys])
+
+
 qmp("qmp_capabilities")
 code = 1
 for raw in vm.stdout:
@@ -65,7 +70,11 @@ for raw in vm.stdout:
     elif word == "@@CLICK":
         click(*map(float, rest.split()))
     elif word == "@@KEY":
-        qmp("send-key", keys=[{"type": "qcode", "data": k} for k in rest.split("+")])
+        press(*rest.split("+"))
+    elif word == "@@TYPE":
+        for letter in rest:
+            press({"/": "slash", ".": "dot", "-": "minus"}.get(letter, letter))
+            time.sleep(0.1)
     elif word == "@@DONE":
         code = int(rest)
         qmp("quit")

@@ -24,6 +24,24 @@ PageScaffold {
                                       || ["done:install", "done:uninstall", "done:add"].includes(AndroidSupport.result)
     readonly property string why: AndroidSupport.result.startsWith("failed:") ? AndroidSupport.result.split(":")[2] : ""
 
+    // the app Android asks about; it leaves the list once Android has removed it
+    property string removing
+    Timer {
+        id: removal
+        property int ticks
+        interval: 2000
+        repeat: true
+        onTriggered: {
+            if (page.working)
+                return
+            AndroidSupport.refresh()
+            if (++ticks > 30 || !page.apps.some(app => app.package === page.removing)) {
+                page.removing = ""
+                stop()
+            }
+        }
+    }
+
     // Android may have been used since this page was last open
     Component.onCompleted: AndroidSupport.refresh()
 
@@ -180,6 +198,7 @@ PageScaffold {
             iconSource: modelData.icon ? "file://" + modelData.icon : ""
             iconFallback: "application-x-executable"
             title: modelData.name
+            description: page.removing === modelData.package ? i18nc("@info", "Android asks you to confirm in its own window.") : ""
             Row {
                 spacing: Theme.s3
                 Button {
@@ -193,9 +212,10 @@ PageScaffold {
                     enabled: !page.working
                     Accessible.description: row.title
                     onClicked: {
-                        removeDialog.packageName = row.modelData.package
-                        removeDialog.title = i18nc("@title:window %1 is a feature", "Remove %1?", row.title)
-                        removeDialog.open()
+                        page.removing = row.modelData.package
+                        removal.ticks = 0
+                        removal.start()
+                        AndroidSupport.remove(row.modelData.package)
                     }
                 }
             }
@@ -248,14 +268,6 @@ PageScaffold {
             color: Theme.textSecondary
             wrapMode: Text.Wrap
         }
-    }
-
-    ContentDialog {
-        id: removeDialog
-        property string packageName
-        text: i18nc("@info", "The app and its data are deleted.")
-        primaryText: i18nc("@action:button", "Remove")
-        onAccepted: AndroidSupport.remove(packageName)
     }
 
     ContentDialog {

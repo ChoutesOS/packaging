@@ -15,6 +15,8 @@ pacman-key --add "${SRC}/packages/choutes-keyring/choutes.gpg" >/dev/null 2>&1
 while IFS=: read -r fpr _; do
   [[ -n "${fpr}" && "${fpr}" != \#* ]] && pacman-key --lsign-key "${fpr}" >/dev/null 2>&1
 done < "${SRC}/packages/choutes-keyring/choutes-trusted"
+# the container leaves out translations and locales
+sed -i '/^NoExtract/d' /etc/pacman.conf
 cat >> /etc/pacman.conf <<'CONF'
 
 [choutes]
@@ -24,6 +26,8 @@ pacman -Syu --noconfirm --needed arch-install-scripts e2fsprogs >/dev/null
 
 mapfile -t deps < <(bash -c "source '${SRC}/packages/choutes-system-settings/PKGBUILD'; printf '%s\n' \"\${depends[@]}\"")
 packages=(base linux-choutes ufw sudo polkit kwin plasma-integration breeze-icons noto-fonts mesa pipewire-pulse wireplumber kdialog)
+# the colors of ChoutesOS Dark
+mkdir -p /tmp/theme && pacman -Swdd --noconfirm --cachedir /tmp/theme choutes-plasma-theme | tail -1
 [[ -n "${PKGS}" ]] && packages+=("${deps[@]}")
 echo "== packages"
 pacstrap -c -G "${R}" "${packages[@]}" > /tmp/pacstrap.log 2>&1 || { tail -40 /tmp/pacstrap.log; exit 1; }
@@ -75,7 +79,10 @@ if [[ "$(tty)" == /dev/tty1 && ! -e /tmp/started ]]; then
 fi
 PROFILE
 install -d -o 1000 -g 1000 "${R}/home/tester/.config"
-printf '[Icons]\nTheme=breeze-dark\n[General]\nColorScheme=BreezeDark\n' > "${R}/home/tester/.config/kdeglobals"
+printf '[Icons]\nTheme=breeze-dark\n[General]\nColorScheme=ChoutesDark\n' > "${R}/home/tester/.config/kdeglobals"
+bsdtar -xOf "$(ls /tmp/theme/choutes-plasma-theme-*.pkg.tar.zst | head -1)" usr/share/color-schemes/ChoutesDark.colors |
+  sed '/^\[General\]/,/^\[/ { /^\[General\]/d; /^\[/!d }' >> "${R}/home/tester/.config/kdeglobals"
+echo 'de_DE.UTF-8 UTF-8' >> "${R}/etc/locale.gen" && arch-chroot "${R}" locale-gen | tail -2
 chown -R 1000:1000 "${R}/home/tester"
 
 cp "$(ls -d "${R}"/usr/lib/modules/*/vmlinuz | head -1)" "${OUT}/vmlinuz"

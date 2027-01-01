@@ -57,7 +57,6 @@ case "$1 ${2:-}" in
 "session start") touch "$tmp/running"; echo "[1] Android with user 0 is ready"; exec sleep 0.2 ;;
 "session stop") rm -f "$tmp/running" ;;
 "app install") [ -e "$tmp/refuse" ] || cp "$3" "$tmp/app" ;;
-"app remove") [ -e "$tmp/refuse" ] || rm -f "$tmp/app" ;;
 "app intent") [ "$3 $4" = "android.intent.action.DELETE package:org.example.notes" ] && rm -f "$tmp/app" ;;
 "app list") [ -e "$tmp/app" ] && printf 'Name: Notes\npackageName: org.example.notes\ncategories:\n' ;;
 esac
@@ -143,8 +142,6 @@ check '[ "$(user install "$tmp/none.apk")" = error:file ]' "a missing file was t
 check '[ ! -e "$tmp/running" ]' "Android was started for a file it cannot run"
 check 'user install "$tmp/both.apk" && [ -e "$tmp/running" ] && [ -e "$tmp/app" ]' "an app with a PC part was refused"
 check 'user remove org.example.notes && [ ! -e "$tmp/app" ]' "the app was not removed"
-touch "$tmp/app" "$tmp/refuse"
-check 'CHOUTES_ANDROID_REMOVAL=0 user remove org.example.notes && [ ! -e "$tmp/app" ]' "Android was not asked to remove the app"
 user launch '../x' 2>/dev/null; check '[ $? -eq 2 ]' "a wrong package name was accepted"
 check 'user stop && [ ! -e "$tmp/running" ]' "Android was not stopped"
 

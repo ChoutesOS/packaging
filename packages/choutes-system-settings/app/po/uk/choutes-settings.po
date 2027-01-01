@@ -12616,8 +12616,8 @@ msgstr "Під час роботи Android використовує близьк
 #: src/qml/pages/apps/AndroidSupportPage.qml:256
 #, kde-format
 msgctxt "@info"
-msgid "The app and its data are deleted."
-msgstr "Програму та її дані буде видалено."
+msgid "Android asks you to confirm in its own window."
+msgstr "Android просить підтвердження у власному вікні."
 
 #: src/qml/pages/apps/AndroidSupportPage.qml:263
 #, kde-format

@@ -9,7 +9,7 @@
   android open            shows the Android screen in a window
   android install FILE    installs an .apk file, starting Android first when it is stopped
   android launch PACKAGE  opens an Android app
-  android remove PACKAGE  removes an Android app
+  android remove PACKAGE  has Android ask whether to remove an app
   android tidy            takes the Android apps off the Start menu (after Android Support is removed)
 When something fails the last line is "error:WHY".
 Runs as the user. android-support installs and removes Waydroid itself, as root."""
@@ -32,7 +32,6 @@ STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "chout
 MENU = DATA / "applications"
 PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")
 READY = "is ready"
-REMOVAL = float(os.environ.get("CHOUTES_ANDROID_REMOVAL", 10))
 PC_CHIPS = {"x86", "x86_64"}
 
 
@@ -180,12 +179,12 @@ def packages():
     return set(re.findall(r"^packageName: (\S+)$", waydroid("app", "list").stdout, re.M))
 
 
-def wait_for(package, there, seconds=60):
-    end = time.monotonic() + seconds
-    while (package in packages()) != there:
-        if time.monotonic() > end:
-            raise Problem("app")
+def wait_for(package):
+    for _ in range(60):
+        if package in packages():
+            return
         time.sleep(1)
+    raise Problem("app")
 
 
 def install(path):
@@ -193,18 +192,13 @@ def install(path):
     start()
     waydroid("app", "install", path, timeout=600)
     # waydroid does not say whether Android took the file: the app is there or it is not
-    wait_for(package, True)
+    wait_for(package)
 
 
 def remove(package):
+    """Android asks in its own window, and removes the app after a yes."""
     start()
-    waydroid("app", "remove", package)
-    try:
-        wait_for(package, False, REMOVAL)
-    except Problem:
-        # Android refused without asking: have it ask in its own window
-        waydroid("app", "intent", "android.intent.action.DELETE", f"package:{package}")
-        wait_for(package, False, 120)
+    waydroid("app", "intent", "android.intent.action.DELETE", f"package:{package}")
 
 
 def main(argv):

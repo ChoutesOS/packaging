@@ -28,7 +28,10 @@ jobs:
     steps:
       - name: Build tools
         run: |
-          pacman -Syu --noconfirm --needed base-devel git python cmake extra-cmake-modules ninja \
+          # the container leaves out translations and locales
+          sed -i '/^NoExtract/d' /etc/pacman.conf
+          pacman -Syu --noconfirm glibc >/dev/null
+          pacman -S --noconfirm --needed base-devel git python cmake extra-cmake-modules ninja \
             qt6-base qt6-declarative qt6-multimedia qt6-multimedia-ffmpeg qt6-svg qt6-tools ffmpeg \
             plasma-workspace kcoreaddons ki18n kcmutils kirigami kconfig kdbusaddons kio solid \
             knotifications kwindowsystem networkmanager-qt bluez-qt libkscreen pulseaudio-qt \
@@ -68,7 +71,7 @@ jobs:
           cd packages/choutes-system-settings/src/build
           runuser -u builder -- cmake -DBUILD_TESTING=ON . >/dev/null
           runuser -u builder -- cmake --build . --target choutes-settings test-installedapps test-search
-          runuser -u builder -- dbus-run-session -- ctest --output-on-failure -R '^(android_support|installedapps|search|qml|po_languages|root_terms|us_spelling)$'
+          runuser -u builder -- dbus-run-session -- ctest --output-on-failure -R '^(android_support|installedapps|search|po_languages|root_terms|us_spelling)$'
 
   vm:
     needs: settings

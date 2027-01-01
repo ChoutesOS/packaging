@@ -12566,8 +12566,8 @@ msgstr "Az Android futás közben körülbelül 1,5 GB memóriát használ. Áll
 #: src/qml/pages/apps/AndroidSupportPage.qml:256
 #, kde-format
 msgctxt "@info"
-msgid "The app and its data are deleted."
-msgstr "Az alkalmazás és az adatai törlődnek."
+msgid "Android asks you to confirm in its own window."
+msgstr "Az Android a saját ablakában kér megerősítést."
 
 #: src/qml/pages/apps/AndroidSupportPage.qml:263
 #, kde-format
