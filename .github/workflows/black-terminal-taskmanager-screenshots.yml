@@ -18,8 +18,8 @@ jobs:
         if: always()
         run: |
           sudo chown -R "$(id -u)" out || true
-          cd out && for f in *.png; do convert "$f" -quality 82 "${f%.png}.jpg" 2>/dev/null || true; done
-          echo "=== PICTURES BEGIN"; tar -czf - *.jpg | base64 -w0; echo; echo "=== PICTURES END"
+          cd out
+          echo "=== PICTURES BEGIN"; tar -czf - *.png | base64 -w0; echo; echo "=== PICTURES END"
   terminal:
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -33,5 +33,5 @@ jobs:
         if: always()
         run: |
           sudo chown -R "$(id -u)" out || true
-          cd out && for f in *.png; do convert "$f" -quality 82 "${f%.png}.jpg" 2>/dev/null || true; done
-          echo "=== PICTURES BEGIN"; tar -czf - *.jpg | base64 -w0; echo; echo "=== PICTURES END"
+          cd out
+          echo "=== PICTURES BEGIN"; tar -czf - *.png | base64 -w0; echo; echo "=== PICTURES END"
