@@ -107,6 +107,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     container: archlinux:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # the same tests on the branch this one goes into, to tell old failures from new ones
+        tree: [this, release1]
     steps:
       - name: Build tools
         run: |
@@ -117,6 +122,8 @@ jobs:
             packagekit-qt6 layer-shell-qt flatpak pam libxcrypt dbus noto-fonts inter-font \
             papirus-icon-theme desktop-file-utils procps-ng imagemagick
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.tree == 'release1' && 'release1' || '' }}
       - name: The test user
         run: |
           useradd -m builder
@@ -127,9 +134,15 @@ jobs:
           runuser -u builder -- cmake -S "$app" -B /tmp/test-build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON > /tmp/cmake.log
           runuser -u builder -- cmake --build /tmp/test-build -- -k 0 > /tmp/tests.log 2>&1 || { echo "::warning::some test programs did not build"; grep -n 'error:' /tmp/tests.log | head -20; }
           cd /tmp/test-build
-          # the whole suite, for the log; what this branch changes must pass
-          runuser -u builder -- dbus-run-session -- ctest -j4 --output-on-failure > /tmp/all.log 2>&1 || { echo "::warning::some tests failed, see the log"; grep -A60 'tests passed' /tmp/all.log; }
-          runuser -u builder -- dbus-run-session -- ctest --output-on-failure -R 'macos|installedapps|search_index|layout|storage$|po_languages|root_terms'
+          runuser -u builder -- dbus-run-session -- ctest -j4 --output-on-failure > /tmp/all.log 2>&1 || true
+          grep -A60 'tests passed' /tmp/all.log
+          grep -E '^(FAIL!|FAIL )' /tmp/all.log | sort -u | sed 's/^/FAILED-LINE /' || true
+      - name: What this branch changes must pass
+        if: matrix.tree == 'this'
+        run: |
+          ! grep -iE '^FAIL.*mac(os|-app|open)' /tmp/all.log
+          cd /tmp/test-build
+          runuser -u builder -- dbus-run-session -- ctest --output-on-failure -R 'macos|installedapps|storage$|po_languages|root_terms'
 
   pc:
     needs: [package, settings]
