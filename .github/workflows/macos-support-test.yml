@@ -21,16 +21,4 @@ jobs:
     steps:
       - name: How the builds are listed
         run: |
-          cd "$(mktemp -d)"
-          b=https://downloads.darlinghq.org
-          curl -sSL -D head.txt "$b/" -o index.html; cat head.txt; head -c 6000 index.html; echo
-          grep -oE '(src|href)="[^"]+"' index.html | sort -u
-          for s in $(grep -oE 'src="[^"]+\.js[^"]*"' index.html | cut -d'"' -f2); do
-            case "$s" in http*) u="$s";; /*) u="$b$s";; *) u="$b/$s";; esac
-            echo "== $u"; curl -sSL "$u" | head -c 8000; echo
-          done
-          for d in $(date -u +%Y%m%d) $(date -u -d yesterday +%Y%m%d); do
-            for p in "nightly/$d/" "nightly/?list" "nightly/"; do
-              echo "== $p"; curl -sSL -w '\n%{http_code} %{content_type}\n' "$b/$p" | head -c 1500; echo
-            done
-          done
+          curl -sSL https://downloads.darlinghq.org/ | sed -n '/<script/,/<\/script>/p' | cut -c1-300 | head -220
