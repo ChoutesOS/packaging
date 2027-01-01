@@ -108,7 +108,7 @@ Xvfb :9 -screen 0 1280x800x24 >/dev/null 2>&1 &
 sleep 2
 # A desktop-like background, so the window edges and shadow show.
 # feh also sets _XROOTPMAP_ID, which picom draws (and blurs) behind the glass.
-magick -size 1280x800 gradient:'#3a2f5c'-'#15131f' /tmp/bg.png && DISPLAY=:9 feh --no-fehbg --bg-fill /tmp/bg.png || echo "no wallpaper" 
+magick -size 1280x800 xc: -sparse-color Barycentric '0,0 #ff8a00 1280,0 #7a3cff 0,800 #00c2a8 1280,800 #ff2d6f' \( -size 1280x800 pattern:checkerboard -scale 500% -negate \) -compose multiply -composite -fill white -pointsize 90 -gravity center -annotate +0+0 'ChoutesOS glass test' /tmp/bg.png && DISPLAY=:9 feh --no-fehbg --bg-fill /tmp/bg.png || echo "no wallpaper" 
 mkdir -p /tmp/rt /tmp/shots && chown wafiq: /tmp/rt /tmp/shots && chmod 700 /tmp/rt
 
 shot() { # NAME SCHEME ICONS FOLDER [ACTION] [klassy]
