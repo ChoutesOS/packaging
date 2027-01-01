@@ -10,7 +10,8 @@
 #                             removes those as the user when asked to
 #
 # Wine is a protected package: the key of /usr/lib/choutes/pacman-token.sh lets
-# this helper, and nothing else, take it off.
+# this helper, and nothing else, take it off. pacman runs as a child, not with exec,
+# so that the key is removed when the helper ends.
 set -u
 
 # The package tools live in /usr/lib/choutes/pkg, off every PATH, so that only the choutes
@@ -40,9 +41,11 @@ case "${1:-}" in
 install)
     token || exit 1
     if "$PACMAN" -Si choutes-wine >/dev/null 2>&1; then
-        exec "$PACMAN" -S --needed --noconfirm choutes-wine winetricks
+        "$PACMAN" -S --needed --noconfirm choutes-wine winetricks
+        exit
     fi
-    exec "$PACMAN" -S --needed --noconfirm wine wine-mono wine-gecko winetricks
+    "$PACMAN" -S --needed --noconfirm wine wine-mono wine-gecko winetricks
+    exit
     ;;
 remove)
     installed=()
@@ -51,7 +54,8 @@ remove)
     done
     [ ${#installed[@]} -eq 0 ] && exit 0
     token || exit 1
-    exec "$PACMAN" -Rs --noconfirm "${installed[@]}"
+    "$PACMAN" -Rs --noconfirm "${installed[@]}"
+    exit
     ;;
 *)
     echo "usage: windows-support install|remove" >&2

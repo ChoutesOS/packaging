@@ -59,6 +59,12 @@ chmod +x "$dir/path-pacman"
 CHOUTES_PACMAN="$dir/path-pacman" bash "$helper" install || fail "install (PATH) returned $?"
 case "$(cat "$dir/path")" in /usr/lib/choutes/pkg:*) ;; *) fail "pacman runs without the package tools on PATH: $(cat "$dir/path")" ;; esac
 
+# pacman never replaces the helper, so the one-time key is removed when it ends,
+# and its exit status is the helper's
+grep -q 'exec "\$PACMAN"' "$helper" && fail "the helper replaces itself with pacman"
+printf '#!/bin/sh\nexit 3\n' > "$dir/bad-pacman"; chmod +x "$dir/bad-pacman"
+CHOUTES_PACMAN="$dir/bad-pacman" bash "$helper" install; [ $? -eq 3 ] || fail "install hides a pacman failure"
+
 # the stand-in is never used under pkexec
 grep -q 'PKEXEC_UID' "$helper" || fail "the helper no longer checks PKEXEC_UID"
 echo "windows-support: all checks passed"
