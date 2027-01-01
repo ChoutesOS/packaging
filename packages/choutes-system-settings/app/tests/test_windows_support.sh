@@ -47,6 +47,18 @@ run remove || fail "empty remove returned $?"
 # a wrong command is an error
 run bogus 2>/dev/null; [ $? -eq 2 ] || fail "bogus command did not return 2"
 
+# the package tools are off every PATH on ChoutesOS: the helper looks for them in their folder
+# first, and hooks that run during the change find them too
+grep -q '^PACMAN=\$PKG/pacman$' "$helper" || fail "the helper no longer looks in /usr/lib/choutes/pkg first"
+echo choutes-wine > "$dir/repo"
+cat > "$dir/path-pacman" <<'PAC'
+#!/bin/sh
+case "$1" in -S*) echo "$PATH" > "$DIR/path" ;; esac
+PAC
+chmod +x "$dir/path-pacman"
+CHOUTES_PACMAN="$dir/path-pacman" bash "$helper" install || fail "install (PATH) returned $?"
+case "$(cat "$dir/path")" in /usr/lib/choutes/pkg:*) ;; *) fail "pacman runs without the package tools on PATH: $(cat "$dir/path")" ;; esac
+
 # the stand-in is never used under pkexec
 grep -q 'PKEXEC_UID' "$helper" || fail "the helper no longer checks PKEXEC_UID"
 echo "windows-support: all checks passed"

@@ -13,17 +13,25 @@
 # this helper, and nothing else, take it off.
 set -u
 
-PACMAN=/usr/bin/pacman
+# The package tools live in /usr/lib/choutes/pkg, off every PATH, so that only the choutes
+# command manages ChoutesOS in a terminal; systems that have not moved them yet keep them in
+# /usr/bin. Hooks that run during the change find them through PATH too.
+PKG=/usr/lib/choutes/pkg
+export PATH="$PKG:/usr/bin"
+PACMAN=$PKG/pacman
+[ -x "$PACMAN" ] || PACMAN=/usr/bin/pacman
+TESTING=
 # the tests stand a program in for pacman (never under pkexec)
 if [ -z "${PKEXEC_UID:-}" ] && [ -n "${CHOUTES_PACMAN:-}" ]; then
     PACMAN=$CHOUTES_PACMAN
+    TESTING=1
 fi
 # winetricks adds the parts many programs need (Visual C++, fonts, .NET); it needs Wine, so it comes and goes with it
 WINES=(winetricks choutes-wine wine wine-staging wine-mono wine-gecko)
 
 token() {
     # the tests have no pacman protection to pass
-    [ "$PACMAN" != /usr/bin/pacman ] && return 0
+    [ -n "$TESTING" ] && return 0
     # shellcheck source=/dev/null
     . /usr/lib/choutes/pacman-token.sh && choutes_pacman_token
 }
