@@ -7,6 +7,11 @@ on:
         description: "Package names to move from Beta to Stable, separated by spaces"
         required: true
         type: string
+      build:
+        description: "Build the named package folders and add them to Stable only (Beta is not changed)"
+        required: true
+        default: false
+        type: boolean
       dry_run:
         description: "Check only, upload nothing"
         required: true
@@ -40,6 +45,7 @@ jobs:
       - name: Add the Beta versions to the Stable database
         env:
           PACKAGES: ${{ inputs.packages }}
+          BUILD: ${{ (inputs.build == true || inputs.build == 'true') && '1' || '0' }}
           DRY_RUN: ${{ (inputs.dry_run == false || inputs.dry_run == 'false') && '0' || '1' }}
           RCLONE_CONFIG_R2_TYPE: s3
           RCLONE_CONFIG_R2_PROVIDER: Cloudflare
@@ -53,5 +59,7 @@ jobs:
             exit 1
           fi
           export CONTAINERS_CONF_OVERRIDE="${PWD}/scripts/server/containers.conf"
+          mode=stable
+          [[ "${BUILD}" != 1 ]] || mode=stable-build
           # shellcheck disable=SC2086
-          bash scripts/server/publish-server.sh stable ${PACKAGES}
+          bash scripts/server/publish-server.sh "${mode}" ${PACKAGES}
