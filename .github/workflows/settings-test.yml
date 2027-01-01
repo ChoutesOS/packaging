@@ -1,0 +1,70 @@
+# Builds choutes-system-settings of the branch, runs its tests and saves screenshots of
+# Settings > Updates with a check that stopped before it finished. Nothing is signed or published.
+name: Settings update check test
+
+on:
+  push:
+    branches: [update-check-stuck]
+    paths:
+      - packages/choutes-system-settings/**
+      - .github/workflows/settings-test.yml
+      - packages/choutes-settings/**
+      - packages/choutes-proton/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: settings-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container: archlinux:latest
+    steps:
+      - name: Build tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git python cmake extra-cmake-modules ninja \
+            qt6-base qt6-declarative qt6-multimedia qt6-multimedia-ffmpeg qt6-svg qt6-tools ffmpeg \
+            plasma-workspace kcoreaddons ki18n kcmutils kirigami kconfig kdbusaddons kio solid \
+            knotifications kwindowsystem networkmanager-qt bluez-qt libkscreen pulseaudio-qt \
+            packagekit-qt6 layer-shell-qt flatpak pam libxcrypt dbus noto-fonts inter-font \
+            papirus-icon-theme imagemagick
+      - uses: actions/checkout@v4
+      - name: Build the package
+        run: |
+          useradd -m builder
+          chown -R builder: "${GITHUB_WORKSPACE}"
+          runuser -u builder -- bash -c "cd packages/choutes-system-settings && PKGDEST=/tmp/pkg makepkg --nodeps --force --noconfirm"
+          ls -l /tmp/pkg
+      - name: Tests
+        run: |
+          app=packages/choutes-system-settings/app
+          runuser -u builder -- cmake -S "$app" -B /tmp/test-build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+          runuser -u builder -- cmake --build /tmp/test-build -- -k 0 || echo "::warning::some test programs did not build, see the log"
+          cd /tmp/test-build
+          runuser -u builder -- dbus-run-session -- ctest --output-on-failure || echo "::warning::some tests failed, see the log"
+      - name: Screenshots
+        if: ${{ !cancelled() }}
+        run: |
+          pacman -U --noconfirm --nodeps --overwrite '*' /tmp/pkg/choutes-system-settings-[0-9]*.pkg.tar.zst
+          mkdir -p /tmp/shots && chmod 777 /tmp/shots
+          # what a PC stuck before this fix has: "checking" from a check whose helper is gone
+          runuser -u builder -- bash -c 'mkdir -p ~/.local/state/choutes && printf "{\"version\": 2, \"phase\": \"checking\", \"checkPercent\": 0, \"lastCheck\": 1767225600}" > ~/.local/state/choutes/settings-update.json && touch -d "2 hours ago" ~/.local/state/choutes/settings-update.json'
+          for page in update; do
+            name=$(echo "$page" | tr / -)-stuck
+            runuser -u builder -- env QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LANGUAGE=en \
+              CHOUTES_SETTINGS_SHOT=/tmp/shots/$name.png CHOUTES_SETTINGS_SHOT_DELAY=6000 \
+              dbus-run-session -- timeout 60 choutes-settings --page "$page" 2>&1 | grep -iE "qml|error|warn" | head -20 || true
+          done
+          ls -l /tmp/shots
+          for f in /tmp/shots/*.png; do echo "SHOT $(basename "$f") $(base64 -w0 "$f")"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: settings-update-screenshots
+          path: /tmp/shots
+          retention-days: 14

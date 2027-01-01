@@ -7145,6 +7145,10 @@ msgid "The update service didn't answer. We'll try again later."
 msgstr "Il servizio di aggiornamento non ha risposto. Riproveremo più tardi."
 
 msgctxt "@info"
+msgid "The last check for updates stopped before it finished. Try again."
+msgstr "L'ultima ricerca di aggiornamenti si è interrotta prima di finire. Riprova."
+
+msgctxt "@info"
 msgid "We couldn't start checking for updates. Try again in a moment."
 msgstr "Impossibile avviare la ricerca di aggiornamenti. Riprova tra un momento."
 
