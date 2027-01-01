@@ -142,6 +142,7 @@ shot() { # NAME SCHEME ICONS FOLDER [ACTION] [klassy]
       echo "${ACTION}" | sed "s/ ; /\n/g" | while read -r step; do eval "xdotool ${step}" >> "/tmp/shots/${NAME}-info.txt" 2>&1; sleep 0.5; done
       sleep 3
     fi
+    echo "dolphin windows: $(xdotool search --onlyvisible --class dolphin 2>/dev/null | wc -l)" >> "/tmp/shots/${NAME}-info.txt"
     import -window root "/tmp/shots/${NAME}.png"
     echo "picture ${NAME}"
     pkill -x dolphin; sleep 2; pkill -9 -x dolphin || true
@@ -193,6 +194,9 @@ for scheme in ChoutesDark ChoutesLight; do
   [[ ${scheme} == ChoutesDark ]] && icons=Choutes || icons=Choutes-Light
   shot "${scheme}-home" "${scheme}" "${icons}" "" || status=1
   # The pane: section headings, coloured pins, disk use under each drive.
+  # ChoutesOS window buttons: the close button under the pointer, then maximised (restore glyph)
+  shot "${scheme}-buttons" "${scheme}" "${icons}" "" "mousemove 1037 78" || status=1
+  shot "${scheme}-maximized" "${scheme}" "${icons}" "" "mousemove 991 78 click 1 ; sleep 2 ; mousemove 700 600" || status=1
   shot "${scheme}-sidebar" "${scheme}" "${icons}" "" "mousemove 134 487 click 1 ; sleep 1 ; mousemove 700 600" || status=1
   # Right-click a pin, open Folder colour.
   shot "${scheme}-pincolour" "${scheme}" "${icons}" "" "mousemove 134 307 click 3 ; sleep 1 ; key Down Down Down Down ; key Right" || status=1
@@ -201,6 +205,9 @@ for scheme in ChoutesDark ChoutesLight; do
   # + opens a second tab; the cross of the first one (shown on hover) closes it again.
   shot "${scheme}-twotabs" "${scheme}" "${icons}" "" "mousemove 209 82 click 1 ; sleep 1 ; mousemove 700 600" || status=1
   shot "${scheme}-closetab" "${scheme}" "${icons}" "" "mousemove 209 82 click 1 ; sleep 1 ; mousemove 128 83 ; sleep 1 ; mousemove 167 83 click 1 ; sleep 1 ; mousemove 700 600" || status=1
+  # Closing the only tab closes Files; the picture must show no Files window
+  shot "${scheme}-closeonly" "${scheme}" "${icons}" "" "mousemove 128 83 ; sleep 1 ; mousemove 167 83 click 1 ; sleep 2" || status=1
+  grep -q "dolphin windows: 0" "/tmp/shots/${scheme}-closeonly-info.txt" || { echo "closing the only tab left Files open"; status=1; }
   shot "${scheme}-documents" "${scheme}" "${icons}" "/home/wafiq/Documents" || status=1
   shot "${scheme}-downloads" "${scheme}" "${icons}" "/home/wafiq/Downloads" || status=1
   D=/home/wafiq/Downloads
