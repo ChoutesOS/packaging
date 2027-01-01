@@ -21,6 +21,8 @@ Window {
     visible: true
     color: theme.c.sidebar
     title: ok ? qsTr("What's New") : qsTr("Update did not finish")
+    // no title bar from the desktop: ChoutesWindowChrome draws the window buttons
+    flags: Qt.Window | Qt.FramelessWindowHint
 
     ChoutesBackdrop { }
 
@@ -481,4 +483,6 @@ Window {
             }
         }
     }
+
+    ChoutesWindowChrome { bandStart: frame.paneWidth }
 }

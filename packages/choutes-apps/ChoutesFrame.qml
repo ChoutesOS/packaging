@@ -28,6 +28,11 @@ Item {
     property real contentMax: 1000
     property real footerHeight: 0         // room kept for a bar of actions at the bottom
     readonly property real paneWidth: pane.width + 12   // where a bar over the page starts
+    // icons only below 1008 px, as Settings; the menu button of the pane switches it by hand
+    property var userCompact: undefined
+    readonly property bool compact: userCompact !== undefined ? userCompact : width < 1008
+    // shortcut: the choice of the menu button lasts while the window is open, keep it in the
+    // window state if people ask for it to stay
     default property alias content: column.data
     property alias footer: footerHost.data
     property alias page: flick
@@ -58,7 +63,10 @@ Item {
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: frame.width < 1008 ? 248 : 300
+        width: frame.compact ? compactWidth : expandedWidth
+        Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        compact: frame.compact
+        onToggled: frame.userCompact = !frame.compact
         appName: frame.appName
         appIcon: frame.appIcon
         appGlyph: frame.appGlyph
@@ -79,7 +87,7 @@ Item {
         Item {
             id: header
             x: 32
-            y: 22
+            y: 48       // below the band of the window buttons (ChoutesWindowChrome)
             width: Math.min(pageArea.width - 64, frame.contentMax)
             height: titleColumn.height
             Column {

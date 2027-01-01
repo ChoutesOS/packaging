@@ -113,16 +113,17 @@ source=('choutes-apps'
         'ChoutesSheen.qml'
         'ChoutesFrame.qml'
         'ChoutesNavPane.qml'
+        'ChoutesWindowChrome.qml'
         'software_backend.py')
 sha256sums=('5199ff05edb76c3669abffa15c15858b90256c3aafc3c61b51b88656ecad1688'
             '45abde0f5d0ec621296c464d64f4475e70bce4c934b418e054af7f751fe05ffe'
-            '7c50dc29aaee6e3d7a244b560226bde66a42153143d5573f5a73fac1bbe16dcf'
+            'a5d3ecd80cfd14f2daba0fae639c1fcf7d029aad629f3bc54bb39f7d9bb8a787'
             '69bb3931e72917916adca0f578067e46b89e388ee3921c2c2e23bde0f43905d0'
             '41022f7cf9d0fa6c1e51f888509b36c63b254e7d7108a98893f17ef5e6ae183a'
             'f3c3103c14bfc13e02b6a5c121b2b92aa768741e68b3b9a2838cc710ec2856c3'
             '1b931bbc70ddefe184f2d4ef71f8c34f5a1fbb40471654fd9da5356f1241ecd9'
             'c712dc1070981107ef22e5cbba9555cb2691f93e40b57aa6db3acff7a80866ff'
-            'ce034fd0f8e1a9e0c8d9ff570a2fca13ecd7cbe14adb80a6d6e7605d71f9bf0c'
+            'fd228d03629075a66f7e383b6bb12a7e4c741a3f1be69373be1e14fc72c46028'
             'a36e1a4b01dd06bc2e13d480b9769910fb13db88393b8ead7ed4c9bb1159b9a6'
             '4dac1c3ae67dbd88cd86d4c2a06cf7bdbfd24ab745825fa754f090c4850c2ba7'
             '439466697a4bf7aeec6fd64e6f85f3afa1f83ce488cbec2d7fe7cf7100269435'
@@ -142,7 +143,7 @@ sha256sums=('5199ff05edb76c3669abffa15c15858b90256c3aafc3c61b51b88656ecad1688'
             'f9d5b7b2ffd673a5655a9f7de7d8e0efa77b5048bd5c5653498fb6e3bb97e6e1'
             '861cdd4e519630f61fcc56e26acd2e166ae7c0d3d88a6da25d5905f7a23f9ca4'
             'd65a2a54a55813a30e15586ac16687256f1ea23bef691f98a0e49caa11b4349a'
-            '41ab0d9a6c202bc1be94c21edf3c33defc7ab6ad7b902c8bdf4c624b3a5219c6'
+            '76aa399e5958e79cbb555fa11aa65b488d1cf42da738a297b078941a8fee555f'
             'e495acaedaf8a3ea0ad4a3b40ace82700f51507ba9d9482c01c2853e598a4195'
             'ba9a727b3bba02fa8d7cfc9997605d7f8b8681cda7f9f1abef8d3b8f76d7cdc0'
             'f5e8daa6c7828cc3c44b87ed62860a3959b9bbd020ca08d1ff884a3a2d650c9d'
@@ -212,8 +213,9 @@ sha256sums=('5199ff05edb76c3669abffa15c15858b90256c3aafc3c61b51b88656ecad1688'
             'ec429f4af25655472a76318285000f646e0e99bdad2b89503151d4a5f509b0b1'
             '77eb8f59b3dfa50215f304f5d7b0919d5cbaed6b88d6e4b4637ffda6d4075467'
             'd6bd4610cd0ac66e01cb9c9b5a66210f2fc2eeedf81f395e921919578bff242a'
-            '649fad93d8f25c5607675b34e2aa32618f7be67998f8c19e804d522e36d223ac'
-            '155a9996d26d1d7c9a6686d7f3c13d45e40c3d29e708ebb40779b9c72985c4aa'
+            '150dcbe962b97c7f205caead4d416782e5570921db3fa14b07ffcd00c1e1b8dd'
+            '2e419f75dc61743236657628e2b283d46d92cc823d831ee28f56b2a3c635b4ad'
+            'c5dd832f5740d27f34f0553b279fb52509af244cc0b4be9ca770b19f1f40ee25'
             'bc02781cce23c6adccb7f89084eee8aeb75824fa0790966af18e561c95793976')
 
 _share=usr/share/choutes/apps
@@ -303,7 +305,7 @@ package_choutes-app-base() {
   # Older launchers and autostart entries start "choutes-welcome ..." with options; it keeps working.
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-welcome"
   local qml
-  for qml in ChoutesFrame.qml ChoutesNavPane.qml ChoutesSheen.qml ChoutesButton.qml ChoutesCheck.qml ChoutesBadge.qml ChoutesIconTile.qml ChoutesProgress.qml ChoutesGlyph.qml ChoutesRing.qml ChoutesSwitch.qml ChoutesSettingsButton.qml WhatsNew.qml; do
+  for qml in ChoutesFrame.qml ChoutesNavPane.qml ChoutesWindowChrome.qml ChoutesSheen.qml ChoutesButton.qml ChoutesCheck.qml ChoutesBadge.qml ChoutesIconTile.qml ChoutesProgress.qml ChoutesGlyph.qml ChoutesRing.qml ChoutesSwitch.qml ChoutesSettingsButton.qml WhatsNew.qml; do
     install -Dm644 "${qml}" "${pkgdir}/${_share}/${qml}"
   done
   # The one password for 20 minutes, shared by Software and Driver Manager: a root

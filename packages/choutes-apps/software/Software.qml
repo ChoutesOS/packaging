@@ -6,10 +6,14 @@ import org.kde.kirigami as Kirigami
 import org.choutes.software
 import org.choutes.software.data
 import "ui/keys.js" as KeyNav
+// the pane and window buttons shared by every ChoutesOS app (ChoutesNavPane, ChoutesWindowChrome)
+import "../../.." as Shared
 
 Kirigami.ApplicationWindow {
     id: window
     title: i18n("Software")
+    // no title bar from the desktop: the window buttons are drawn by ChoutesWindowChrome
+    flags: Qt.Window | Qt.FramelessWindowHint
     visible: !backend.startHidden
     width: 1280
     height: 820
@@ -333,87 +337,34 @@ Kirigami.ApplicationWindow {
         focus: true
         Keys.onPressed: event => window.scrollKey(event)
 
-        // the navigation rail, like the store people know
-        Item {
+        // the navigation pane of every ChoutesOS app (as Settings): icons and names, the icons
+        // only below 1008 px or with the menu button
+        Shared.ChoutesNavPane {
             id: rail
             Layout.fillHeight: true
-            Layout.preferredWidth: Theme.railWidth
-
-            readonly property Item selectedItem: window.section === "home" ? homeItem
-                                               : window.section === "apps" ? appsItem
-                                               : window.section === "games" ? gamesItem
-                                               : window.section === "settings" ? settingsItem : libraryItem
-
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.topMargin: Theme.headerHeight + Theme.s1
-                anchors.bottomMargin: Theme.s3
-                spacing: Theme.s2
-                NavItem {
-                    id: homeItem
-                    Layout.alignment: Qt.AlignHCenter
-                    text: i18n("Home")
-                    glyph: "home"
-                    selected: window.section === "home"
-                    shortcut: "Ctrl+1"
-                    onClicked: window.goSection("home")
-                }
-                NavItem {
-                    id: appsItem
-                    Layout.alignment: Qt.AlignHCenter
-                    text: i18nc("@title navigation", "Apps")
-                    glyph: "apps"
-                    selected: window.section === "apps"
-                    shortcut: "Ctrl+2"
-                    onClicked: window.goSection("apps")
-                }
-                NavItem {
-                    id: gamesItem
-                    Layout.alignment: Qt.AlignHCenter
-                    text: i18nc("@title navigation", "Games")
-                    glyph: "games"
-                    selected: window.section === "games"
-                    shortcut: "Ctrl+3"
-                    onClicked: window.goSection("games")
-                }
-                Item { Layout.fillHeight: true }
-                NavItem {
-                    id: libraryItem
-                    Layout.alignment: Qt.AlignHCenter
-                    text: i18n("Library")
-                    glyph: "library"
-                    selected: window.section === "library"
-                    badgeCount: installer.flatpakUpdates
-                    busy: installer.busy
-                    Accessible.description: installer.flatpakUpdates > 0 ? i18np("One update", "%1 updates", installer.flatpakUpdates) : ""
-                    shortcut: "Ctrl+4"
-                    onClicked: window.goSection("library")
-                }
-                NavItem {
-                    id: settingsItem
-                    Layout.alignment: Qt.AlignHCenter
-                    text: i18nc("@title navigation", "Settings")
-                    glyph: "settings"
-                    selected: window.section === "settings"
-                    shortcut: "Ctrl+,"
-                    onClicked: window.goSection("settings")
-                }
-            }
-
-            // the accent pill: slides to the place you are on
-            Rectangle {
-                width: Theme.pillWidth
-                height: Theme.pillHeight
-                radius: width / 2
-                x: (rail.width - Theme.railItemWidth) / 2 + 2
-                y: rail.selectedItem ? rail.selectedItem.y + Theme.headerHeight + Theme.s1
-                                       + (rail.selectedItem.height - height) / 2 : 0
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Theme.accent }
-                    GradientStop { position: 1; color: Theme.accentGlowEnd }
-                }
-                Behavior on y { NumberAnimation { duration: Theme.durationFast + 40; easing.type: Theme.easingEnter } }
-            }
+            Layout.preferredWidth: width
+            width: compact ? compactWidth : expandedWidth
+            Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            property var userCompact: undefined
+            compact: userCompact !== undefined ? userCompact : window.width < 1008
+            onToggled: userCompact = !compact
+            pageLayer: false
+            settings: false
+            appName: i18n("Software")
+            appIcon: "file:///usr/share/icons/hicolor/scalable/apps/choutes-store.svg"
+            appGlyph: "store"
+            readonly property var places: ["home", "apps", "games", "library", "settings"]
+            sections: [
+                { label: i18n("Home"), glyph: "home" },
+                { label: i18nc("@title navigation", "Apps"), glyph: "apps" },
+                { label: i18nc("@title navigation", "Games"), glyph: "gamepad" }
+            ]
+            bottomSections: [
+                { label: i18n("Library"), glyph: "library", badge: installer.flatpakUpdates },
+                { label: i18nc("@title navigation", "Settings"), glyph: "settings" }
+            ]
+            current: places.indexOf(window.section)
+            onChosen: (index) => window.goSection(places[index])
         }
 
         ColumnLayout {
@@ -444,9 +395,8 @@ Kirigami.ApplicationWindow {
                 }
                 SearchBox {
                     id: searchBox
-                    width: Math.min(Theme.searchMaxWidth, parent.width - 2 * 64)
+                    width: Math.min(Theme.searchMaxWidth, parent.width - 2 * Math.max(64, chrome.buttonsWidth + 16))
                     anchors.centerIn: parent
-                    anchors.horizontalCenterOffset: -Theme.railWidth / 2
                     suggestionsShown: suggest.shown
                     QQC2.ToolTip.visible: hovered && !activeFocus
                     QQC2.ToolTip.delay: 800
@@ -488,7 +438,7 @@ Kirigami.ApplicationWindow {
                     implicitWidth: 40
                     implicitHeight: 36
                     anchors.right: parent.right
-                    anchors.rightMargin: Theme.s4
+                    anchors.rightMargin: Theme.s4 + chrome.buttonsWidth
                     anchors.verticalCenter: parent.verticalCenter
                     Accessible.name: i18nc("@action:button the account", "Account")
                 }
@@ -670,5 +620,11 @@ Kirigami.ApplicationWindow {
                 suggest.dismiss()
             mouse.accepted = !inFlyout && !inBox
         }
+    }
+
+    Shared.ChoutesWindowChrome {
+        id: chrome
+        bandHeight: Theme.headerHeight
+        bandStart: rail.width
     }
 }

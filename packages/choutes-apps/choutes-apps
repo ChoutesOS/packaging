@@ -8536,10 +8536,10 @@ def main():
                     draw(window, f"{mode}/store-appimage.png")
                     backend.cancelAppImage()
                     draw(window, f"{mode}/store-appimage-closed.png")
-                    # Small and large screens: 1280x720, 1366x768 and 1920x1080.
+                    # Small and large screens: 900x640 (the pane shows its icons only), 1280x720, 1366x768 and 1920x1080.
                     qwin = window if isinstance(window, QQuickWindow) else sip.cast(window, QQuickWindow)
                     size = (qwin.width(), qwin.height())
-                    for w, h in ((1280, 720), (1366, 768), (1920, 1080)):
+                    for w, h in ((900, 640), (1280, 720), (1366, 768), (1920, 1080)):
                         qwin.resize(w, h)
                         for view, route in (("home", {"page": "home"}), ("details", screens[3][1]),
                                             ("library", {"page": "library"}), ("apps", {"page": "apps"})):
@@ -8553,6 +8553,16 @@ def main():
         (out / "accent").mkdir(exist_ok=True)
         for name, (window, backend) in windows.items():
             draw(window, f"accent/{name}.png")
+        # Below 1008 px the pane shows its icons only, as in Settings (5.5.19-8).
+        from PyQt6.QtQuick import QQuickWindow as _QW
+        for name in ("welcome", "whatsnew"):
+            if name in windows:
+                window = windows[name][0]
+                qwin = window if isinstance(window, _QW) else sip.cast(window, _QW)
+                size = (qwin.width(), qwin.height())
+                qwin.resize(900, 640)
+                draw(window, f"accent/{name}-900x640.png")
+                qwin.resize(*size)
         # A window opens again as it was closed: maximized, with its size from before (5.5.18-4).
         if "restore" in windows and "windows" in windows:
             from PyQt6.QtGui import QWindow
