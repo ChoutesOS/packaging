@@ -22,9 +22,9 @@ config="${XDG_CONFIG_HOME:-${HOME}/.config}"
 # id, name, description, accent colour, buttons on the left and on the right of the title bar,
 # Start menu
 styles=(
-  "islands|Dynamic|Three round glass bars: Start and search, apps, tray and clock|#7C46F3|M|IAX|default"
-  "horizon|Horizon|One glass bar along the bottom with Start, search and apps in the middle|#6A2DEB|M|IAX|horizon"
-  "bar|Mosaic|One glass bar along the bottom with Start on the left and a Start of tiles|#8B5CF6|M|IAX|tiles"
+  "islands|Dynamic|One glass island in the middle with Start, search, apps, tray and clock|#7C46F3|M|IAX|default"
+  "horizon|Horizon|A thin status line at the top and a dock of apps at the bottom|#6A2DEB|M|IAX|horizon"
+  "bar|Mosaic|Separate glass tiles: apps at the bottom, tray and clock in the top corner|#8B5CF6|M|IAX|tiles"
 )
 
 # The styles of earlier releases that are gone (classic, seven, dock, side) all get Dynamic.
@@ -67,7 +67,7 @@ kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight "$
 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 
 # The accent colour of the style, unless the accent follows the wallpaper.
-if [[ "$(kreadconfig6 --file kdeglobals --group General --key AccentColorFromWallpaper)" != true ]]; then
+if [[ -z "${CHOUTES_KEEP_ACCENT:-}" && "$(kreadconfig6 --file kdeglobals --group General --key AccentColorFromWallpaper)" != true ]]; then
   timeout 60 plasma-apply-colorscheme --accent-color "$(field "$style" 3)" >/dev/null 2>&1 || true
 fi
 

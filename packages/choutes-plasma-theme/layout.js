@@ -1,7 +1,6 @@
 // ChoutesOS default desktop: the ChoutesOS wallpaper Choutes Night (choutes-wallpapers 5.2.0,
-// the same on every computer), the clock and weather widget (above) and the taskbar: three
-// round floating bars, the menu and the search bar on the left, the apps in the middle, the tray
-// and the clock on the right.
+// the same on every computer), the clock and weather widget (above) and the taskbar (Dynamic):
+// one floating glass island in the bottom middle with Start, search, the apps, the tray and the clock.
 
 choutesMenusOff();   // before the desktop and the bars are made: Plasma reads their menus then
 choutesUnlock();     // a new look while Plasma runs: the desktop may be locked
@@ -15,10 +14,16 @@ for (var i = 0; i < desktopsArray.length; i++) {
     choutesWeather(desktop);
 }
 
-// The three round bars of the taskbar (choutes-taskbar.js).
-var left = choutesBar("left", "bottom");
-var middle = choutesBar("center", "bottom", left.screen, left.height);
-var right = choutesBar("right", "bottom", left.screen, left.height);
+// The taskbar (Dynamic): one floating glass island in the bottom middle, as wide as what is in it
+// (choutes-taskbar.js). Start and search, then the apps, then the tray and the clock after a gap.
+var left = choutesBar("center", "bottom");
+var middle = left;
+var right = left;
+try {
+    ConfigFile("choutesrc", "Taskbar").writeEntry("Layout", "2");   // choutes-tray-tidy: nothing to redo
+} catch (error) {
+    print("ChoutesOS: " + error);
+}
 
 // The web browser of this computer (chosen in the installer, pack 265): Helium unless another one.
 var browser = "helium.desktop";
@@ -63,6 +68,7 @@ tasks.writeConfig("fill", "false");
 
 // On the right: the tray, then the quick settings (network, volume, battery: one click opens Wi-Fi,
 // Bluetooth and the rest) and the ChoutesOS clock with the notifications, as in choutes-shell.
+right.addWidget("org.kde.plasma.marginsseparator");
 var tray = right.addWidget("org.kde.plasma.systemtray");
 if (hasShell) {
     right.addWidget("org.choutes.quicksettings");

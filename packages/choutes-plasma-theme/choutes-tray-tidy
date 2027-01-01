@@ -24,5 +24,12 @@ until dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedes
 done
 # The tray finishes setting itself up a moment after the desktop is on D-Bus.
 sleep 5
+# 0.22.0: the three taskbar styles have new layouts (none keeps Start and the apps on the left).
+# Each account takes the new layout of its own style once; its accent colour stays as it is.
+if [ "$(kreadconfig6 --file choutesrc --group Taskbar --key Layout 2>/dev/null)" != 2 ] \
+    && [ -x /usr/lib/choutes/taskbar-style ]; then
+  kwriteconfig6 --file choutesrc --group Taskbar --key Layout 2
+  CHOUTES_KEEP_ACCENT=1 exec /usr/lib/choutes/taskbar-style "$(/usr/lib/choutes/taskbar-style --current)"
+fi
 exec dbus-send --session --type=method_call --dest=org.kde.plasmashell /PlasmaShell \
   org.kde.PlasmaShell.evaluateScript "string:$(cat "$script")"

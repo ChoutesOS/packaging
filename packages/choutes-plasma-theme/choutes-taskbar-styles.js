@@ -168,37 +168,55 @@ function choutesStyleSearch(bar) {
     choutesSearchShortcut(bar.addWidget("org.choutes.search"));
 }
 
+// The three ChoutesOS layouts. None puts Start, search or the apps against the left edge.
+//  Dynamic (islands): one floating glass island in the bottom middle, as wide as what is in it:
+//    Start, search, the apps, then the tray, quick settings and clock after a gap.
+//  Horizon (horizon): a thin status line across the top (Start and search, the clock in the
+//    middle, tray and quick settings) and a floating dock of apps in the bottom middle.
+//  Mosaic (bar): separate tiles: Start, search and the apps in the bottom middle, and the tray,
+//    quick settings and clock in a tile of their own in the top right corner.
 function choutesStyleBuild(style, saved, screen) {
-    if (style === "bar" || style === "classic" || style === "seven") {
-        var bar = choutesStyleLongBar("bottom", screen, 0, false);
-        choutesStyleMenu(bar, saved, false);
-        choutesStyleSearch(bar);
-        choutesStyleApps(bar, saved, true);
-        choutesStyleTray(bar);
-        choutesStyleClock(bar, saved);
-        choutesStyleBell(bar);
-    } else if (style === "horizon") {
-        // Two stretching spacers keep Start, search and the apps in the middle of the screen.
-        var line = choutesStyleLongBar("bottom", screen, 0, false);
-        line.addWidget("org.kde.plasma.panelspacer");
+    if (style === "horizon") {
+        var line = choutesStyleLongBar("top", screen, choutesStyleThin(screen), false);
         choutesStyleMenu(line, saved, false);
         choutesStyleSearch(line);
-        choutesStyleApps(line, saved, false);
+        line.addWidget("org.kde.plasma.panelspacer");
+        choutesStyleClock(line, saved);
         line.addWidget("org.kde.plasma.panelspacer");
         choutesStyleTray(line);
-        choutesStyleClock(line, saved);
         choutesStyleBell(line);
+        var dock = choutesBar("center", "bottom", line.screen);
+        choutesStyleApps(dock, saved, false);
+    } else if (style === "bar" || style === "classic" || style === "seven") {
+        var tiles = choutesBar("center", "bottom", screen);
+        choutesStyleMenu(tiles, saved, false);
+        choutesStyleSearch(tiles);
+        choutesStyleApps(tiles, saved, false);
+        var corner = choutesBar("right", "top", tiles.screen, choutesStyleThin(tiles.screen));
+        choutesStyleTray(corner);
+        choutesStyleClock(corner, saved);
+        choutesStyleBell(corner);
     } else {
-        var left = choutesBar("left", "bottom", screen);
-        choutesStyleMenu(left, saved, false);
-        choutesStyleSearch(left);
-        var middle = choutesBar("center", "bottom", left.screen, left.height);
-        choutesStyleApps(middle, saved, false);
-        var right = choutesBar("right", "bottom", left.screen, left.height);
-        choutesStyleTray(right);
-        choutesStyleClock(right, saved);
-        choutesStyleBell(right);
+        var island = choutesBar("center", "bottom", screen);
+        choutesStyleMenu(island, saved, false);
+        choutesStyleSearch(island);
+        choutesStyleApps(island, saved, false);
+        island.addWidget("org.kde.plasma.marginsseparator");
+        choutesStyleTray(island);
+        choutesStyleClock(island, saved);
+        choutesStyleBell(island);
     }
+}
+
+// The height of a bar at the top: lower than the taskbar, so windows keep their room.
+function choutesStyleThin(screen) {
+    var screenHeight = 1080;
+    try {
+        screenHeight = screenGeometry(screen >= 0 ? screen : 0).height;
+    } catch (error) {
+        print("ChoutesOS: " + error);
+    }
+    return screenHeight <= 800 ? 32 : screenHeight <= 1440 ? 34 : 38;
 }
 
 function choutesStyle(style) {

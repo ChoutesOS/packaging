@@ -179,7 +179,10 @@ bool Launcher::canUninstall(const QString &desktopId) const
     if (!path.startsWith(u"/usr/"_s))
         return true;
     QProcess pacman;
-    pacman.start(u"/usr/bin/pacman"_s, {u"-Qqo"_s, u"--"_s, path});
+    // ChoutesOS keeps the package tool out of PATH; /usr/bin/pacman only on older installs
+    const QString tool = QFile::exists(u"/usr/lib/choutes/pkg/pacman"_s) ? u"/usr/lib/choutes/pkg/pacman"_s
+                                                                          : u"/usr/bin/pacman"_s;
+    pacman.start(tool, {u"-Qqo"_s, u"--"_s, path});
     if (!pacman.waitForFinished(2000) || pacman.exitCode() != 0)
         return true;
     const QString owner = QString::fromUtf8(pacman.readAllStandardOutput()).trimmed();

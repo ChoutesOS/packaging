@@ -458,7 +458,10 @@ functions_test() {
     q keys meta_l+a; sleep 4
     shot "${tag}-4x-style-${style}-tray"
     q keys esc; sleep 2
-    q move $((W - 70)) $((H - 22)); sleep 1; q click; sleep 4
+    # the clock sits in another place in each style: it gets keys for the test and opens with them
+    vs "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets(); for (var j = 0; j < w.length; j++) if (w[j].type === \"org.choutes.clock\" || w[j].type === \"org.kde.plasma.digitalclock\") w[j].globalShortcut = \"Meta+Alt+K\"; }'" || true
+    sleep 2
+    q keys meta_l+alt+k; sleep 4
     shot "${tag}-4x-style-${style}-calendar"
     q keys esc; sleep 2
     # the same style with rust-glass off (Settings > Personalization), then on again
