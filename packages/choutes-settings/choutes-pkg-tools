@@ -1,0 +1,49 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The package tools behind choutes, Software, and Settings live in /usr/lib/choutes/pkg, a folder
+# that is on nobody's PATH: in a terminal only the choutes command manages ChoutesOS.
+#   pkg-tools relocate       moves them there (choutes-pkg-tools.service, at every start)
+#   pkg-tools hook           the same after an update of the tools (00-choutes-pkg-tools.hook), once
+#                            they live there; until the first start they stay where they were,
+#                            because the update that brings this still runs with the old helpers
+#   pkg-tools keys           trusts new signing keys (01-choutes-keys.hook): the keyring packages
+#                            look for pacman-key in /usr/bin and would leave them out
+#   pkg-tools run COMMAND... runs a command that finds the tools
+set -euo pipefail
+DIR=/usr/lib/choutes/pkg
+BIN=/usr/bin
+DB=/var/lib/pacman/local
+
+relocate() {
+  local PATH=/usr/bin files names name old     # not the guarded mv and rm of /usr/local/bin
+  shopt -s nullglob
+  files=("${DB}"/pacman-[0-9]*/files "${DB}"/pacman-contrib-[0-9]*/files "${DB}"/paru-[0-9]*/files
+         "${DB}"/paru-bin-[0-9]*/files)
+  # vercmp stays: install scripts of other packages use it, and it changes nothing.
+  names="$(sed -n 's|^usr/bin/\([^/]\+\)$|\1|p' "${files[@]}" | grep -vx vercmp | sort -u)"
+  # Never without a list: nothing below may remove the tools because the database was not read.
+  grep -qx pacman <<<"${names}" || { echo "pkg-tools: the package database could not be read" >&2; return 1; }
+  install -d -m 755 "${DIR}"
+  while read -r name; do
+    [[ -e "${BIN}/${name}" || -L "${BIN}/${name}" ]] && mv -fT -- "${BIN}/${name}" "${DIR}/${name}"
+  done <<<"${names}"
+  # Tools of a package that is not installed any more.
+  for old in "${DIR}"/*; do
+    grep -qxF -- "${old##*/}" <<<"${names}" || rm -f -- "${old}"
+  done
+  # The link that the update to this version left for programs that were already running.
+  [[ ! -L /usr/local/bin/pacman ]] || rm -f /usr/local/bin/pacman
+}
+
+case "${1:-}" in
+  relocate) relocate ;;
+  hook) [[ ! -x "${DIR}/pacman" ]] || relocate ;;
+  keys)
+    if [[ -x "${DIR}/pacman-key" ]]; then
+      export PATH="${DIR}:${PATH}"
+      # Without a keyring (a new system) the first start makes it with every key.
+      if pacman-key --list-keys >/dev/null 2>&1; then pacman-key --populate; fi
+    fi ;;
+  run) shift; PATH="${DIR}:${PATH}" exec "$@" ;;
+  *) echo "Usage: pkg-tools relocate|hook|keys|run COMMAND..." >&2; exit 2 ;;
+esac

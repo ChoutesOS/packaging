@@ -1,0 +1,10 @@
+[Unit]
+Description=ChoutesOS music widgets on the desktop
+# Puts the music widgets back when they are on in Settings but none are on the desktop,
+# for example after the desktop layout was reset.
+After=plasma-plasmashell.service
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/choutes/music-widgets apply

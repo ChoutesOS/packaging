@@ -11,13 +11,28 @@ pacman -Syu --noconfirm --needed git
 mapfile -t deps < <(bash /src/scripts/build-deps.sh "$@" | sed 's/[<>=].*//' | sort -u)
 (( ${#deps[@]} == 0 )) || pacman -S --noconfirm --needed -- "${deps[@]}"
 
+# The desktop packages (choutes-desktop-*) build against each other: they are built last, in this
+# order, and each one is installed in place of the base-system package it replaces before the
+# next one is built.
+desktop_order=(decoration framework style compositor lockscreen workspace shell integration)
+folders=()
+for n in "$@"; do [[ "${n}" == choutes-desktop-* ]] || folders+=("${n}"); done
+for d in "${desktop_order[@]}"; do
+  for n in "$@"; do [[ "${n}" != "choutes-desktop-${d}" ]] || folders+=("${n}"); done
+done
+(( ${#folders[@]} == $# )) || die "a choutes-desktop-* folder is not in the build order"
+
 useradd -m builder
 cp -R /src /build
-mkdir /pkgout
-chown -R builder: /build /pkgout
-for n in "$@"; do
-  runuser -u builder -- env PACKAGER="Choutes Project <admin@choutes.com>" \
+mkdir /pkgout /srcdest
+chown -R builder: /build /pkgout /srcdest
+for n in "${folders[@]}"; do
+  runuser -u builder -- env PACKAGER="Choutes Project <admin@choutes.com>" SRCDEST=/srcdest \
     bash -c "cd '/build/packages/${n}' && PKGDEST=/pkgout makepkg --nodeps --force --noconfirm --cleanbuild"
+  if [[ "${n}" == choutes-desktop-* ]]; then
+    # --ask 4 answers yes to replacing the conflicting base-system package.
+    pacman -U --noconfirm --ask 4 /pkgout/"${n}"-[0-9]*.pkg.tar.zst
+  fi
 done
 mapfile -t pkgs < <(find /pkgout -maxdepth 1 -name '*.pkg.tar.zst' | sort)
 (( ${#pkgs[@]} > 0 )) || die "nothing was built"

@@ -23,7 +23,7 @@ PageScroll {
         SectionHeader { Layout.fillWidth: true; title: i18nc("@title", "App updates") }
         Choice {
             title: i18n("Check for app updates automatically")
-            description: storeSettings.lastRun.length ? i18n("Software looks every %1 hours and tells you when app updates are ready. Settings > Updates looks after the system. Last check: %2", storeSettings.checkHours, storeSettings.lastRun) : i18n("Software looks every %1 hours and tells you when app updates are ready. Settings > Updates looks after the system.", storeSettings.checkHours)
+            description: storeSettings.lastRun.length ? i18n("Software looks every %1 hours and tells you when app updates are ready. Settings > Updates looks after the system; change how often in Settings > Updates > Advanced options. Last check: %2", storeSettings.checkHours, storeSettings.lastRun) : i18n("Software looks every %1 hours and tells you when app updates are ready. Settings > Updates looks after the system; change how often in Settings > Updates > Advanced options.", storeSettings.checkHours)
             checked: storeSettings.autoUpdate
             onToggled: on => storeSettings.autoUpdate = on
         }

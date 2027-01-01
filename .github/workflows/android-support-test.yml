@@ -1,0 +1,124 @@
+# Settings > Apps > Android Support: builds Settings, runs its tests and takes pictures of the page,
+# then runs it all on a whole test PC in QEMU: the Choutes Kernel, the firewall on, install, start,
+# an app, stop and removal.
+# Nothing is signed or published.
+name: Android Support test
+
+on:
+  push:
+    branches: [settings-android-support]
+    paths:
+      - packages/choutes-system-settings/**
+      - scripts/android-support-test/**
+      - .github/workflows/android-support-test.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-support-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  settings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container: archlinux:latest
+    steps:
+      - name: Build tools
+        run: |
+          # the container leaves out translations and locales
+          sed -i '/^NoExtract/d' /etc/pacman.conf
+          pacman -Syu --noconfirm glibc >/dev/null
+          pacman -S --noconfirm --needed base-devel git python cmake extra-cmake-modules ninja \
+            qt6-base qt6-declarative qt6-multimedia qt6-multimedia-ffmpeg qt6-svg qt6-tools ffmpeg \
+            plasma-workspace kcoreaddons ki18n kcmutils kirigami kconfig kdbusaddons kio solid \
+            knotifications kwindowsystem networkmanager-qt bluez-qt libkscreen pulseaudio-qt \
+            packagekit-qt6 layer-shell-qt flatpak pam libxcrypt dbus noto-fonts inter-font \
+            papirus-icon-theme imagemagick >/dev/null
+      - uses: actions/checkout@v4
+      - name: Build the package
+        run: |
+          useradd -m builder
+          chown -R builder: "${GITHUB_WORKSPACE}"
+          runuser -u builder -- bash -c "cd packages/choutes-system-settings && PKGDEST=/tmp/pkg makepkg --nodeps --force --noconfirm"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: settings-packages
+          path: /tmp/pkg/*.pkg.tar.zst
+          retention-days: 7
+      - name: Pictures of the page
+        if: ${{ !cancelled() }}
+        run: |
+          pacman -U --noconfirm --nodeps --nodeps --overwrite '*' /tmp/pkg/choutes-system-settings-[0-9]*.pkg.tar.zst
+          mkdir -p /tmp/shots && chmod 777 /tmp/shots
+          echo 'de_DE.UTF-8 UTF-8' >> /etc/locale.gen && locale-gen || true
+          shot() { # NAME LANGUAGE
+            runuser -u builder -- env QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LANG="$2" LANGUAGE="${2%%_*}" \
+              CHOUTES_SETTINGS_SHOT="/tmp/shots/$1.png" CHOUTES_SETTINGS_SHOT_DELAY=6000 \
+              dbus-run-session -- timeout 60 choutes-settings --page apps/android 2>&1 | grep -iE 'android|error' || true
+          }
+          shot page C.UTF-8
+          shot page-de de_DE.UTF-8
+          for f in /tmp/shots/*.png; do
+            magick "$f" -resize '1100x>' -quality 75 /tmp/s.jpg && echo "SHOT $(basename "$f" .png) $(base64 -w0 /tmp/s.jpg)"
+          done
+          test -s /tmp/shots/page.png
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: |
+          cd packages/choutes-system-settings/src/build
+          runuser -u builder -- cmake -DBUILD_TESTING=ON . >/dev/null
+          runuser -u builder -- cmake --build . --target choutes-settings test-installedapps test-search
+          runuser -u builder -- dbus-run-session -- ctest --output-on-failure -R '^(android_support|installedapps|search|po_languages|root_terms|us_spelling)$'
+
+  vm:
+    needs: settings
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Android images on offer
+        run: |
+          for u in system/lineage/waydroid_x86_64/VANILLA vendor/waydroid_x86_64/MAINLINE; do
+            curl -fsSL "https://ota.waydro.id/$u.json" | jq -c '.response[0]'
+          done
+      - name: Room and tools
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 imagemagick >/dev/null
+          sudo chmod 666 /dev/kvm
+          df -h / /mnt | cat
+      - name: An Android app to install
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/apk && cd /tmp/apk
+          url=$(gh api repos/FossifyOrg/Calculator/releases/latest --jq '[.assets[].browser_download_url | select(endswith(".apk"))][0]')
+          curl -fsSLo calculator.apk "$url" && ls -l
+      - uses: actions/download-artifact@v4
+        with:
+          name: settings-packages
+          path: /tmp/pkg
+      - name: Disk of the test PC
+        run: |
+          docker run --rm --privileged -v "$PWD:/src:ro" -v /tmp/image:/out -v /tmp/apk:/apk:ro -v /tmp/pkg:/pkg:ro archlinux:latest \
+            bash /src/scripts/android-support-test/make-image.sh /src /out /pkg
+          sudo chown -R "$USER" /tmp/image
+      - name: Run it
+        run: python3 scripts/android-support-test/run-vm.py /tmp/image /tmp/shots
+      - name: Pictures
+        if: ${{ !cancelled() }}
+        run: |
+          # small, in the log, for readers who cannot download the run's files
+          for f in /tmp/shots/*.png; do
+            convert "$f" -resize '1100x>' -quality 70 /tmp/s.jpg && echo "SHOT $(basename "$f" .png) $(base64 -w0 /tmp/s.jpg)"
+          done
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: android-support-pictures
+          path: /tmp/shots
+          retention-days: 14

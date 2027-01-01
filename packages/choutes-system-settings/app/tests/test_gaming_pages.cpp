@@ -136,7 +136,7 @@ private Q_SLOTS:
                 QVERIFY2(QFile::exists(QStringLiteral(":/qt/qml/org/choutes/settings/") + page.component), qPrintable(page.component));
             }
         }
-        QCOMPARE(found, 4);
+        QCOMPARE(found, 5);
         // and the old one is gone: a type is named after its file
         QVERIFY(!QFile::exists(QStringLiteral(":/qt/qml/org/choutes/settings/GamingPage.qml")));
     }

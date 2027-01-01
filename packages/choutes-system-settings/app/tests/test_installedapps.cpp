@@ -252,7 +252,8 @@ private Q_SLOTS:
         QCOMPARE(model.sortOrder(), QStringLiteral("size"));
     }
 
-    // the four pages of Apps load as Settings shows them: no QML warning,
+    // the five pages of Apps load as Settings shows them: no QML warning,
+    // the pages of Apps load as Settings shows them: no QML warning,
     // and every row the search knows is on its page
     void pages_data()
     {
@@ -262,6 +263,8 @@ private Q_SLOTS:
         QTest::newRow("default") << QStringLiteral("pages/apps/DefaultAppsPage.qml") << QStringLiteral("apps/default");
         QTest::newRow("startup") << QStringLiteral("pages/apps/StartupAppsPage.qml") << QStringLiteral("apps/startup");
         QTest::newRow("features") << QStringLiteral("pages/apps/FeaturesPage.qml") << QStringLiteral("apps/features");
+        QTest::newRow("android") << QStringLiteral("pages/apps/AndroidSupportPage.qml") << QStringLiteral("apps/android");
+        QTest::newRow("macos-support") << QStringLiteral("pages/apps/MacosSupportPage.qml") << QStringLiteral("apps/macos-support");
     }
 
     void pages()

@@ -1,0 +1,180 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Settings > Apps > Android Support: installs or removes Waydroid, which runs
+# Android apps. Run as root through pkexec (org.choutes.settings.androidsupport).
+#
+#   android-support install       Waydroid, then the Android image it downloads
+#                                 (without Google apps), then the firewall rules
+#                                 that let Android reach the internet
+#   android-support remove        all of that; the user's Android apps and files stay
+#   android-support remove-data   the same, and the Android apps and files of the
+#                                 user who asked
+#
+# What it prints for the page: "step:packages", "step:download", "step:setup",
+# "step:remove", "progress:PART:DONE:TOTAL" (MB) and "error:WHY" with WHY one of
+# kernel, disk, packages, download, canceled, busy, data.
+# Closing its standard input during the download cancels the installation.
+set -u
+
+root=
+PACMAN=pacman
+# the tests stand programs and a folder in for the computer (never under pkexec)
+if [ -z "${PKEXEC_UID:-}" ] && [ -n "${CHOUTES_ROOT:-}" ]; then
+    root=$CHOUTES_ROOT
+else
+    # the package tools of ChoutesOS are in a folder of their own
+    export PATH=/usr/lib/choutes/pkg:/usr/bin
+fi
+STATE=$root/var/lib/waydroid
+LOG=$root/var/log/choutes-android-support.log
+NEEDED_MB=5000
+
+fail() { echo "error:$1"; exit 1; }
+
+token() {
+    [ -n "$root" ] && return 0
+    # shellcheck source=/dev/null
+    . /usr/lib/choutes/pacman-token.sh && choutes_pacman_token
+}
+
+# Android's own network (waydroid0): it asks this PC for an address and for
+# names, and goes out to the internet. Nothing from outside comes in.
+firewall() {
+    command -v ufw >/dev/null || return 0
+    local delete=()
+    [ "$1" = delete ] && delete=(delete)
+    ufw "${delete[@]}" allow in on waydroid0 to any port 67 proto udp
+    ufw "${delete[@]}" allow in on waydroid0 to any port 53
+    ufw route "${delete[@]}" allow in on waydroid0
+} >>"$LOG" 2>&1
+
+# Waydroid's own Start menu entries stay out of sight: Android is used from Settings,
+# and each Android app has an entry of its own
+MENU=$root/usr/local/share/applications
+ENTRIES="Waydroid waydroid.app.install waydroid.market"
+menu() {
+    local name
+    for name in $ENTRIES; do
+        if [ "$1" = hide ]; then
+            install -d "$MENU" && printf '[Desktop Entry]\nType=Application\nName=Android\nHidden=true\n' >"$MENU/$name.desktop"
+        else
+            rm -f -- "$MENU/$name.desktop"
+        fi
+    done
+}
+
+# waydroid's own progress line, "[Downloading] 12.3 MB/800.1 MB    5 MB/s(approx.)",
+# for the page; everything else goes to the log
+progress() {
+    local line part=0 total=
+    while IFS= read -r line || [ -n "$line" ]; do
+        if [[ "$line" =~ ^\[Downloading\]\ +([0-9.]+)\ MB/([0-9.]+)\ MB ]]; then
+            if [ "${BASH_REMATCH[2]}" != "$total" ]; then
+                total=${BASH_REMATCH[2]}
+                part=$((part + 1))
+            fi
+            echo "progress:$part:${BASH_REMATCH[1]}:$total"
+        else
+            [[ "$line" == *"Validating"* || "$line" == *"Extracting"* ]] && echo "step:setup"
+            printf '%s\n' "$line" >>"$LOG"
+        fi
+    done
+}
+
+uninstall() {
+    # ends Android and the session of whoever runs it
+    busctl call id.waydro.Container /ContainerManager id.waydro.ContainerManager Stop b true >>"$LOG" 2>&1
+    systemctl stop waydroid-container.service >>"$LOG" 2>&1
+    if [ -e "$STATE/rootfs" ]; then
+        umount -R "$STATE/rootfs" >>"$LOG" 2>&1
+        mountpoint -q "$STATE/rootfs" && fail busy
+    fi
+    if "$PACMAN" -Qq waydroid >/dev/null 2>&1; then
+        token || fail packages
+        "$PACMAN" -Rs --noconfirm waydroid >>"$LOG" 2>&1 || fail packages
+    fi
+    firewall delete
+    menu show
+    rm -rf --one-file-system -- "$STATE"
+}
+
+# The apps and files belong to users inside Android, so only root can delete them.
+# The folder is opened as the user who asked owns it, and no link is followed from there.
+delete_data() {
+    [ -n "${PKEXEC_UID:-}${CHOUTES_TEST_UID:-}" ] || return 0
+    python3 -I - "${PKEXEC_UID:-$CHOUTES_TEST_UID}" "${CHOUTES_TEST_HOME:-}" >>"$LOG" 2>&1 <<'PY'
+import os, pwd, shutil, sys
+uid = int(sys.argv[1])
+home = pwd.getpwuid(uid).pw_dir if "PKEXEC_UID" in os.environ else sys.argv[2]
+try:
+    share = os.open(os.path.join(home, ".local/share"), os.O_RDONLY | os.O_DIRECTORY)
+except FileNotFoundError:
+    sys.exit(0)
+if os.fstat(share).st_uid != uid:
+    sys.exit("not a folder of this user")
+if "waydroid" in os.listdir(share):
+    shutil.rmtree("waydroid", dir_fd=share)
+PY
+}
+
+install -d "${LOG%/*}"
+: >"$LOG"
+
+case "${1:-}" in
+install)
+    grep -qw binder "$root/proc/filesystems" || fail kernel
+    free=$(df -Pm "$root/var/lib" | awk 'NR == 2 { print $4 }')
+    [ "${free:-0}" -ge "$NEEDED_MB" ] || fail disk
+
+    echo "step:packages"
+    token || fail packages
+    "$PACMAN" -S --needed --noconfirm waydroid >>"$LOG" 2>&1 || fail packages
+
+    # each Android app in a window of its own, from the first start
+    if [ ! -e "$STATE/waydroid.cfg" ]; then
+        install -d "$STATE"
+        printf '[properties]\npersist.waydroid.multi_windows = true\n' >"$STATE/waydroid.cfg"
+    fi
+
+    echo "step:download"
+    # VANILLA: Android without Google's own apps, which ChoutesOS may not hand out
+    exec 3<&0 4> >(stdbuf -oL tr '\r' '\n' | progress)
+    reader=$!
+    PYTHONUNBUFFERED=1 waydroid init -s VANILLA </dev/null 3<&- >&4 2>&1 4>&- &
+    init=$!
+    { while read -r _; do :; done <&3; kill "$init"; } 4>&- 2>/dev/null &
+    canceler=$!
+    wait "$init"
+    code=$?
+    kill "$canceler" 2>/dev/null
+    exec 4>&-
+    wait "$reader"
+    if [ "$code" -ne 0 ] || [ ! -d "$STATE/rootfs" ]; then
+        free=$(df -Pm "$root/var/lib" | awk 'NR == 2 { print $4 }')
+        cp "$LOG" "$LOG.failed"
+        uninstall
+        mv "$LOG.failed" "$LOG"
+        [ "$code" -eq 143 ] && fail canceled
+        [ "${free:-0}" -lt 200 ] && fail disk
+        fail download
+    fi
+
+    echo "step:setup"
+    firewall add
+    menu hide
+    systemctl daemon-reload >>"$LOG" 2>&1
+    exit 0
+    ;;
+remove|remove-data)
+    echo "step:remove"
+    uninstall
+    if [ "$1" = remove-data ]; then
+        delete_data || fail data
+    fi
+    exit 0
+    ;;
+*)
+    echo "usage: android-support install|remove|remove-data" >&2
+    exit 2
+    ;;
+esac

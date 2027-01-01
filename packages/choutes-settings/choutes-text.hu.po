@@ -1,0 +1,357 @@
+# ChoutesOS: the text of the choutes command and of the package helpers.
+msgid ""
+msgstr ""
+"Project-Id-Version: choutes\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "the ChoutesOS command for apps and updates"
+msgstr "a ChoutesOS parancsa az alkalmazásokhoz és frissítésekhez"
+
+msgid "get every update (the system is updated at the next restart)"
+msgstr "minden frissítés beszerzése (a rendszer a következő újraindításkor frissül)"
+
+msgid "only show which updates are waiting"
+msgstr "csak a várakozó frissítések megjelenítése"
+
+msgid "install apps"
+msgstr "alkalmazások telepítése"
+
+msgid "remove apps"
+msgstr "alkalmazások eltávolítása"
+
+msgid "find an app"
+msgstr "alkalmazás keresése"
+
+msgid "details of an app"
+msgstr "egy alkalmazás részletei"
+
+msgid "the apps that you installed"
+msgstr "az Ön által telepített alkalmazások"
+
+msgid "repair updates and installations that do not work"
+msgstr "a nem működő frissítések és telepítések javítása"
+
+msgid "free space: old downloads, unused parts, old logs"
+msgstr "hely felszabadítása: régi letöltések, nem használt részek, régi naplók"
+
+msgid "the kernel in use and the installed kernels"
+msgstr "a használt kernel és a telepített kernelek"
+
+msgid "start the desktop, or only the text console"
+msgstr "az asztal vagy csak a szöveges konzol indítása"
+
+msgid "the version of ChoutesOS"
+msgstr "a ChoutesOS verziója"
+
+msgid "no questions (answer yes)"
+msgstr "kérdések nélkül (igen a válasz)"
+
+#, c-format
+msgid "NAME is a package name, or a Flathub ID such as %s."
+msgstr "A NAME egy csomagnév vagy egy Flathub-azonosító, például %s."
+
+msgid "The parts of ChoutesOS are protected and cannot be removed."
+msgstr "A ChoutesOS részei védettek, és nem távolíthatók el."
+
+#, c-format
+msgid "Help: %s"
+msgstr "Súgó: %s"
+
+msgid "y"
+msgstr "i"
+
+msgid "n"
+msgstr "n"
+
+msgid "Nothing was changed."
+msgstr "Semmi sem változott."
+
+msgid "Checking for updates…"
+msgstr "Frissítések keresése…"
+
+#, c-format
+msgid "System packages (%s):"
+msgstr "Rendszercsomagok (%s):"
+
+#, c-format
+msgid "  … and %s more"
+msgstr "  … és további %s"
+
+msgid "System packages: up to date"
+msgstr "Rendszercsomagok: naprakész"
+
+msgid "System packages: checked when the update starts"
+msgstr "Rendszercsomagok: ellenőrzés a frissítés indulásakor"
+
+#, c-format
+msgid "Flatpak apps (%s):"
+msgstr "Flatpak-alkalmazások (%s):"
+
+msgid "Flatpak apps: up to date"
+msgstr "Flatpak-alkalmazások: naprakész"
+
+#, c-format
+msgid "Run choutes %s as yourself (without sudo)."
+msgstr "Futtassa a choutes %s parancsot saját felhasználóként (sudo nélkül)."
+
+msgid "Get every update now? The system update is installed when the computer restarts."
+msgstr "Letölti most az összes frissítést? A rendszerfrissítés a számítógép újraindításakor települ."
+
+#, c-format
+msgid "%s cannot be installed. ChoutesOS has its own Files, Software, and choutes."
+msgstr "A(z) %s nem telepíthető. A ChoutesOS saját Fájlok, Software és choutes alkalmazással rendelkezik."
+
+#, c-format
+msgid "Install %s from Flathub?"
+msgstr "Telepíti a következőt a Flathubról: %s?"
+
+#, c-format
+msgid "%s could not be installed."
+msgstr "A(z) %s telepítése nem sikerült."
+
+#, c-format
+msgid "%s is not a package name."
+msgstr "A(z) %s nem csomagnév."
+
+#, c-format
+msgid "%s is already installed."
+msgstr "A(z) %s már telepítve van."
+
+#, c-format
+msgid "%s comes from the AUR: people outside ChoutesOS made it."
+msgstr "A(z) %s az AUR-ból származik: a ChoutesOS-en kívüli emberek készítették."
+
+#, c-format
+msgid "Build and install %s?"
+msgstr "Lefordítja és telepíti a következőt: %s?"
+
+#, c-format
+msgid "%s was not found."
+msgstr "A(z) %s nem található."
+
+msgid "On Flathub:"
+msgstr "A Flathubon:"
+
+#, c-format
+msgid "Install one with: %s"
+msgstr "Telepítés ezzel: %s"
+
+#, c-format
+msgid "Install %s?"
+msgstr "Telepíti a következőt: %s?"
+
+#, c-format
+msgid "%s is not installed."
+msgstr "A(z) %s nincs telepítve."
+
+#, c-format
+msgid "Remove %s? Your files stay."
+msgstr "Eltávolítja a következőt: %s? A fájljai megmaradnak."
+
+msgid "ChoutesOS packages:"
+msgstr "ChoutesOS-csomagok:"
+
+msgid "Flathub:"
+msgstr "Flathub:"
+
+msgid "Packages that you installed:"
+msgstr "Az Ön által telepített csomagok:"
+
+msgid "Flatpak apps:"
+msgstr "Flatpak-alkalmazások:"
+
+msgid "Repair the lists, the signing keys, and the packages of ChoutesOS now? Your files and apps stay."
+msgstr "Megjavítja most a ChoutesOS listáit, aláíró kulcsait és csomagjait? A fájljai és alkalmazásai megmaradnak."
+
+msgid "Free space now (old downloads, unused parts, old logs)?"
+msgstr "Felszabadít most helyet (régi letöltések, nem használt részek, régi naplók)?"
+
+#, c-format
+msgid "In use: %s"
+msgstr "Használatban: %s"
+
+#, c-format
+msgid "Installed: %s"
+msgstr "Telepítve: %s"
+
+msgid "The desktop starts with the computer."
+msgstr "Az asztal a számítógéppel együtt indul."
+
+msgid "Only the text console starts with the computer."
+msgstr "Csak a szöveges konzol indul a számítógéppel együtt."
+
+#, c-format
+msgid "choutes has no command %s. All commands: %s"
+msgstr "A choutes nem ismeri a(z) %s parancsot. Minden parancs: %s"
+
+msgid "ChoutesOS update"
+msgstr "ChoutesOS-frissítés"
+
+msgid "1/2 System"
+msgstr "1/2 Rendszer"
+
+#, c-format
+msgid "The update could not be prepared for the restart. Run %s, then try again."
+msgstr "A frissítést nem sikerült előkészíteni az újraindításra. Futtassa ezt: %s, majd próbálja újra."
+
+#, c-format
+msgid "The system update did not finish. Nothing was changed. Run %s, then try again."
+msgstr "A rendszerfrissítés nem fejeződött be. Semmi sem változott. Futtassa ezt: %s, majd próbálja újra."
+
+msgid "2/2 Flatpak apps"
+msgstr "2/2 Flatpak-alkalmazások"
+
+msgid "Some Flatpak apps were not updated; Software tries again."
+msgstr "Néhány Flatpak-alkalmazás nem frissült; a Software újra megpróbálja."
+
+msgid "The update is ready. ChoutesOS installs it when the computer restarts."
+msgstr "A frissítés kész. A ChoutesOS a számítógép újraindításakor telepíti."
+
+msgid "Restart now?"
+msgstr "Újraindítja most?"
+
+msgid "ChoutesOS is up to date."
+msgstr "A ChoutesOS naprakész."
+
+msgid "There is no terminal to answer this question, so nothing was changed."
+msgstr "Nincs terminál a kérdés megválaszolásához, ezért semmi sem változott."
+
+#, c-format
+msgid "Type %s to continue, or press Enter to stop:"
+msgstr "Írja be: %s a folytatáshoz, vagy nyomjon Entert a leállításhoz:"
+
+msgid "This update does not come from ChoutesOS."
+msgstr "Ez a frissítés nem a ChoutesOS-től származik."
+
+#, c-format
+msgid "The tested way is %s, or Settings > Updates: everything is updated together, with a restore point."
+msgstr "A tesztelt mód: %s, vagy Beállítások > Frissítések: minden együtt frissül, visszaállítási ponttal."
+
+#, c-format
+msgid "This would install another desktop or window manager: %s"
+msgstr "Ez egy másik asztalt vagy ablakkezelőt telepítene: %s"
+
+msgid "It can change the login screen and the shared settings, and the ChoutesOS desktop may then not work as before."
+msgstr "Megváltoztathatja a bejelentkezési képernyőt és a közös beállításokat, és a ChoutesOS asztala lehet, hogy nem működik majd úgy, mint eddig."
+
+msgid "STOPPED: this would remove a part of ChoutesOS. Nothing was changed."
+msgstr "LEÁLLÍTVA: ez eltávolítaná a ChoutesOS egy részét. Semmi sem változott."
+
+#, c-format
+msgid "Apps that you installed can be removed with %s, or in Software."
+msgstr "Az Ön által telepített alkalmazások eltávolíthatók ezzel: %s, vagy a Software alkalmazásban."
+
+#, c-format
+msgid "Installing %s…"
+msgstr "Telepítés: %s…"
+
+#, c-format
+msgid "Updating the system together with %s…"
+msgstr "A rendszer frissítése ezzel együtt: %s…"
+
+#, c-format
+msgid "%s could not be installed. Send a screenshot on the ChoutesOS Discord server to get help."
+msgstr "A(z) %s telepítése nem sikerült. Küldjön képernyőképet a ChoutesOS Discord-kiszolgálójára, ahol segítséget kap."
+
+#, c-format
+msgid "%s needs newer system packages. Try again after the next system update."
+msgstr "A(z) %s újabb rendszercsomagokat igényel. Próbálja újra a következő rendszerfrissítés után."
+
+#, c-format
+msgid "Done. %s is installed."
+msgstr "Kész. A(z) %s telepítve van."
+
+#, c-format
+msgid "%s is a part of ChoutesOS and cannot be removed here."
+msgstr "A(z) %s a ChoutesOS része, és itt nem távolítható el."
+
+#, c-format
+msgid "%s is the kernel that runs now. Start another kernel first (boot menu), then remove it."
+msgstr "A(z) %s a jelenleg futó kernel. Előbb indítson el egy másik kernelt (rendszerindító menü), majd távolítsa el."
+
+#, c-format
+msgid "Removing %s…"
+msgstr "Eltávolítás: %s…"
+
+#, c-format
+msgid "%s could not be removed: other installed software needs it."
+msgstr "A(z) %s nem távolítható el: más telepített szoftvernek szüksége van rá."
+
+msgid "These could not be removed together: other installed software needs one of them. Remove them one by one to see which."
+msgstr "Ezek nem távolíthatók el együtt: más telepített szoftvernek szüksége van az egyikre. Távolítsa el őket egyenként, hogy kiderüljön, melyikre."
+
+#, c-format
+msgid "Done. %s is removed."
+msgstr "Kész. A(z) %s eltávolítva."
+
+#, c-format
+msgid "Done. %s applications are removed."
+msgstr "Kész. %s alkalmazás eltávolítva."
+
+msgid "Connecting to the package repositories…"
+msgstr "Kapcsolódás a csomagtárolókhoz…"
+
+msgid "Could not reach the package repositories. Connect to the internet and try again."
+msgstr "A csomagtárolók nem érhetők el. Csatlakozzon az internethez, és próbálja újra."
+
+msgid "Another installation is running; waiting until it ends…"
+msgstr "Egy másik telepítés fut; várakozás a befejezésére…"
+
+msgid "Another installation is running. Wait until it ends, then try again."
+msgstr "Egy másik telepítés fut. Várja meg, amíg befejeződik, majd próbálja újra."
+
+msgid "Another installation has run for more than 5 minutes. Restart the computer, then try again."
+msgstr "Egy másik telepítés több mint 5 perce fut. Indítsa újra a számítógépet, majd próbálja újra."
+
+msgid "Removing a lock left by an installation that was stopped."
+msgstr "Egy megszakadt telepítés által hagyott zárolás eltávolítása."
+
+msgid "Downloading the ChoutesOS system update…"
+msgstr "A ChoutesOS rendszerfrissítésének letöltése…"
+
+msgid "Downloading the ChoutesOS updates…"
+msgstr "A ChoutesOS frissítéseinek letöltése…"
+
+msgid "The update could not be downloaded. Check the internet connection and try again."
+msgstr "A frissítést nem sikerült letölteni. Ellenőrizze az internetkapcsolatot, és próbálja újra."
+
+msgid "Done. Downloaded; it is installed at the restart."
+msgstr "Kész. Letöltve; az újraindításkor települ."
+
+msgid "Done. The update is ready. It is installed when the computer restarts."
+msgstr "Kész. A frissítés elő van készítve. A számítógép újraindításakor települ."
+
+msgid "Done. The computer restarts now to install the update."
+msgstr "Kész. A számítógép most újraindul a frissítés telepítéséhez."
+
+msgid "Checking the signing keys…"
+msgstr "Az aláíró kulcsok ellenőrzése…"
+
+msgid "The signing keys could not be repaired."
+msgstr "Az aláíró kulcsokat nem sikerült megjavítani."
+
+msgid "The signing keys cannot be read before login, so the update cannot be installed at a restart. Run choutes repair, then try again."
+msgstr "Az aláírókulcsok bejelentkezés előtt nem olvashatók, ezért a frissítés nem telepíthető újraindításkor. Futtassa a choutes repair parancsot, majd próbálja újra."
+
+msgid "Checking the files of every installed package…"
+msgstr "Minden telepített csomag fájljainak ellenőrzése…"
+
+#, c-format
+msgid "Installing again: %s"
+msgstr "Újratelepítés: %s"
+
+#, c-format
+msgid "Files of %s are missing; the next update brings them back."
+msgstr "A(z) %s fájljai hiányoznak; a következő frissítés visszaállítja őket."
+
+msgid "Checking the Flatpak apps…"
+msgstr "A Flatpak-alkalmazások ellenőrzése…"
+
+msgid "Done. ChoutesOS is repaired."
+msgstr "Kész. A ChoutesOS megjavítva."
+
+msgid "Not everything could be repaired. Send the lines above on the ChoutesOS Discord server."
+msgstr "Nem sikerült mindent megjavítani. Küldje el a fenti sorokat a ChoutesOS Discord-kiszolgálójára."

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Software in the background
+Comment=Puts Software into the autostart of every user once, so it checks for updates
+Exec=choutes-store --autostart
+Icon=choutes-store
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

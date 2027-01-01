@@ -1,0 +1,47 @@
+# Maintainer: Choutes Project <admin@choutes.com>
+#
+# ChoutesOS desktop: library the shell and its widgets are built on. Built from the 'framework' folder of
+# github.com/ChoutesOS/desktop (based on KDE Plasma 6.8.4; GPL/LGPL, the KDE authors are credited
+# in CREDITS.md there) at the commit in _commit. It takes the place of the base-system packages in
+# _replaces, so an ordinary system update moves to it; its runtime dependencies are read from
+# theirs when it is built, so they match the libraries it is built against.
+pkgname=choutes-desktop-framework
+pkgver=6.8.4
+pkgrel=1
+_commit=bfa290b9dfdc73867114d3e186d4dabe89145ce1
+pkgdesc='ChoutesOS desktop: library the shell and its widgets are built on'
+arch=('x86_64')
+url='https://github.com/ChoutesOS/desktop'
+license=('GPL-2.0-or-later' 'LGPL-2.0-or-later')
+makedepends=('cmake' 'git' 'ninja' 'extra-cmake-modules' 'kdoctools' 'plasma-wayland-protocols' 'wayland-protocols')
+options=('!debug')
+_replaces=(libplasma)
+_cmake_options=()
+source=("desktop::git+https://github.com/ChoutesOS/desktop.git#commit=${_commit}")
+sha256sums=('SKIP')
+
+replaces=("${_replaces[@]}")
+provides=()
+conflicts=()
+for _p in "${_replaces[@]}"; do
+  provides+=("${_p}=${pkgver}")
+  conflicts+=("${_p}")
+done
+# The usage statistics library is not used by these builds, so it is not pulled in.
+mapfile -t depends < <(for _p in "${_replaces[@]}"; do
+    pacman -Si "${_p}" 2>/dev/null | sed -n 's/^Depends On *: //p' | tr -s ' ' '\n'
+  done | grep -vxF -e None -e kuserfeedback "${_replaces[@]/#/-e}" | sort -u)
+
+build() {
+  cmake -S "desktop/framework" -B build -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBEXECDIR=lib \
+    -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DBUILD_TESTING=OFF \
+    "${_cmake_options[@]}"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install build
+}

@@ -16,6 +16,7 @@ Kirigami.ShadowedTexture {
     property color shadowColor: "#73000000"
     property real shownOpacity: 1
     readonly property bool ready: picture.status === Image.Ready && picture.implicitHeight > 0
+    readonly property bool failed: picture.status === Image.Error || (url.toString() === "")
     readonly property real ratio: ready ? picture.implicitWidth / picture.implicitHeight : 16 / 10
 
     anchors.fill: parent

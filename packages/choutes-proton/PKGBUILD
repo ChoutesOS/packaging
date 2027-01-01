@@ -1,5 +1,5 @@
 # Maintainer: Choutes Project <admin@choutes.com>
-# Choutes Proton: the Proton build that ChoutesOS uses by default (Choutes Play and Steam).
+# Choutes Proton: the Proton build that ChoutesOS uses by default (Tritron Launcher and Steam).
 # It is GE-Proton (https://github.com/GloriousEggroll/proton-ge-custom) unchanged, under the
 # name "Choutes Proton". Proton is BSD-3-Clause and each of its parts keeps its own license
 # (Wine LGPL-2.1+, DXVK Zlib, VKD3D-Proton LGPL-2.1+, FFmpeg LGPL-2.1+ and others); all their

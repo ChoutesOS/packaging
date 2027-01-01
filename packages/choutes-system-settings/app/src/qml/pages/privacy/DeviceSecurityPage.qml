@@ -366,8 +366,8 @@ PageScaffold {
         visible: !firewall.installed
         iconName: "security-medium"
         title: i18nc("@label", "Firewall")
-        description: i18nc("@info", "The firewall comes with the latest ChoutesOS update. Install it from Updates and the firewall turns on by itself.")
-        SecurityStatus { state: "caution"; text: i18nc("@label", "Not installed") }
+        description: i18nc("@info", "Install the firewall here, then turn it on. It downloads from the internet.")
+        InstallButton { packages: ["ufw"] }
     }
     Expander {
         Layout.fillWidth: true

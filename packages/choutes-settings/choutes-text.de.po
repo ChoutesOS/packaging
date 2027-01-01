@@ -1,0 +1,357 @@
+# ChoutesOS: the text of the choutes command and of the package helpers.
+msgid ""
+msgstr ""
+"Project-Id-Version: choutes\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "the ChoutesOS command for apps and updates"
+msgstr "der ChoutesOS-Befehl für Apps und Updates"
+
+msgid "get every update (the system is updated at the next restart)"
+msgstr "alle Updates holen (das System wird beim nächsten Neustart aktualisiert)"
+
+msgid "only show which updates are waiting"
+msgstr "nur anzeigen, welche Updates warten"
+
+msgid "install apps"
+msgstr "Apps installieren"
+
+msgid "remove apps"
+msgstr "Apps entfernen"
+
+msgid "find an app"
+msgstr "eine App suchen"
+
+msgid "details of an app"
+msgstr "Details einer App"
+
+msgid "the apps that you installed"
+msgstr "die Apps, die Sie installiert haben"
+
+msgid "repair updates and installations that do not work"
+msgstr "Updates und Installationen reparieren, die nicht funktionieren"
+
+msgid "free space: old downloads, unused parts, old logs"
+msgstr "Speicher freigeben: alte Downloads, ungenutzte Teile, alte Protokolle"
+
+msgid "the kernel in use and the installed kernels"
+msgstr "der laufende Kernel und die installierten Kernel"
+
+msgid "start the desktop, or only the text console"
+msgstr "den Desktop oder nur die Textkonsole starten"
+
+msgid "the version of ChoutesOS"
+msgstr "die Version von ChoutesOS"
+
+msgid "no questions (answer yes)"
+msgstr "keine Fragen (mit Ja antworten)"
+
+#, c-format
+msgid "NAME is a package name, or a Flathub ID such as %s."
+msgstr "NAME ist ein Paketname oder eine Flathub-ID wie %s."
+
+msgid "The parts of ChoutesOS are protected and cannot be removed."
+msgstr "Die Teile von ChoutesOS sind geschützt und können nicht entfernt werden."
+
+#, c-format
+msgid "Help: %s"
+msgstr "Hilfe: %s"
+
+msgid "y"
+msgstr "j"
+
+msgid "n"
+msgstr "n"
+
+msgid "Nothing was changed."
+msgstr "Es wurde nichts geändert."
+
+msgid "Checking for updates…"
+msgstr "Suche nach Updates…"
+
+#, c-format
+msgid "System packages (%s):"
+msgstr "Systempakete (%s):"
+
+#, c-format
+msgid "  … and %s more"
+msgstr "  … und %s weitere"
+
+msgid "System packages: up to date"
+msgstr "Systempakete: aktuell"
+
+msgid "System packages: checked when the update starts"
+msgstr "Systempakete: werden beim Start des Updates geprüft"
+
+#, c-format
+msgid "Flatpak apps (%s):"
+msgstr "Flatpak-Apps (%s):"
+
+msgid "Flatpak apps: up to date"
+msgstr "Flatpak-Apps: aktuell"
+
+#, c-format
+msgid "Run choutes %s as yourself (without sudo)."
+msgstr "Führen Sie choutes %s als Sie selbst aus (ohne sudo)."
+
+msgid "Get every update now? The system update is installed when the computer restarts."
+msgstr "Alle Updates jetzt holen? Das Systemupdate wird beim Neustart des Computers installiert."
+
+#, c-format
+msgid "%s cannot be installed. ChoutesOS has its own Files, Software, and choutes."
+msgstr "%s kann nicht installiert werden. ChoutesOS hat eigene Dateien, Software und choutes."
+
+#, c-format
+msgid "Install %s from Flathub?"
+msgstr "%s von Flathub installieren?"
+
+#, c-format
+msgid "%s could not be installed."
+msgstr "%s konnte nicht installiert werden."
+
+#, c-format
+msgid "%s is not a package name."
+msgstr "%s ist kein Paketname."
+
+#, c-format
+msgid "%s is already installed."
+msgstr "%s ist bereits installiert."
+
+#, c-format
+msgid "%s comes from the AUR: people outside ChoutesOS made it."
+msgstr "%s kommt aus dem AUR: Es stammt von Personen außerhalb von ChoutesOS."
+
+#, c-format
+msgid "Build and install %s?"
+msgstr "%s bauen und installieren?"
+
+#, c-format
+msgid "%s was not found."
+msgstr "%s wurde nicht gefunden."
+
+msgid "On Flathub:"
+msgstr "Auf Flathub:"
+
+#, c-format
+msgid "Install one with: %s"
+msgstr "Installieren mit: %s"
+
+#, c-format
+msgid "Install %s?"
+msgstr "%s installieren?"
+
+#, c-format
+msgid "%s is not installed."
+msgstr "%s ist nicht installiert."
+
+#, c-format
+msgid "Remove %s? Your files stay."
+msgstr "%s entfernen? Ihre Dateien bleiben erhalten."
+
+msgid "ChoutesOS packages:"
+msgstr "ChoutesOS-Pakete:"
+
+msgid "Flathub:"
+msgstr "Flathub:"
+
+msgid "Packages that you installed:"
+msgstr "Von Ihnen installierte Pakete:"
+
+msgid "Flatpak apps:"
+msgstr "Flatpak-Apps:"
+
+msgid "Repair the lists, the signing keys, and the packages of ChoutesOS now? Your files and apps stay."
+msgstr "Listen, Signaturschlüssel und Pakete von ChoutesOS jetzt reparieren? Ihre Dateien und Apps bleiben erhalten."
+
+msgid "Free space now (old downloads, unused parts, old logs)?"
+msgstr "Jetzt Speicher freigeben (alte Downloads, ungenutzte Teile, alte Protokolle)?"
+
+#, c-format
+msgid "In use: %s"
+msgstr "In Verwendung: %s"
+
+#, c-format
+msgid "Installed: %s"
+msgstr "Installiert: %s"
+
+msgid "The desktop starts with the computer."
+msgstr "Der Desktop startet mit dem Computer."
+
+msgid "Only the text console starts with the computer."
+msgstr "Nur die Textkonsole startet mit dem Computer."
+
+#, c-format
+msgid "choutes has no command %s. All commands: %s"
+msgstr "choutes kennt den Befehl %s nicht. Alle Befehle: %s"
+
+msgid "ChoutesOS update"
+msgstr "ChoutesOS-Update"
+
+msgid "1/2 System"
+msgstr "1/2 System"
+
+#, c-format
+msgid "The update could not be prepared for the restart. Run %s, then try again."
+msgstr "Das Update konnte nicht für den Neustart vorbereitet werden. Führen Sie %s aus und versuchen Sie es erneut."
+
+#, c-format
+msgid "The system update did not finish. Nothing was changed. Run %s, then try again."
+msgstr "Das Systemupdate wurde nicht abgeschlossen. Es wurde nichts geändert. Führen Sie %s aus und versuchen Sie es erneut."
+
+msgid "2/2 Flatpak apps"
+msgstr "2/2 Flatpak-Apps"
+
+msgid "Some Flatpak apps were not updated; Software tries again."
+msgstr "Einige Flatpak-Apps wurden nicht aktualisiert; Software versucht es erneut."
+
+msgid "The update is ready. ChoutesOS installs it when the computer restarts."
+msgstr "Das Update ist bereit. ChoutesOS installiert es beim Neustart des Computers."
+
+msgid "Restart now?"
+msgstr "Jetzt neu starten?"
+
+msgid "ChoutesOS is up to date."
+msgstr "ChoutesOS ist aktuell."
+
+msgid "There is no terminal to answer this question, so nothing was changed."
+msgstr "Es gibt kein Terminal für die Antwort auf diese Frage, daher wurde nichts geändert."
+
+#, c-format
+msgid "Type %s to continue, or press Enter to stop:"
+msgstr "Geben Sie %s ein, um fortzufahren, oder drücken Sie die Eingabetaste zum Abbrechen:"
+
+msgid "This update does not come from ChoutesOS."
+msgstr "Dieses Update kommt nicht von ChoutesOS."
+
+#, c-format
+msgid "The tested way is %s, or Settings > Updates: everything is updated together, with a restore point."
+msgstr "Der getestete Weg ist %s oder Einstellungen > Updates: Alles wird zusammen aktualisiert, mit einem Wiederherstellungspunkt."
+
+#, c-format
+msgid "This would install another desktop or window manager: %s"
+msgstr "Damit würde ein anderer Desktop oder Fenstermanager installiert: %s"
+
+msgid "It can change the login screen and the shared settings, and the ChoutesOS desktop may then not work as before."
+msgstr "Das kann den Anmeldebildschirm und gemeinsame Einstellungen ändern, und der ChoutesOS-Desktop funktioniert dann möglicherweise nicht mehr wie zuvor."
+
+msgid "STOPPED: this would remove a part of ChoutesOS. Nothing was changed."
+msgstr "GESTOPPT: Damit würde ein Teil von ChoutesOS entfernt. Es wurde nichts geändert."
+
+#, c-format
+msgid "Apps that you installed can be removed with %s, or in Software."
+msgstr "Von Ihnen installierte Apps können mit %s oder in Software entfernt werden."
+
+#, c-format
+msgid "Installing %s…"
+msgstr "%s wird installiert…"
+
+#, c-format
+msgid "Updating the system together with %s…"
+msgstr "Das System wird zusammen mit %s aktualisiert…"
+
+#, c-format
+msgid "%s could not be installed. Send a screenshot on the ChoutesOS Discord server to get help."
+msgstr "%s konnte nicht installiert werden. Senden Sie ein Bildschirmfoto an den ChoutesOS-Discord-Server, dort wird Ihnen geholfen."
+
+#, c-format
+msgid "%s needs newer system packages. Try again after the next system update."
+msgstr "%s braucht neuere Systempakete. Versuchen Sie es nach dem nächsten Systemupdate erneut."
+
+#, c-format
+msgid "Done. %s is installed."
+msgstr "Fertig. %s ist installiert."
+
+#, c-format
+msgid "%s is a part of ChoutesOS and cannot be removed here."
+msgstr "%s ist ein Teil von ChoutesOS und kann hier nicht entfernt werden."
+
+#, c-format
+msgid "%s is the kernel that runs now. Start another kernel first (boot menu), then remove it."
+msgstr "%s ist der laufende Kernel. Starten Sie zuerst einen anderen Kernel (Startmenü) und entfernen Sie ihn dann."
+
+#, c-format
+msgid "Removing %s…"
+msgstr "%s wird entfernt…"
+
+#, c-format
+msgid "%s could not be removed: other installed software needs it."
+msgstr "%s konnte nicht entfernt werden: Andere installierte Software braucht es."
+
+msgid "These could not be removed together: other installed software needs one of them. Remove them one by one to see which."
+msgstr "Diese konnten nicht zusammen entfernt werden: Andere installierte Software braucht eines davon. Entfernen Sie sie einzeln, um zu sehen, welches."
+
+#, c-format
+msgid "Done. %s is removed."
+msgstr "Fertig. %s ist entfernt."
+
+#, c-format
+msgid "Done. %s applications are removed."
+msgstr "Fertig. %s Anwendungen sind entfernt."
+
+msgid "Connecting to the package repositories…"
+msgstr "Verbindung zu den Paketquellen wird hergestellt…"
+
+msgid "Could not reach the package repositories. Connect to the internet and try again."
+msgstr "Die Paketquellen sind nicht erreichbar. Stellen Sie eine Internetverbindung her und versuchen Sie es erneut."
+
+msgid "Another installation is running; waiting until it ends…"
+msgstr "Eine andere Installation läuft; es wird gewartet, bis sie fertig ist…"
+
+msgid "Another installation is running. Wait until it ends, then try again."
+msgstr "Eine andere Installation läuft. Warten Sie, bis sie fertig ist, und versuchen Sie es erneut."
+
+msgid "Another installation has run for more than 5 minutes. Restart the computer, then try again."
+msgstr "Eine andere Installation läuft seit mehr als 5 Minuten. Starten Sie den Computer neu und versuchen Sie es erneut."
+
+msgid "Removing a lock left by an installation that was stopped."
+msgstr "Die Sperre einer abgebrochenen Installation wird entfernt."
+
+msgid "Downloading the ChoutesOS system update…"
+msgstr "Das ChoutesOS-Systemupdate wird heruntergeladen…"
+
+msgid "Downloading the ChoutesOS updates…"
+msgstr "Die ChoutesOS-Updates werden heruntergeladen…"
+
+msgid "The update could not be downloaded. Check the internet connection and try again."
+msgstr "Das Update konnte nicht heruntergeladen werden. Prüfen Sie die Internetverbindung und versuchen Sie es erneut."
+
+msgid "Done. Downloaded; it is installed at the restart."
+msgstr "Fertig. Heruntergeladen; es wird beim Neustart installiert."
+
+msgid "Done. The update is ready. It is installed when the computer restarts."
+msgstr "Fertig. Das Update ist bereit. Es wird beim Neustart des Computers installiert."
+
+msgid "Done. The computer restarts now to install the update."
+msgstr "Fertig. Der Computer startet jetzt neu, um das Update zu installieren."
+
+msgid "Checking the signing keys…"
+msgstr "Die Signaturschlüssel werden geprüft…"
+
+msgid "The signing keys could not be repaired."
+msgstr "Die Signaturschlüssel konnten nicht repariert werden."
+
+msgid "The signing keys cannot be read before login, so the update cannot be installed at a restart. Run choutes repair, then try again."
+msgstr "Die Signaturschlüssel können vor der Anmeldung nicht gelesen werden, daher kann das Update nicht beim Neustart installiert werden. Führen Sie choutes repair aus und versuchen Sie es erneut."
+
+msgid "Checking the files of every installed package…"
+msgstr "Die Dateien aller installierten Pakete werden geprüft…"
+
+#, c-format
+msgid "Installing again: %s"
+msgstr "Wird erneut installiert: %s"
+
+#, c-format
+msgid "Files of %s are missing; the next update brings them back."
+msgstr "Dateien von %s fehlen; das nächste Update bringt sie zurück."
+
+msgid "Checking the Flatpak apps…"
+msgstr "Die Flatpak-Apps werden geprüft…"
+
+msgid "Done. ChoutesOS is repaired."
+msgstr "Fertig. ChoutesOS ist repariert."
+
+msgid "Not everything could be repaired. Send the lines above on the ChoutesOS Discord server."
+msgstr "Nicht alles konnte repariert werden. Senden Sie die Zeilen oben an den ChoutesOS-Discord-Server."

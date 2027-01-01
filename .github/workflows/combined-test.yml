@@ -1,0 +1,55 @@
+# Builds everything that goes to Beta next, from one tree, and installs it: as an update of a system
+# with the packages that Stable has now, of one with the packages of Beta, and as a new system.
+# Nothing is signed or published.
+name: Combined test
+on:
+  push:
+    branches: [beta-combined-test]
+permissions:
+  contents: read
+concurrency:
+  group: combined-test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: main
+            packages: choutes-apps choutes-settings choutes-system-settings choutes-polkit-agent choutes-first-start choutes-branding choutes-wallpapers choutes-decoration choutes-motion choutes-memory choutes-ui choutes-shell choutes-plasma-theme choutes-music-widgets choutes-task-manager choutes-files choutes-rounded-corners
+          - name: desktop
+            packages: choutes-desktop-decoration choutes-desktop-framework choutes-desktop-style choutes-desktop-compositor choutes-desktop-lockscreen choutes-desktop-workspace choutes-desktop-shell choutes-desktop-integration
+          - name: wine
+            packages: choutes-wine
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, and look for files that two packages have
+        run: |
+          mkdir -p /tmp/new /tmp/db/stable /tmp/db/beta
+          curl -fsSL -o /tmp/db/stable/choutes.files.tar.zst https://packages.choutes.com/x86_64/choutes.files
+          curl -fsSL -o /tmp/db/beta/choutes.files.tar.zst https://packages.choutes.com/beta/x86_64/choutes.files
+          docker run --rm -v "$PWD:/src:ro" -v /tmp/db:/db:ro -v /tmp/new:/out archlinux:base-devel bash /src/scripts/server/build-in-container.sh ${{ matrix.packages }}
+          ls -l /tmp/new
+      - uses: actions/upload-artifact@v4
+        with: {name: "built-${{ matrix.name }}", path: /tmp/new, retention-days: 3}
+  install:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [stable, beta, fresh]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "built-*", path: /tmp/new, merge-multiple: true}
+      - name: Install everything together
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+          rm -f /tmp/new/choutes-wine-*
+          docker run --rm --privileged -v "$PWD:/src:ro" -v /tmp/new:/new:ro archlinux:base-devel bash /src/scripts/combined-test/upgrade.sh ${{ matrix.mode }} /new

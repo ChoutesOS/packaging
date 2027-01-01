@@ -58,7 +58,7 @@ void KernelInfo::refresh()
             m_loaded = true;
             Q_EMIT changed();
         });
-        si->start(QStringLiteral("pacman"), {QStringLiteral("-Si"), package});
+        si->start(QStringLiteral("env"), {QStringLiteral("PATH=/usr/lib/choutes/pkg:/usr/bin"), QStringLiteral("pacman"), QStringLiteral("-Si"), package});
     });
-    q->start(QStringLiteral("pacman"), {QStringLiteral("-Q"), package});
+    q->start(QStringLiteral("env"), {QStringLiteral("PATH=/usr/lib/choutes/pkg:/usr/bin"), QStringLiteral("pacman"), QStringLiteral("-Q"), package});
 }

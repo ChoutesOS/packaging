@@ -7186,6 +7186,10 @@ msgid "The update service didn't answer. We'll try again later."
 msgstr "Служба оновлень не відповіла. Спробуємо пізніше."
 
 msgctxt "@info"
+msgid "The last check for updates stopped before it finished. Try again."
+msgstr "Остання перевірка оновлень зупинилася, не завершившись. Спробуйте ще раз."
+
+msgctxt "@info"
 msgid "We couldn't start checking for updates. Try again in a moment."
 msgstr "Не вдалося почати перевірку оновлень. Спробуйте через мить."
 
@@ -12330,3 +12334,628 @@ msgid ""
 "Not set up. Without them, only someone with sudo rights can reset a "
 "forgotten password."
 msgstr "Не налаштовано. Без них забутий пароль зможе скинути лише користувач із правами sudo."
+
+#: src/backends/androidsupport.cpp:152
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose an Android app"
+msgstr "Виберіть програму Android"
+
+#: src/backends/androidsupport.cpp:154
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "Android apps"
+msgstr "Програми Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:14
+#, kde-format
+msgctxt "@title settings page"
+msgid "Android Support"
+msgstr "Підтримка Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:32
+#, kde-format
+msgctxt "@info"
+msgid "The processor of this PC is too old to run Android."
+msgstr "Процесор цього ПК застарий для Android."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:33
+#, kde-format
+msgctxt "@info"
+msgid "This PC started with a kernel that can't run Android. Update ChoutesOS, restart, then try again."
+msgstr "Цей ПК запущено з ядром, яке не може запускати Android. Оновіть ChoutesOS, перезавантажте ПК і спробуйте ще раз."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:34
+#, kde-format
+msgctxt "@info"
+msgid "There isn't enough free space. Android Support needs 5 GB. Free up some space, then try again."
+msgstr "Недостатньо вільного місця. Для підтримки Android потрібно 5 ГБ. Звільніть місце і спробуйте ще раз."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:36
+#, kde-format
+msgctxt "@info"
+msgid "The download stopped. Check your internet connection, then try again."
+msgstr "Завантаження перервалося. Перевірте підключення до Інтернету і спробуйте ще раз."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:37
+#, kde-format
+msgctxt "@info"
+msgid "Android is still in use. Restart this PC, then try again."
+msgstr "Android досі використовується. Перезавантажте ПК і спробуйте ще раз."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:38
+#, kde-format
+msgctxt "@info"
+msgid "Android Support was removed, but some of its files could not be deleted."
+msgstr "Підтримку Android вилучено, але деякі її файли не вдалося видалити."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:39
+#, kde-format
+msgctxt "@info"
+msgid "Android did not start. Restart this PC, then try again."
+msgstr "Android не запустився. Перезавантажте ПК і спробуйте ще раз."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:40
+#, kde-format
+msgctxt "@info"
+msgid "Android did not stop. Restart this PC to stop it."
+msgstr "Android не зупинився. Перезавантажте ПК, щоб зупинити його."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:41
+#, kde-format
+msgctxt "@info"
+msgid "This file is not an Android app, or it is damaged. Download it again."
+msgstr "Цей файл не є програмою Android або пошкоджений. Завантажте його ще раз."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:42
+#, kde-format
+msgctxt "@info"
+msgid "This file holds an app in several parts, which can't be installed here. Look for a single .apk file of the same app."
+msgstr "Цей файл містить програму з кількох частин, яку не можна встановити тут. Знайдіть один файл .apk тієї самої програми."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:43
+#, kde-format
+msgctxt "@info"
+msgid "This app is made only for phone processors (ARM). Look for a version for x86_64, or for all devices."
+msgstr "Цю програму створено лише для процесорів телефонів (ARM). Знайдіть версію для x86_64 або для всіх пристроїв."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:44
+#, kde-format
+msgctxt "@info"
+msgid "Android did not accept this change. Open Android to see why."
+msgstr "Android не прийняв цю зміну. Відкрийте Android, щоб дізнатися чому."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:45
+#, kde-format
+msgctxt "@info"
+msgid "Android is taking too long to answer. Stop it, then try again."
+msgstr "Android надто довго не відповідає. Зупиніть його і спробуйте ще раз."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:47
+#, kde-format
+msgctxt "@info"
+msgid "Try again. If it keeps failing, restart this PC first."
+msgstr "Спробуйте ще раз. Якщо помилка повторюється, спершу перезавантажте ПК."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:53
+#, kde-format
+msgctxt "@info"
+msgid "Use Android apps next to your other apps, each in its own window and in the Start menu."
+msgstr "Користуйтеся програмами Android поруч з іншими програмами: кожна у власному вікні та в меню «Пуск»."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:65
+#, kde-format
+msgctxt "@title"
+msgid "This PC can't run Android"
+msgstr "Цей ПК не може запускати Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:75
+#, kde-format
+msgctxt "@title"
+msgid "Installation canceled"
+msgstr "Установлення скасовано"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:78
+#, kde-format
+msgctxt "@info"
+msgid "Nothing was left on this PC."
+msgstr "На цьому ПК нічого не залишилося."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:79
+#, kde-format
+msgctxt "@info"
+msgid "Android Support is ready. Add an app to begin."
+msgstr "Підтримка Android готова. Додайте програму, щоб почати."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:80
+#, kde-format
+msgctxt "@info"
+msgid "Android Support was removed. You can install it again here at any time."
+msgstr "Підтримку Android вилучено. Її можна знову встановити тут будь-коли."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:81
+#, kde-format
+msgctxt "@info"
+msgid "The app is installed. It is also in the Start menu."
+msgstr "Програму встановлено. Вона також є в меню «Пуск»."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:98
+#, kde-format
+msgctxt "@info"
+msgid "Checking…"
+msgstr "Перевірка…"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:101
+#, kde-format
+msgctxt "@info %1 is 1 or 2, %2 and %3 are sizes in MB"
+msgid "Downloading, part %1 of 2: %2 of %3 MB"
+msgstr "Завантаження, частина %1 з 2: %2 з %3 МБ"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:103
+#, kde-format
+msgctxt "@info"
+msgid "Setting up Android…"
+msgstr "Налаштування Android…"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:104
+#, kde-format
+msgctxt "@info"
+msgid "Getting ready…"
+msgstr "Підготовка…"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:107
+#, kde-format
+msgctxt "@info"
+msgid "Starting Android… This can take a minute."
+msgstr "Запуск Android… Це може тривати хвилину."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:108
+#, kde-format
+msgctxt "@info"
+msgid "Stopping Android…"
+msgstr "Зупинення Android…"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:109
+#, kde-format
+msgctxt "@info"
+msgid "Download about 1.1 GB. It takes about 2.5 GB on this PC."
+msgstr "Завантаження близько 1,1 ГБ. Займає близько 2,5 ГБ на цьому ПК."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:110
+#, kde-format
+msgctxt "@info"
+msgid "Android is running"
+msgstr "Android працює"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:111
+#, kde-format
+msgctxt "@info"
+msgid "Android is stopped. It starts when you open an Android app."
+msgstr "Android зупинено. Він запускається, коли ви відкриваєте програму Android."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:151
+#, kde-format
+msgctxt "@info"
+msgid "You can keep using this PC. Keep Settings open until it is done."
+msgstr "Можна далі користуватися ПК. Не закривайте «Параметри» до завершення."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:159
+#, kde-format
+msgctxt "@title:group"
+msgid "Android apps"
+msgstr "Програми Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:166
+#, kde-format
+msgctxt "@title"
+msgid "Add an app"
+msgstr "Додати програму"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:168
+#, kde-format
+msgctxt "@info"
+msgid "Choose an .apk file you downloaded. Only install apps from sources you trust."
+msgstr "Виберіть завантажений файл .apk. Установлюйте програми лише з джерел, яким довіряєте."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:171
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose file"
+msgstr "Вибрати файл"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:214
+#, kde-format
+msgctxt "@title"
+msgid "Android screen"
+msgstr "Екран Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:215
+#, kde-format
+msgctxt "@info"
+msgid "The whole Android screen, with its own settings and browser"
+msgstr "Увесь екран Android із власними параметрами та браузером"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:225
+#, kde-format
+msgctxt "@title"
+msgid "Uninstall Android Support"
+msgstr "Видалити підтримку Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:226
+#, kde-format
+msgctxt "@info"
+msgid "Frees its space on this PC. You can install it again here."
+msgstr "Звільняє її місце на цьому ПК. Її можна знову встановити тут."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:232
+#, kde-format
+msgctxt "@title:group"
+msgid "Good to know"
+msgstr "Корисно знати"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:235
+#, kde-format
+msgctxt "@info"
+msgid "Google Play and Google's own apps are not included. Apps that need them may not work."
+msgstr "Google Play і програми Google не входять до комплекту. Програми, яким вони потрібні, можуть не працювати."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:236
+#, kde-format
+msgctxt "@info"
+msgid "Apps made only for phone processors (ARM) don't run on this PC."
+msgstr "Програми, створені лише для процесорів телефонів (ARM), не працюють на цьому ПК."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:238
+#, kde-format
+msgctxt "@info"
+msgid "Android can't use the graphics card of this PC, so the processor draws its apps. Games will be slow."
+msgstr "Android не може використовувати відеокарту цього ПК, тому програми малює процесор. Ігри будуть повільними."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:240
+#, kde-format
+msgctxt "@info"
+msgid "Android uses about 1.5 GB of memory while it runs. Stop it when you don't need it."
+msgstr "Під час роботи Android використовує близько 1,5 ГБ пам'яті. Зупиняйте його, коли він не потрібен."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:256
+#, kde-format
+msgctxt "@info"
+msgid "Android asks you to confirm in its own window."
+msgstr "Android просить підтвердження у власному вікні."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:263
+#, kde-format
+msgctxt "@title:window"
+msgid "Uninstall Android Support?"
+msgstr "Видалити підтримку Android?"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:265
+#, kde-format
+msgctxt "@info"
+msgid "Android apps stop opening and leave the Start menu. They come back if you install it again, unless you delete them now."
+msgstr "Програми Android перестануть відкриватися та зникнуть із меню «Пуск». Вони повернуться після повторного встановлення, якщо не видалити їх зараз."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:270
+#, kde-format
+msgctxt "@option:check"
+msgid "Also delete my Android apps and their files"
+msgstr "Також видалити мої програми Android та їхні файли"
+
+msgctxt "@title settings page"
+msgid "macOS Support"
+msgstr "Підтримка macOS"
+
+msgctxt "@info"
+msgid "Checking…"
+msgstr "Перевірка…"
+
+msgctxt "@info"
+msgid "Setting up…"
+msgstr "Налаштування…"
+
+msgctxt "@info, megabytes"
+msgid "Downloading… %1 of %2 MB"
+msgstr "Завантаження… %1 з %2 МБ"
+
+msgctxt "@info"
+msgid "Downloading…"
+msgstr "Завантаження…"
+
+msgctxt "@info"
+msgid "Removing macOS Support…"
+msgstr "Вилучення підтримки macOS…"
+
+msgctxt "@info, %1 is a version number"
+msgid "Installed · Darling %1"
+msgstr "Установлено · Darling %1"
+
+msgctxt "@info"
+msgid "There isn't enough free space. macOS Support needs about 4 GB."
+msgstr "Недостатньо вільного місця. Для підтримки macOS потрібно близько 4 ГБ."
+
+msgctxt "@info"
+msgid "There isn't enough free space for this app."
+msgstr "Для цієї програми недостатньо вільного місця."
+
+msgctxt "@info"
+msgid "The download stopped. Check your internet connection and try again."
+msgstr "Завантаження перервалося. Перевірте з'єднання з Інтернетом і спробуйте ще раз."
+
+msgctxt "@info"
+msgid "This PC is set up to refuse what Mac apps need to run (user namespaces)."
+msgstr "Цей комп'ютер налаштовано так, що він забороняє потрібне програмам для Mac (простори імен користувача)."
+
+msgctxt "@info"
+msgid "This file holds no Mac app that can be read. Download it again, or choose another one."
+msgstr "У цьому файлі немає програми для Mac, яку можна прочитати. Завантажте його ще раз або виберіть інший."
+
+msgctxt "@info"
+msgid "There is no app in this file."
+msgstr "У цьому файлі немає програми."
+
+msgctxt "@info"
+msgid "This app is made for Apple silicon only. Look for its Intel or Universal version."
+msgstr "Цю програму створено лише для процесорів Apple. Знайдіть її версію Intel або Universal."
+
+msgctxt "@info"
+msgid "The installer in this file stopped before it was done. It may not work with macOS Support yet."
+msgstr "Установник із цього файлу зупинився передчасно. Можливо, він ще не працює з підтримкою macOS."
+
+msgctxt "@info"
+msgid "The password was not given, so nothing changed."
+msgstr "Пароль не було введено, тому нічого не змінилося."
+
+msgctxt "@info"
+msgid "Another installation may be running. Wait for it to finish, then try again."
+msgstr "Можливо, триває інше встановлення. Дочекайтеся його завершення й спробуйте ще раз."
+
+msgctxt "@info"
+msgid "Open the log to see what happened, then try again."
+msgstr "Відкрийте журнал, щоб побачити, що сталося, і спробуйте ще раз."
+
+msgctxt "@title"
+msgid "Experimental"
+msgstr "Експериментально"
+
+msgctxt "@info"
+msgid "Some Mac apps run, many don't yet. Nothing here changes the rest of your PC."
+msgstr "Деякі програми для Mac працюють, багато ще ні. Решта комп'ютера не змінюється."
+
+msgctxt "@title"
+msgid "Mac apps can't run on this PC"
+msgstr "Програми для Mac не можуть працювати на цьому комп'ютері"
+
+msgctxt "@title"
+msgid "Done"
+msgstr "Готово"
+
+msgctxt "@title"
+msgid "It didn't work"
+msgstr "Не вдалося"
+
+msgctxt "@info"
+msgid "macOS Support is ready. Choose a Mac app to install below."
+msgstr "Підтримка macOS готова. Виберіть нижче програму для Mac, щоб установити її."
+
+msgctxt "@info"
+msgid "macOS Support was removed. You can install it again here at any time."
+msgstr "Підтримку macOS вилучено. Її можна будь-коли встановити тут знову."
+
+msgctxt "@info"
+msgid "The app was deleted."
+msgstr "Програму видалено."
+
+msgctxt "@info, %1 is one or more app names"
+msgid "%1 is installed. You'll find it here and in Start."
+msgstr "Установлено: %1. Шукайте тут і в меню «Пуск»."
+
+msgctxt "@info"
+msgid "It is installed, but it has no app to open."
+msgstr "Установлення завершено, але в ньому немає програми, яку можна відкрити."
+
+msgctxt "@title, %1 is an app name"
+msgid "%1 closed right away"
+msgstr "Одразу закрилося: %1"
+
+msgctxt "@info"
+msgid "It may not work with macOS Support yet."
+msgstr "Можливо, вона ще не працює з підтримкою macOS."
+
+msgctxt "@title"
+msgid "macOS Support"
+msgstr "Підтримка macOS"
+
+msgctxt "@title:group"
+msgid "Mac apps"
+msgstr "Програми для Mac"
+
+msgctxt "@title"
+msgid "Install a Mac app"
+msgstr "Установити програму для Mac"
+
+msgctxt "@info"
+msgid "From a .dmg, .pkg or .zip file made for Intel Macs"
+msgstr "З файлу .dmg, .pkg або .zip для Mac із процесором Intel"
+
+msgctxt "@info"
+msgid "Getting ready for the first Mac app…"
+msgstr "Підготовка до першої програми для Mac…"
+
+msgctxt "@info"
+msgid "Installing the app… This can take a while."
+msgstr "Установлення програми… Це може тривати деякий час."
+
+msgctxt "@info"
+msgid "Opening the file…"
+msgstr "Відкриття файлу…"
+
+msgctxt "@action:button"
+msgid "Choose file"
+msgstr "Вибрати файл"
+
+msgctxt "@info"
+msgid "Made for Apple silicon only, so it can't run here"
+msgstr "Створено лише для процесорів Apple, тому не може працювати тут"
+
+msgctxt "@action:button"
+msgid "Delete"
+msgstr "Видалити"
+
+msgctxt "@title"
+msgid "Try it with Chess"
+msgstr "Спробуйте із шахами"
+
+msgctxt "@info"
+msgid "The chess game of macOS comes with macOS Support."
+msgstr "Шахи з macOS входять до підтримки macOS."
+
+msgctxt "@title"
+msgid "Close all Mac apps"
+msgstr "Закрити всі програми для Mac"
+
+msgctxt "@info"
+msgid "Also frees the memory they use. Save your work first."
+msgstr "Також звільняє пам'ять, яку вони займають. Спочатку збережіть свою роботу."
+
+msgctxt "@action:button"
+msgid "Close all"
+msgstr "Закрити всі"
+
+msgctxt "@title:group"
+msgid "What to expect"
+msgstr "Чого очікувати"
+
+msgctxt "@title"
+msgid "What works"
+msgstr "Що працює"
+
+msgctxt "@info"
+msgid "Small and simple apps, mostly"
+msgstr "Переважно невеликі й прості програми"
+
+msgctxt "@title"
+msgid "Simple apps"
+msgstr "Прості програми"
+
+msgctxt "@info"
+msgid "VLC and LocalSend open, for example. Parts of an app can still be missing or look wrong."
+msgstr "Наприклад, відкриваються VLC і LocalSend. Деяких частин програм може бракувати, або вони можуть мати неправильний вигляд."
+
+msgctxt "@title"
+msgid "Apps made for Intel Macs"
+msgstr "Програми для Mac із процесором Intel"
+
+msgctxt "@info"
+msgid "Files named Intel, x64 or Universal."
+msgstr "Файли з Intel, x64 або Universal у назві."
+
+msgctxt "@title"
+msgid "What doesn't work yet"
+msgstr "Що ще не працює"
+
+msgctxt "@info"
+msgid "Most big apps"
+msgstr "Більшість великих програм"
+
+msgctxt "@title"
+msgid "Big apps"
+msgstr "Великі програми"
+
+msgctxt "@info"
+msgid "Photoshop, Illustrator, Discord, Logic Pro, GarageBand and Xcode, for example."
+msgstr "Наприклад, Photoshop, Illustrator, Discord, Logic Pro, GarageBand і Xcode."
+
+msgctxt "@title"
+msgid "Apps made for Apple silicon only"
+msgstr "Програми лише для процесорів Apple"
+
+msgctxt "@info"
+msgid "Files named Apple silicon, arm64 or M1 can't run on this PC."
+msgstr "Файли з Apple silicon, arm64 або M1 у назві не можуть працювати на цьому комп'ютері."
+
+msgctxt "@title"
+msgid "App Store and iCloud"
+msgstr "App Store та iCloud"
+
+msgctxt "@info"
+msgid "There is no App Store and no signing in with an Apple Account."
+msgstr "Тут немає App Store і не можна ввійти в обліковий запис Apple."
+
+msgctxt "@title:group"
+msgid "More"
+msgstr "Більше"
+
+msgctxt "@title"
+msgid "Log"
+msgstr "Журнал"
+
+msgctxt "@info"
+msgid "What happened the last time a Mac app was installed or opened"
+msgstr "Що сталося, коли програму для Mac востаннє встановлювали або відкривали"
+
+msgctxt "@title"
+msgid "Remove macOS Support"
+msgstr "Вилучити підтримку macOS"
+
+msgctxt "@info"
+msgid "Frees about 2 GB. You can install it again here."
+msgstr "Звільняє близько 2 ГБ. Її можна встановити тут знову."
+
+msgctxt "@title"
+msgid "Made with Darling"
+msgstr "Створено з Darling"
+
+msgctxt "@info"
+msgid "macOS Support runs Mac apps with Darling, free software under the GPL 3. It is not made or supported by Apple."
+msgstr "Підтримка macOS запускає програми для Mac за допомогою Darling, вільної програми за ліцензією GPL 3. Apple її не створює й не підтримує."
+
+msgctxt "@title:window"
+msgid "Install this Mac app?"
+msgstr "Установити цю програму для Mac?"
+
+msgctxt "@info, %1 is a file name"
+msgid "%1 will be installed for you only. Install Mac apps only from people you trust."
+msgstr "%1 буде встановлено лише для вас. Установлюйте програми для Mac лише від тих, кому довіряєте."
+
+msgctxt "@title:window, %1 is an app name"
+msgid "Delete %1?"
+msgstr "Видалити %1?"
+
+msgctxt "@info"
+msgid "The app goes away. Files you made with it stay."
+msgstr "Програма зникне. Створені в ній файли залишаться."
+
+msgctxt "@title:window"
+msgid "Remove macOS Support?"
+msgstr "Вилучити підтримку macOS?"
+
+msgctxt "@info"
+msgid "Mac apps close now and stop opening until you install it again."
+msgstr "Програми для Mac зараз закриються й не відкриватимуться, доки ви не встановите її знову."
+
+msgctxt "@option:check"
+msgid "Also delete my Mac apps and their files"
+msgstr "Видалити також мої програми для Mac та їхні файли"
+
+msgctxt "@title:window"
+msgid "Choose a Mac app"
+msgstr "Виберіть програму для Mac"
+
+msgctxt "@item file type"
+msgid "Mac apps (*.dmg, *.pkg, *.zip)"
+msgstr "Програми для Mac (*.dmg, *.pkg, *.zip)"
+
+msgctxt "@item file type"
+msgid "All files"
+msgstr "Усі файли"
+
+msgctxt "@info the chess game of macOS"
+msgid "Chess"
+msgstr "Шахи"
+
+msgid "Install the Mac app in this file"
+msgstr "Установити програму для Mac із цього файлу"
+
+msgctxt "@info"
+msgid "An open Mac app can use more than 1 GB of memory. On a PC with little memory, open one at a time."
+msgstr "Відкрита програма Mac може займати понад 1 ГБ пам'яті. Якщо на комп'ютері мало пам'яті, відкривайте їх по одній."

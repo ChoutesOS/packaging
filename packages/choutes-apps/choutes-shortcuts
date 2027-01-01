@@ -5,7 +5,8 @@
 Runs as the user before Plasma starts (/etc/xdg/plasma-workspace/env/choutes-shortcuts.sh), so the
 global shortcut service reads the new shortcuts when it starts. Changed only once for each version
 of this table and each choice:
-  ~/.config/choutes-shortcutsrc  [General] Mode=choutes (default) or Mode=kde
+  ~/.config/choutes-shortcutsrc  [General] Mode=choutes. The old choice Mode=kde is gone: an
+  account that had it gets the ChoutesOS shortcuts once at its next sign-in.
 Rules: a combination that Windows uses gets the Windows action; the KDE action it had moves to
 another combination (it is not removed). A shortcut that the user changed is never touched:
 only entries that still have the value of the other mode are changed.
@@ -61,13 +62,7 @@ def log(text):
 
 
 def mode():
-    try:
-        for line in CHOICE.read_text(encoding="utf-8").splitlines():
-            if line.strip().startswith("Mode="):
-                value = line.split("=", 1)[1].strip()
-                return value if value in ("choutes", "kde") else "choutes"
-    except OSError:
-        pass
+    """Always the ChoutesOS shortcuts; a Mode=kde left in choutes-shortcutsrc is ignored."""
     return "choutes"
 
 

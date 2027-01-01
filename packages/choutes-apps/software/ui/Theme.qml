@@ -49,9 +49,10 @@ QtObject {
     readonly property color accentText: _accent.text
     readonly property color accentDisabled: _accent.disabled
     readonly property color textOnAccent: _accent.onAccent
-    // Rust-glass on (see-through glass, light, motion) or off (solid and
-    // plain), as the "Rust-glass effect" switch of Settings sets it for
-    // every ChoutesOS app
+    // Rust-glass on (the default: see-through glass over the blurred
+    // picture of the lock screen, the accent leaning to magenta) or off
+    // (solid, plain), as the "Rust-glass effect" switch of Settings sets
+    // it for every ChoutesOS app (kdeglobals [ChoutesOS] TransparencyEffects)
     readonly property bool glass: choutes ? choutes.glass : true
     // The Windows 10 look of Settings (choutesshellrc [Appearance] Look):
     // square corners, flat lists, a full-height bar on the chosen place
@@ -68,6 +69,8 @@ QtObject {
     readonly property color backdrop: night ? "#f2000000" : "#e0f6f3fb"
     readonly property color backdropSolid: night ? "#000000" : "#f6f3fb"
     // nav pane and side areas
+    // the tint over the picture behind the window with rust-glass
+    readonly property color glassTint: night ? "#b3000000" : "#80f6f3fb"
     readonly property color paneSolid: night ? "#000000" : "#efebf7"
     // the content area beside the nav pane (bg.layer)
     readonly property color layer: night ? "#08ffffff" : "#99ffffff"
@@ -108,7 +111,7 @@ QtObject {
     readonly property color text: night ? "#f1f0f4" : "#17151c"
     readonly property color textSecondary: night ? "#b5b3bc" : "#54525b"
     readonly property color textTertiary: night ? "#97949f" : "#6c6975"
-    readonly property color textDisabled: night ? "#7a7883" : "#8b8993"
+    readonly property color textDisabled: night ? "#5d5b64" : "#aaa8b0"
 
     // --- focus (keyboard only) -----------------------------------------
     readonly property color focusOuter: night ? "#f1f0f4" : "#17151c"
@@ -155,27 +158,21 @@ QtObject {
     readonly property int s9: 40
     readonly property int s10: 48
 
-    // the radii of Settings
-    readonly property real radiusControl: windows10 ? 0 : 10       // buttons, fields, chips' inner shapes
-    readonly property real radiusCard: windows10 ? 0 : 10          // cards, tiles, screenshots
-    readonly property real radiusHero: windows10 ? 0 : 16          // the hero and big artwork
-    readonly property real radiusOverlay: windows10 ? 0 : 16       // the page layer, popups, dialogs
-    readonly property real radiusSmall: windows10 ? 0 : 3          // progress, rating bars
+    readonly property real radiusControl: 6        // buttons, fields, chips' inner shapes
+    readonly property real radiusCard: 8           // cards, tiles, screenshots
+    readonly property real radiusHero: 12          // the hero and big artwork
+    readonly property real radiusSmall: 2          // progress, rating bars
 
     readonly property int controlHeight: 32
     readonly property int controlMinWidth: 120     // Get, Open, Install
     readonly property int headerHeight: 52         // the bar with the search box
     readonly property int searchMaxWidth: 560
-    // the navigation pane, as in Settings: 300 wide, 56 with icons only
-    readonly property int paneWidth: 300
-    readonly property int paneCompactWidth: 56
-    readonly property int paneItemHeight: 40
     readonly property int railWidth: 88
     readonly property int railItemWidth: 78
     readonly property int railItemHeight: 58
     readonly property int railIcon: 22
     readonly property int pillWidth: 3
-    readonly property int pillHeight: 18
+    readonly property int pillHeight: 16
     readonly property int progressHeight: 4
     readonly property int contentPadding: 32       // page edges next to the rail
     readonly property int contentMaxWidth: 1600

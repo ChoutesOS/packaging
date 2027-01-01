@@ -1,0 +1,357 @@
+# ChoutesOS: the text of the choutes command and of the package helpers.
+msgid ""
+msgstr ""
+"Project-Id-Version: choutes\n"
+"Language: ms\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "the ChoutesOS command for apps and updates"
+msgstr "arahan ChoutesOS untuk aplikasi dan kemas kini"
+
+msgid "get every update (the system is updated at the next restart)"
+msgstr "dapatkan semua kemas kini (sistem dikemas kini semasa but semula)"
+
+msgid "only show which updates are waiting"
+msgstr "tunjukkan kemas kini yang menunggu sahaja"
+
+msgid "install apps"
+msgstr "pasang aplikasi"
+
+msgid "remove apps"
+msgstr "buang aplikasi"
+
+msgid "find an app"
+msgstr "cari aplikasi"
+
+msgid "details of an app"
+msgstr "butiran aplikasi"
+
+msgid "the apps that you installed"
+msgstr "aplikasi yang anda pasang"
+
+msgid "repair updates and installations that do not work"
+msgstr "baiki kemas kini dan pemasangan yang tidak berfungsi"
+
+msgid "free space: old downloads, unused parts, old logs"
+msgstr "kosongkan ruang: muat turun lama, bahagian tidak digunakan, log lama"
+
+msgid "the kernel in use and the installed kernels"
+msgstr "kernel yang digunakan dan kernel yang dipasang"
+
+msgid "start the desktop, or only the text console"
+msgstr "mulakan desktop, atau konsol teks sahaja"
+
+msgid "the version of ChoutesOS"
+msgstr "versi ChoutesOS"
+
+msgid "no questions (answer yes)"
+msgstr "tanpa soalan (jawab ya)"
+
+#, c-format
+msgid "NAME is a package name, or a Flathub ID such as %s."
+msgstr "NAME ialah nama pakej, atau ID Flathub seperti %s."
+
+msgid "The parts of ChoutesOS are protected and cannot be removed."
+msgstr "Bahagian ChoutesOS dilindungi dan tidak boleh dibuang."
+
+#, c-format
+msgid "Help: %s"
+msgstr "Bantuan: %s"
+
+msgid "y"
+msgstr "y"
+
+msgid "n"
+msgstr "t"
+
+msgid "Nothing was changed."
+msgstr "Tiada apa-apa yang diubah."
+
+msgid "Checking for updates…"
+msgstr "Menyemak kemas kini…"
+
+#, c-format
+msgid "System packages (%s):"
+msgstr "Pakej sistem (%s):"
+
+#, c-format
+msgid "  … and %s more"
+msgstr "  … dan %s lagi"
+
+msgid "System packages: up to date"
+msgstr "Pakej sistem: terkini"
+
+msgid "System packages: checked when the update starts"
+msgstr "Pakej sistem: disemak apabila kemas kini bermula"
+
+#, c-format
+msgid "Flatpak apps (%s):"
+msgstr "Aplikasi Flatpak (%s):"
+
+msgid "Flatpak apps: up to date"
+msgstr "Aplikasi Flatpak: terkini"
+
+#, c-format
+msgid "Run choutes %s as yourself (without sudo)."
+msgstr "Jalankan choutes %s sebagai diri anda (tanpa sudo)."
+
+msgid "Get every update now? The system update is installed when the computer restarts."
+msgstr "Dapatkan semua kemas kini sekarang? Kemas kini sistem dipasang apabila komputer but semula."
+
+#, c-format
+msgid "%s cannot be installed. ChoutesOS has its own Files, Software, and choutes."
+msgstr "%s tidak boleh dipasang. ChoutesOS mempunyai Fail, Software dan choutes sendiri."
+
+#, c-format
+msgid "Install %s from Flathub?"
+msgstr "Pasang %s daripada Flathub?"
+
+#, c-format
+msgid "%s could not be installed."
+msgstr "%s tidak dapat dipasang."
+
+#, c-format
+msgid "%s is not a package name."
+msgstr "%s bukan nama pakej."
+
+#, c-format
+msgid "%s is already installed."
+msgstr "%s sudah dipasang."
+
+#, c-format
+msgid "%s comes from the AUR: people outside ChoutesOS made it."
+msgstr "%s datang daripada AUR: orang di luar ChoutesOS yang membuatnya."
+
+#, c-format
+msgid "Build and install %s?"
+msgstr "Bina dan pasang %s?"
+
+#, c-format
+msgid "%s was not found."
+msgstr "%s tidak ditemui."
+
+msgid "On Flathub:"
+msgstr "Di Flathub:"
+
+#, c-format
+msgid "Install one with: %s"
+msgstr "Pasang satu dengan: %s"
+
+#, c-format
+msgid "Install %s?"
+msgstr "Pasang %s?"
+
+#, c-format
+msgid "%s is not installed."
+msgstr "%s tidak dipasang."
+
+#, c-format
+msgid "Remove %s? Your files stay."
+msgstr "Buang %s? Fail anda kekal."
+
+msgid "ChoutesOS packages:"
+msgstr "Pakej ChoutesOS:"
+
+msgid "Flathub:"
+msgstr "Flathub:"
+
+msgid "Packages that you installed:"
+msgstr "Pakej yang anda pasang:"
+
+msgid "Flatpak apps:"
+msgstr "Aplikasi Flatpak:"
+
+msgid "Repair the lists, the signing keys, and the packages of ChoutesOS now? Your files and apps stay."
+msgstr "Baiki senarai, kunci tandatangan dan pakej ChoutesOS sekarang? Fail dan aplikasi anda kekal."
+
+msgid "Free space now (old downloads, unused parts, old logs)?"
+msgstr "Kosongkan ruang sekarang (muat turun lama, bahagian tidak digunakan, log lama)?"
+
+#, c-format
+msgid "In use: %s"
+msgstr "Sedang digunakan: %s"
+
+#, c-format
+msgid "Installed: %s"
+msgstr "Dipasang: %s"
+
+msgid "The desktop starts with the computer."
+msgstr "Desktop bermula bersama komputer."
+
+msgid "Only the text console starts with the computer."
+msgstr "Hanya konsol teks bermula bersama komputer."
+
+#, c-format
+msgid "choutes has no command %s. All commands: %s"
+msgstr "choutes tiada arahan %s. Semua arahan: %s"
+
+msgid "ChoutesOS update"
+msgstr "Kemas kini ChoutesOS"
+
+msgid "1/2 System"
+msgstr "1/2 Sistem"
+
+#, c-format
+msgid "The update could not be prepared for the restart. Run %s, then try again."
+msgstr "Kemas kini tidak dapat disediakan untuk but semula. Jalankan %s, kemudian cuba lagi."
+
+#, c-format
+msgid "The system update did not finish. Nothing was changed. Run %s, then try again."
+msgstr "Kemas kini sistem tidak selesai. Tiada apa-apa yang diubah. Jalankan %s, kemudian cuba lagi."
+
+msgid "2/2 Flatpak apps"
+msgstr "2/2 Aplikasi Flatpak"
+
+msgid "Some Flatpak apps were not updated; Software tries again."
+msgstr "Sesetengah aplikasi Flatpak tidak dikemas kini; Software akan cuba lagi."
+
+msgid "The update is ready. ChoutesOS installs it when the computer restarts."
+msgstr "Kemas kini sudah sedia. ChoutesOS memasangnya apabila komputer but semula."
+
+msgid "Restart now?"
+msgstr "But semula sekarang?"
+
+msgid "ChoutesOS is up to date."
+msgstr "ChoutesOS sudah terkini."
+
+msgid "There is no terminal to answer this question, so nothing was changed."
+msgstr "Tiada terminal untuk menjawab soalan ini, jadi tiada apa-apa yang diubah."
+
+#, c-format
+msgid "Type %s to continue, or press Enter to stop:"
+msgstr "Taip %s untuk teruskan, atau tekan Enter untuk berhenti:"
+
+msgid "This update does not come from ChoutesOS."
+msgstr "Kemas kini ini tidak datang daripada ChoutesOS."
+
+#, c-format
+msgid "The tested way is %s, or Settings > Updates: everything is updated together, with a restore point."
+msgstr "Cara yang telah diuji ialah %s, atau Tetapan > Kemas kini: semuanya dikemas kini bersama, dengan titik pemulihan."
+
+#, c-format
+msgid "This would install another desktop or window manager: %s"
+msgstr "Ini akan memasang desktop atau pengurus tetingkap lain: %s"
+
+msgid "It can change the login screen and the shared settings, and the ChoutesOS desktop may then not work as before."
+msgstr "Ia boleh mengubah skrin log masuk dan tetapan bersama, dan desktop ChoutesOS mungkin tidak berfungsi seperti dahulu."
+
+msgid "STOPPED: this would remove a part of ChoutesOS. Nothing was changed."
+msgstr "DIHENTIKAN: ini akan membuang sebahagian daripada ChoutesOS. Tiada apa-apa yang diubah."
+
+#, c-format
+msgid "Apps that you installed can be removed with %s, or in Software."
+msgstr "Aplikasi yang anda pasang boleh dibuang dengan %s, atau dalam Software."
+
+#, c-format
+msgid "Installing %s…"
+msgstr "Memasang %s…"
+
+#, c-format
+msgid "Updating the system together with %s…"
+msgstr "Mengemas kini sistem bersama %s…"
+
+#, c-format
+msgid "%s could not be installed. Send a screenshot on the ChoutesOS Discord server to get help."
+msgstr "%s tidak dapat dipasang. Hantar tangkapan skrin di pelayan Discord ChoutesOS untuk mendapatkan bantuan."
+
+#, c-format
+msgid "%s needs newer system packages. Try again after the next system update."
+msgstr "%s memerlukan pakej sistem yang lebih baharu. Cuba lagi selepas kemas kini sistem seterusnya."
+
+#, c-format
+msgid "Done. %s is installed."
+msgstr "Selesai. %s telah dipasang."
+
+#, c-format
+msgid "%s is a part of ChoutesOS and cannot be removed here."
+msgstr "%s ialah sebahagian daripada ChoutesOS dan tidak boleh dibuang di sini."
+
+#, c-format
+msgid "%s is the kernel that runs now. Start another kernel first (boot menu), then remove it."
+msgstr "%s ialah kernel yang sedang berjalan. Mulakan kernel lain dahulu (menu but), kemudian buang yang ini."
+
+#, c-format
+msgid "Removing %s…"
+msgstr "Membuang %s…"
+
+#, c-format
+msgid "%s could not be removed: other installed software needs it."
+msgstr "%s tidak dapat dibuang: perisian lain yang dipasang memerlukannya."
+
+msgid "These could not be removed together: other installed software needs one of them. Remove them one by one to see which."
+msgstr "Ini tidak dapat dibuang bersama: perisian lain memerlukan salah satu daripadanya. Buang satu demi satu untuk melihat yang mana."
+
+#, c-format
+msgid "Done. %s is removed."
+msgstr "Selesai. %s telah dibuang."
+
+#, c-format
+msgid "Done. %s applications are removed."
+msgstr "Selesai. %s aplikasi telah dibuang."
+
+msgid "Connecting to the package repositories…"
+msgstr "Menyambung ke repositori pakej…"
+
+msgid "Could not reach the package repositories. Connect to the internet and try again."
+msgstr "Repositori pakej tidak dapat dicapai. Sambung ke internet dan cuba lagi."
+
+msgid "Another installation is running; waiting until it ends…"
+msgstr "Pemasangan lain sedang berjalan; menunggu sehingga selesai…"
+
+msgid "Another installation is running. Wait until it ends, then try again."
+msgstr "Pemasangan lain sedang berjalan. Tunggu sehingga selesai, kemudian cuba lagi."
+
+msgid "Another installation has run for more than 5 minutes. Restart the computer, then try again."
+msgstr "Pemasangan lain telah berjalan lebih daripada 5 minit. But semula komputer, kemudian cuba lagi."
+
+msgid "Removing a lock left by an installation that was stopped."
+msgstr "Membuang kunci yang ditinggalkan oleh pemasangan yang terhenti."
+
+msgid "Downloading the ChoutesOS system update…"
+msgstr "Memuat turun kemas kini sistem ChoutesOS…"
+
+msgid "Downloading the ChoutesOS updates…"
+msgstr "Memuat turun kemas kini ChoutesOS…"
+
+msgid "The update could not be downloaded. Check the internet connection and try again."
+msgstr "Kemas kini tidak dapat dimuat turun. Semak sambungan internet dan cuba lagi."
+
+msgid "Done. Downloaded; it is installed at the restart."
+msgstr "Selesai. Sudah dimuat turun; ia dipasang semasa but semula."
+
+msgid "Done. The update is ready. It is installed when the computer restarts."
+msgstr "Selesai. Kemas kini sudah sedia. Ia dipasang apabila komputer but semula."
+
+msgid "Done. The computer restarts now to install the update."
+msgstr "Selesai. Komputer but semula sekarang untuk memasang kemas kini."
+
+msgid "Checking the signing keys…"
+msgstr "Menyemak kunci tandatangan…"
+
+msgid "The signing keys could not be repaired."
+msgstr "Kunci tandatangan tidak dapat dibaiki."
+
+msgid "The signing keys cannot be read before login, so the update cannot be installed at a restart. Run choutes repair, then try again."
+msgstr "Kunci tandatangan tidak dapat dibaca sebelum log masuk, jadi kemas kini tidak dapat dipasang semasa but semula. Jalankan choutes repair, kemudian cuba lagi."
+
+msgid "Checking the files of every installed package…"
+msgstr "Menyemak fail setiap pakej yang dipasang…"
+
+#, c-format
+msgid "Installing again: %s"
+msgstr "Memasang semula: %s"
+
+#, c-format
+msgid "Files of %s are missing; the next update brings them back."
+msgstr "Fail %s tiada; kemas kini seterusnya akan mengembalikannya."
+
+msgid "Checking the Flatpak apps…"
+msgstr "Menyemak aplikasi Flatpak…"
+
+msgid "Done. ChoutesOS is repaired."
+msgstr "Selesai. ChoutesOS telah dibaiki."
+
+msgid "Not everything could be repaired. Send the lines above on the ChoutesOS Discord server."
+msgstr "Tidak semuanya dapat dibaiki. Hantar baris di atas di pelayan Discord ChoutesOS."

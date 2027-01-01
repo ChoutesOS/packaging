@@ -222,7 +222,8 @@ private Q_SLOTS:
                 if (p.kcm.startsWith(QStringLiteral("kcm_")))
                     answered.append(p.kcm);
                 for (const QString &module : answered) {
-                    QVERIFY2(module.startsWith(QStringLiteral("kcm_")), qPrintable(module));
+                    // a module id, or the old id of a renamed page (gaming/choutes-play)
+                    QVERIFY2(module.startsWith(QStringLiteral("kcm_")) || module.contains(QLatin1Char('/')), qPrintable(module));
                     QVERIFY2(!modules.contains(module), qPrintable(module + QStringLiteral(" twice")));
                     modules.insert(module);
                 }

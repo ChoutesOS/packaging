@@ -12,6 +12,7 @@
 # stops paru: when a key cannot be found, paru reports it as before.
 set -u
 export LC_ALL=C
+export PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
 only=0
 [[ "${1:-}" == --keys-only ]] && { only=1; shift; }
 # Keys of kernel.org developers, also published in the web key directory of kernel.org.

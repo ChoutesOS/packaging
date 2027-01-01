@@ -28,7 +28,7 @@ if [[ ! -x "${real}" || "${real}" -ef "$0" ]]; then
 fi
 LOG=/var/log/choutes-warnings.log
 DISCORD="https://discord.gg/nYdsKv7Fra"
-GUARDS=" rm mv chmod chown chgrp dd shred wipefs blkdiscard mkfs mkfs.ext2 mkfs.ext3 mkfs.ext4 mkfs.btrfs mkfs.fat mkfs.vfat mkfs.msdos mkfs.exfat mkfs.ntfs mkfs.xfs mkfs.f2fs mkswap fdisk sfdisk cfdisk gdisk sgdisk cgdisk parted pacman "
+GUARDS=" rm mv chmod chown chgrp dd shred wipefs blkdiscard mkfs mkfs.ext2 mkfs.ext3 mkfs.ext4 mkfs.btrfs mkfs.fat mkfs.vfat mkfs.msdos mkfs.exfat mkfs.ntfs mkfs.xfs mkfs.f2fs mkswap fdisk sfdisk cfdisk gdisk sgdisk cgdisk parted "
 ROOT_LINKS=" bin sbin lib lib64 lib32 "
 ETC_FILES=" passwd shadow group gshadow fstab crypttab sudoers pacman.conf "
 HOME_NAMES=" Desktop Documents Downloads Music Pictures Public Templates Videos .config .local .ssh .gnupg "
@@ -54,7 +54,7 @@ exempt() {
 # The guards themselves (their files can only be changed by an update).
 is_guard() {   # is_guard DIR NAME
   { [[ "$1" -ef /usr/local/bin ]] && in_list "$2" "${GUARDS}"; } && return 0
-  { [[ "$1" -ef /usr/lib/choutes ]] && in_list "$2" " command-guard pacman-guard remove-guard "; } && return 0
+  { [[ "$1" -ef /usr/lib/choutes ]] && in_list "$2" " command-guard pacman-guard remove-guard pkg-tools pkg "; } && return 0
   [[ "$1" -ef /usr/share/libalpm/hooks && "$2" == 00-choutes-guard-*.hook ]]
 }
 
@@ -105,7 +105,7 @@ protected_remove() {
     # In /etc and /var: the folders of installed packages (a folder left over from a removed
     # package can go).
     if [[ "${up}" -ef /etc || "${up}" -ef /var ]]; then
-      /usr/bin/pacman -Qqo -- "${p}" >/dev/null 2>&1 && return 0
+      PATH="/usr/lib/choutes/pkg:${PATH}" pacman -Qqo -- "${p}" >/dev/null 2>&1 && return 0
       return 1
     fi
     is_home "${up}" && home_folder "${up}" "${base}" && return 0

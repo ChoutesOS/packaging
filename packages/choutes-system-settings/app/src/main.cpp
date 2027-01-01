@@ -5,6 +5,7 @@
 // A second choutes-settings hands its page to the window already open.
 
 #include "categorymodel.h"
+#include "macopenrequest.h"
 #include "modulehost.h"
 #include "network.h"
 #include "performance.h"
@@ -126,6 +127,10 @@ QString wantedPage(const QCommandLineParser &parser)
     const QString vpnFile = parser.value(QStringLiteral("import-vpn"));
     if (!vpnFile.isEmpty() && VpnImportRequest::instance()->request(vpnFile))
         return QStringLiteral("network/vpn");
+    // a .dmg or .pkg: the macOS Support page, which offers to install the app in it
+    const QString macFile = parser.value(QStringLiteral("open-mac"));
+    if (!macFile.isEmpty() && MacOpenRequest::instance()->request(macFile))
+        return QStringLiteral("apps/macos-support");
     const QString page = parser.value(QStringLiteral("page"));
     return page.isEmpty() ? parser.positionalArguments().value(0) : page;
 }
@@ -253,6 +258,7 @@ int main(int argc, char *argv[])
     about.setupCommandLine(&parser);
     parser.addOption({QStringLiteral("page"), i18n("Settings page to open"), i18n("page")});
     parser.addOption({QStringLiteral("import-vpn"), i18n("Add the VPN from this configuration file"), i18n("file")});
+    parser.addOption({QStringLiteral("open-mac"), i18n("Install the Mac app in this file"), i18n("file")});
     parser.addOption({QStringLiteral("background"),
                       i18n("Start without a window and look for system updates now and then")});
     parser.addOption({QStringLiteral("install"), i18n("Download the system updates and set them up for the next start")});
@@ -455,6 +461,7 @@ int main(int argc, char *argv[])
                                           i18n("page")});
                          again.addOption({QStringLiteral("import-vpn"), i18n("Add the VPN from this configuration file"),
                                           i18n("file")});
+                         again.addOption({QStringLiteral("open-mac"), i18n("Install the Mac app in this file"), i18n("file")});
                          again.addOption({QStringLiteral("background"), QString()});
                          again.addOption({QStringLiteral("install"), QString()});
                          again.addPositionalArgument(QStringLiteral("page"), i18n("Settings page to open"));

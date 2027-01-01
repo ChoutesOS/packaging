@@ -11,6 +11,7 @@
 # itself into the new kernel, and a notification tells the result after login.
 set -u
 export LC_ALL=C.UTF-8
+export PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
 DIR=/var/lib/choutes/offline-update
 LOG=/var/log/choutes-offline-update.log
 RESULT="${DIR}/result.json"
@@ -118,7 +119,7 @@ update_mode() {
   [[ -f "${DIR}/sync" ]] || { echo updates; return; }
   if [[ "$(head -n 1 "${DIR}/sync")" == all ]]; then
     # The packages that wait, from the package lists downloaded before the restart (offline).
-    pending="$(/usr/bin/pacman -Qqu 2>/dev/null)"
+    pending="$(pacman -Qqu 2>/dev/null)"
   else
     pending="$(grep -E '^[a-z0-9@._+-]+$' "${DIR}/sync")"
   fi

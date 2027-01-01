@@ -202,7 +202,7 @@ Item {
                         }
                         Text {
                             width: parent.width
-                            text: qsTr("For every ChoutesOS application: Software, Drivers, Cleaner, Welcome, and the others.")
+                            text: qsTr("For every ChoutesOS application: Software, What's New and ChoutesOS Setup.")
                             color: theme.c.textMuted
                             font.family: "Inter"
                             font.pixelSize: 12

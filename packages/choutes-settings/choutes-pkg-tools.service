@@ -1,0 +1,14 @@
+[Unit]
+Description=Put the package tools of ChoutesOS in their place
+DefaultDependencies=no
+After=local-fs.target
+Before=sysinit.target shutdown.target choutes-keyring-init.service
+Conflicts=shutdown.target
+ConditionPathExists=!/run/archiso
+# While an update is installed at a restart, its helpers are left as they are; the next start does it.
+ConditionPathIsSymbolicLink=!/system-update
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/choutes/pkg-tools relocate

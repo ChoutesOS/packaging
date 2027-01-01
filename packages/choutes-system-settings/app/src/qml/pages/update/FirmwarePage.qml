@@ -81,7 +81,11 @@ PageScaffold {
         title: i18nc("@info", "No firmware to update")
         message: firmware.supported
                  ? i18nc("@info", "None of the parts of this PC get firmware updates from ChoutesOS.")
-                 : i18nc("@info", "The firmware update service isn't installed.")
+                 : i18nc("@info", "The firmware update service isn't installed yet. Install it here; it downloads from the internet.")
+        InstallButton {
+            visible: !firmware.supported
+            packages: ["fwupd"]
+        }
     }
 
     ProgressBar {

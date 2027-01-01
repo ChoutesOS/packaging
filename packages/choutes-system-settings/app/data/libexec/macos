@@ -1,0 +1,459 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Settings > Apps > macOS Support, for the person who uses it: their Mac apps,
+which Darling runs (choutes-darling, installed by macos-support as root).
+
+  macos info             one JSON line: whether macOS Support is installed, what stops it
+                         on this PC, whether Mac apps are open, and the Mac apps
+  macos install FILE     a .dmg, a .pkg, or an app in a .zip or .tar file
+  macos launch ID        opens a Mac app and waits until it is closed
+  macos menu ID          the same from the menu: a notification says when it did not work
+  macos demo             opens Chess, which comes with Darling
+  macos remove ID        deletes a Mac app
+  macos stop             closes every Mac app and ends Darling
+  macos purge            deletes the Mac apps and their files
+  macos tidy             takes the Mac apps out of the menu
+
+What it prints for the page: "step:setup", "step:read", "step:copy", "app:NAME" for
+every new app, and at the end "error:WHY" with WHY one of missing, blocked, file, space,
+empty (no app in it), arm (made for Apple's own processors only), setup, copy, pkg, crash.
+Everything Darling says is in ~/.local/state/choutes/macos-support.log."""
+import contextlib
+import fcntl
+import gettext
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = os.environ.get("CHOUTES_ROOT", "")
+DARLING = ROOT + "/opt/darling/bin/"
+HOME = Path(os.environ.get("HOME") or os.path.expanduser("~"))
+PREFIX = HOME / ".darling"
+DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+MENU = DATA / "applications"
+ICONS = DATA / "choutes/macos-icons"
+LOG = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "choutes/macos-support.log"
+SELF = "/usr/libexec/choutes-settings/macos"
+# touched when the Mac apps are closed on purpose: by "stop", and by the package when it is
+# updated or removed
+CLOSED = (LOG.with_name("macos-support.closed"), Path(ROOT + "/run/choutes-darling.closed"))
+# where a Mac sees the files of this PC
+HOST = "/Volumes/SystemRoot"
+RUNS_HERE = {"x86_64", "x86_64h", "i386"}
+ARCHIVES = (".zip", ".tar", ".tar.gz", ".tgz", ".tar.bz2", ".tbz", ".tar.xz", ".txz")
+
+
+class Problem(Exception):
+    pass
+
+
+def environment():
+    env = dict(os.environ)
+    # in a user namespace of this person: no part of it ever runs as root
+    env["DARLING_ROOTLESS"] = "1"
+    env.pop("DPREFIX", None)
+    env["PATH"] = DARLING + os.pathsep + env.get("PATH", "/usr/bin")
+    return env
+
+
+def darling(*arguments, limit=600, tool="darling"):
+    """Runs a program of Darling; what it says goes to the log. (exit code, output)"""
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    with open(LOG, "ab") as log:
+        log.write(("$ %s %s\n" % (tool, " ".join(arguments))).encode(errors="surrogateescape"))
+        log.flush()
+        try:
+            done = subprocess.run([DARLING + tool, *arguments], env=environment(), stdin=subprocess.DEVNULL,
+                                  stdout=subprocess.PIPE, stderr=log, timeout=limit, cwd=HOME, check=False)
+        except (subprocess.TimeoutExpired, OSError) as error:
+            log.write(("%s\n" % error).encode())
+            return 124, ""
+        log.write(done.stdout)
+    return done.returncode, done.stdout.decode(errors="replace")
+
+
+def guest(*command, limit=600):
+    """A program of the Mac side."""
+    return darling("shell", *command, limit=limit)
+
+
+def version():
+    """The installed version, from the folder the package database keeps for it."""
+    for folder in Path(ROOT + "/var/lib/pacman/local").glob("choutes-darling-[0-9]*"):
+        return folder.name.removeprefix("choutes-darling-").rsplit("-", 1)[0]
+    return ""
+
+
+def blocked():
+    """Darling needs a user namespace; a PC can be set up to refuse them."""
+    for name, off in (("kernel/unprivileged_userns_clone", "0"), ("user/max_user_namespaces", "0")):
+        try:
+            if Path(ROOT + "/proc/sys/" + name).read_text().strip() == off:
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def running():
+    # the server runs for as long as a Mac app or anything of Darling does
+    return subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "darlingserver"],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False).returncode == 0
+
+
+def appinfo(bundle, icon=None):
+    command = ["--json", *(["--icon-out", str(icon)] if icon else []), str(bundle)]
+    output = darling(*command, limit=60, tool="darling-appinfo")[1]
+    try:
+        return json.loads(output)["apps"][0]
+    except (ValueError, LookupError, TypeError):
+        return {"error": "unreadable"}
+
+
+def bundles():
+    """The apps this person installed, by their place in the Applications folder."""
+    folder = PREFIX / "Applications"
+    found = []
+    for pattern in ("*.app", "*/*.app"):
+        for app in folder.glob(pattern):
+            place = app.relative_to(folder)
+            if app.is_dir() and not app.is_symlink() and not any(
+                    part.startswith(".") or (part.endswith(".app") and part != app.name) for part in place.parts):
+                found.append(str(place))
+    return sorted(found, key=str.casefold)
+
+
+def identity(place):
+    return hashlib.sha256(place.encode(errors="surrogateescape")).hexdigest()[:16]
+
+
+def line(text):
+    """Text that fits one line of a menu entry."""
+    return "".join(c for c in str(text or "") if c.isprintable()).strip()[:120]
+
+
+def entry_file(app):
+    return MENU / ("choutes-macos-%s.desktop" % app)
+
+
+def entries():
+    """What the menu entries made here say, by app."""
+    found = {}
+    for path in MENU.glob("choutes-macos-*.desktop"):
+        values = {}
+        try:
+            for row in path.read_text(errors="replace").splitlines():
+                key, equals, value = row.partition("=")
+                if equals:
+                    values.setdefault(key, value.replace("\\\\", "\\"))
+        except OSError:
+            continue
+        found[path.name[len("choutes-macos-"):-len(".desktop")]] = values
+    return found
+
+
+@contextlib.contextmanager
+def alone():
+    """One at a time: a page and a menu that both look at the apps."""
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    with open(LOG.parent / "macos-support.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def forget(app):
+    entry_file(app).unlink(missing_ok=True)
+    (ICONS / (app + ".png")).unlink(missing_ok=True)
+
+
+def sync():
+    """A menu entry for every app, also for one dragged in or installed by a .pkg. Returns the apps."""
+    with alone():
+        known = entries()
+        apps = []
+        for place in bundles():
+            app = identity(place)
+            bundle = PREFIX / "Applications" / place
+            try:
+                stamp = str((bundle / "Contents/Info.plist").stat().st_mtime_ns)
+            except OSError:
+                continue
+            values = known.pop(app, {})
+            if values.get("X-Choutes-MacStamp") != stamp:
+                ICONS.mkdir(parents=True, exist_ok=True)
+                icon = ICONS / (app + ".png")
+                facts = appinfo(bundle, icon)
+                name = line(facts.get("display_name") or facts.get("name") or Path(place).stem)
+                works = bool(RUNS_HERE & set(facts.get("architectures") or []))
+                values = {"Name": name, "Icon": str(icon) if icon.exists() else "application-x-executable",
+                          "X-Choutes-MacApp": line(place), "X-Choutes-MacVersion": line(facts.get("version")),
+                          "X-Choutes-MacRuns": "true" if works else "false", "X-Choutes-MacStamp": stamp}
+                MENU.mkdir(parents=True, exist_ok=True)
+                text = "[Desktop Entry]\nType=Application\n" + "".join(
+                    "%s=%s\n" % (key, value.replace("\\", "\\\\")) for key, value in values.items()) + "Exec=%s menu %s\nStartupNotify=false\n" % (SELF, app)
+                if not works:
+                    text += "NoDisplay=true\n"
+                new = entry_file(app).with_suffix(".new")
+                new.write_text(text)
+                new.rename(entry_file(app))
+            apps.append({"id": app, "name": values.get("Name", ""), "version": values.get("X-Choutes-MacVersion", ""), "icon": values.get("Icon", ""),
+                         "runs": values.get("X-Choutes-MacRuns") == "true"})
+        for app in known:
+            forget(app)
+    return apps
+
+
+def info():
+    installed = os.access(DARLING + "darling", os.X_OK)
+    return {"installed": installed, "version": version(), "problem": "blocked" if blocked() else "",
+            "data": PREFIX.is_dir(), "running": installed and running(), "apps": sync() if installed else []}
+
+
+def ready():
+    """Darling can start, and its folder for this person is there."""
+    if not os.access(DARLING + "darling", os.X_OK):
+        raise Problem("missing")
+    if blocked():
+        raise Problem("blocked")
+    if not (PREFIX / ".darling-prefix").exists() and darling("prefix", "detect", limit=60)[0] != 0:
+        print("step:setup", flush=True)
+        if darling("prefix", "create", limit=300)[0] != 0:
+            raise Problem("setup")
+
+
+def kind(path):
+    """What a file is, by what is in it rather than by its name."""
+    try:
+        size = path.stat().st_size
+        with open(path, "rb") as file:
+            start = file.read(4)
+            file.seek(max(0, size - 512))
+            end = file.read(4)
+    except OSError:
+        raise Problem("file") from None
+    if start == b"xar!":
+        return "pkg"
+    # the trailer of a disk image; one without it is a plain copy of a disk
+    if end == b"koly" or path.suffix.lower() == ".dmg":
+        return "dmg"
+    if path.name.lower().endswith(ARCHIVES):
+        return "archive"
+    raise Problem("file")
+
+
+def put(source, name):
+    """Copies an app the Mac side can see into Applications, in place of an older one."""
+    if "/" in name or name.startswith("."):
+        raise Problem("file")
+    waiting = "/Applications/.choutes-new-" + name
+    target = "/Applications/" + name
+    guest("/bin/rm", "-rf", waiting)
+    if guest("/bin/cp", "-R", source, waiting, limit=1800)[0] != 0:
+        guest("/bin/rm", "-rf", waiting)
+        raise Problem("copy")
+    facts = appinfo(PREFIX / waiting.lstrip("/"))
+    if facts.get("error") or not RUNS_HERE & set(facts.get("architectures") or []):
+        guest("/bin/rm", "-rf", waiting)
+        raise Problem("arm" if "arm64" in (facts.get("architectures") or []) else "file")
+    guest("/bin/rm", "-rf", target)
+    if guest("/bin/mv", waiting, target)[0] != 0:
+        raise Problem("copy")
+
+
+def put_all(folder, names):
+    apps = [n for n in names if n.endswith(".app") and not n.startswith(".")]
+    for name in apps:
+        put(folder + "/" + name, name)
+    return bool(apps)
+
+
+def install_pkg(path):
+    if guest("/usr/sbin/installer", "-pkg", path, "-target", "/", limit=1800)[0] != 0:
+        raise Problem("pkg")
+
+
+def from_image(path):
+    print("step:read", flush=True)
+    code, output = guest("/usr/bin/hdiutil", "attach", HOST + str(path), limit=300)
+    places = re.findall(r"\t(/Volumes/[^\t\r\n]+)", output)
+    if code != 0 or not places:
+        raise Problem("file")
+    try:
+        print("step:copy", flush=True)
+        found = False
+        for place in places:
+            names = guest("/bin/ls", "-1", place)[1].splitlines()
+            found = put_all(place, names) or found
+            if not found:
+                for name in names:
+                    if name.lower().endswith((".pkg", ".mpkg")):
+                        install_pkg(place + "/" + name)
+                        found = True
+        if not found:
+            raise Problem("empty")
+    finally:
+        for place in places:
+            guest("/usr/bin/hdiutil", "detach", place, limit=60)
+
+
+def from_archive(path):
+    print("step:read", flush=True)
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache")
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="choutes-macos-", dir=cache) as folder:
+        # keeps the links and the rights of the files, and never writes outside the folder
+        if subprocess.run(["bsdtar", "-xf", str(path), "-C", folder, "--no-same-owner"], stdin=subprocess.DEVNULL,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False).returncode != 0:
+            raise Problem("file")
+        print("step:copy", flush=True)
+        for place in [folder, *(e.path for e in os.scandir(folder) if e.is_dir(follow_symlinks=False)
+                                and not e.name.endswith(".app") and e.name != "__MACOSX")]:
+            names = sorted(os.listdir(place))
+            if put_all(HOST + place, names):
+                return
+            packages = [n for n in names if n.lower().endswith(".pkg") and not n.startswith(".")]
+            for name in packages:
+                install_pkg(HOST + place + "/" + name)
+            if packages:
+                return
+        raise Problem("empty")
+
+
+def install(name):
+    path = Path(name).resolve()
+    if not path.is_file():
+        raise Problem("file")
+    what = kind(path)
+    # an image holds about half of what it takes once copied
+    if shutil.disk_usage(HOME).free < 3 * path.stat().st_size + 500_000_000:
+        raise Problem("space")
+    before = {a["id"]: a["version"] for a in sync()}
+    ready()
+    if what == "dmg":
+        from_image(path)
+    elif what == "archive":
+        from_archive(path)
+    else:
+        print("step:copy", flush=True)
+        install_pkg(HOST + str(path))
+    for app in sync():
+        if before.get(app["id"]) != app["version"]:
+            print("app:" + app["name"], flush=True)
+
+
+def closed_since(moment):
+    for mark in CLOSED:
+        with contextlib.suppress(OSError):
+            if mark.stat().st_mtime >= moment:
+                return True
+    return False
+
+
+def run(bundle):
+    """Opens an app and waits for it: one that ends at once with an error did not work."""
+    ready()
+    facts = appinfo(bundle)
+    program = facts.get("executable")
+    if facts.get("error") or not program:
+        raise Problem("file")
+    began, moment = time.monotonic(), time.time()
+    with open(LOG, "ab") as log:
+        log.write(("$ darling exec %s\n" % program).encode(errors="surrogateescape"))
+        log.flush()
+        code = subprocess.run([DARLING + "darling", "exec", program], env=environment(), stdin=subprocess.DEVNULL,
+                              stdout=log, stderr=log, cwd=HOME, check=False).returncode
+    if code != 0 and time.monotonic() - began < 30 and not closed_since(moment):
+        raise Problem("crash")
+
+
+def place_of(app):
+    if not re.fullmatch(r"[0-9a-f]{16}", app):
+        raise Problem("missing")
+    for place in bundles():
+        if identity(place) == app:
+            return place
+    forget(app)
+    raise Problem("missing")
+
+
+def from_menu(app):
+    """No page is there to say that an app did not work, so a notification does."""
+    try:
+        run(PREFIX / "Applications" / place_of(app))
+    except Problem:
+        words = gettext.translation("choutes-settings", "/usr/share/locale", fallback=True)
+        name = entries().get(app, {}).get("Name") or words.pgettext("@title", "macOS Support")
+        with contextlib.suppress(OSError):
+            subprocess.run(["notify-send", "--app-name", words.pgettext("@title", "macOS Support"), "--icon", "org.choutes.settings-macos-support",
+                            words.pgettext("@title, %1 is an app name", "%1 closed right away").replace("%1", name),
+                            words.pgettext("@info", "It may not work with macOS Support yet.")], check=False)
+        raise
+
+
+def purge():
+    """The folder of the Mac side and the one Linux keeps beside it, also once Darling itself is gone."""
+    if PREFIX.is_symlink() or not (PREFIX / ".darling-prefix").exists():
+        return
+    if running():
+        darling("shutdown", limit=60)
+    for folder in (PREFIX, PREFIX.with_name(PREFIX.name + ".workdir")):
+        if folder.is_symlink() or not folder.is_dir():
+            continue
+        for place, folders, _ in os.walk(folder):
+            # Linux leaves a folder there that nobody may open
+            for name in folders:
+                inner = os.path.join(place, name)
+                if not os.path.islink(inner):
+                    os.chmod(inner, 0o700)
+        shutil.rmtree(folder)
+
+
+def main(argv):
+    command, given = (argv[1] if len(argv) > 1 else ""), argv[2:]
+    if command == "info" and not given:
+        print(json.dumps(info()))
+    elif command == "install" and len(given) == 1:
+        # the log is about the last file
+        LOG.unlink(missing_ok=True)
+        install(given[0])
+    elif command == "launch" and len(given) == 1:
+        run(PREFIX / "Applications" / place_of(given[0]))
+    elif command == "menu" and len(given) == 1:
+        from_menu(given[0])
+    elif command == "demo" and not given:
+        run(Path(ROOT + "/opt/darling/libexec/darling/Applications/Chess.app"))
+    elif command == "remove" and len(given) == 1:
+        place = place_of(given[0])
+        ready()
+        if guest("/bin/rm", "-rf", "/Applications/" + place)[0] != 0:
+            raise Problem("copy")
+        sync()
+    elif command == "stop" and not given:
+        if running():
+            LOG.parent.mkdir(parents=True, exist_ok=True)
+            CLOSED[0].touch()
+            darling("shutdown", limit=60)
+    elif command in ("purge", "tidy") and not given:
+        for app in entries():
+            forget(app)
+        if command == "purge":
+            purge()
+    else:
+        print(__doc__, file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv))
+    except Problem as problem:
+        print("error:%s" % problem, flush=True)
+        sys.exit(1)

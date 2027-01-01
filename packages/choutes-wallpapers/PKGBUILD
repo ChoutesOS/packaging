@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-wallpapers
 pkgver=5.2.0
-pkgrel=2
+pkgrel=3
 pkgdesc='ChoutesOS wallpapers (Choutes Night is the default) and the ChoutesOS login and lock screen backgrounds'
 arch=('any')
 url='https://choutes.com'
@@ -17,7 +17,7 @@ source=("${pkgname}-assets-${pkgver}.tar.gz"
         'choutes-stock-wallpapers'
         'choutes-stock-wallpapers.hook')
 sha256sums=('76adfd98717a4ab6851d65dcac1c22819cf53e3b0323aa32bbb1ee378c743301'
-            '156f170407962201aa7e203f0f907f5204d0cf53f1fd9de668c130ad7e0d81c4'
+            'c4acbd694cf662d3926513f6914d221ea04884f345e50cdc869867e485838375'
             '3d41584e8ddd7e75bb5e0bded1ab7cd0690e4dcf050f39929b8dd7c17aa4125c')
 
 # Desktop wallpapers (Choutes Night is the default) and the login and lock screen backgrounds.

@@ -7145,6 +7145,10 @@ msgid "The update service didn't answer. We'll try again later."
 msgstr "El servicio de actualización no respondió. Lo volveremos a intentar más tarde."
 
 msgctxt "@info"
+msgid "The last check for updates stopped before it finished. Try again."
+msgstr "La última búsqueda de actualizaciones se detuvo antes de terminar. Inténtalo de nuevo."
+
+msgctxt "@info"
 msgid "We couldn't start checking for updates. Try again in a moment."
 msgstr "No pudimos empezar a buscar actualizaciones. Inténtalo de nuevo en un momento."
 
@@ -12257,3 +12261,628 @@ msgid ""
 "Not set up. Without them, only someone with sudo rights can reset a "
 "forgotten password."
 msgstr ""
+
+#: src/backends/androidsupport.cpp:152
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose an Android app"
+msgstr "Elegir una aplicación de Android"
+
+#: src/backends/androidsupport.cpp:154
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "Android apps"
+msgstr "Aplicaciones de Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:14
+#, kde-format
+msgctxt "@title settings page"
+msgid "Android Support"
+msgstr "Compatibilidad con Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:32
+#, kde-format
+msgctxt "@info"
+msgid "The processor of this PC is too old to run Android."
+msgstr "El procesador de este PC es demasiado antiguo para ejecutar Android."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:33
+#, kde-format
+msgctxt "@info"
+msgid "This PC started with a kernel that can't run Android. Update ChoutesOS, restart, then try again."
+msgstr "Este PC se inició con un kernel que no puede ejecutar Android. Actualiza ChoutesOS, reinicia y vuelve a intentarlo."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:34
+#, kde-format
+msgctxt "@info"
+msgid "There isn't enough free space. Android Support needs 5 GB. Free up some space, then try again."
+msgstr "No hay suficiente espacio libre. La compatibilidad con Android necesita 5 GB. Libera espacio y vuelve a intentarlo."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:36
+#, kde-format
+msgctxt "@info"
+msgid "The download stopped. Check your internet connection, then try again."
+msgstr "La descarga se detuvo. Comprueba tu conexión a Internet y vuelve a intentarlo."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:37
+#, kde-format
+msgctxt "@info"
+msgid "Android is still in use. Restart this PC, then try again."
+msgstr "Android todavía está en uso. Reinicia este PC y vuelve a intentarlo."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:38
+#, kde-format
+msgctxt "@info"
+msgid "Android Support was removed, but some of its files could not be deleted."
+msgstr "Se quitó la compatibilidad con Android, pero no se pudieron eliminar algunos de sus archivos."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:39
+#, kde-format
+msgctxt "@info"
+msgid "Android did not start. Restart this PC, then try again."
+msgstr "Android no se inició. Reinicia este PC y vuelve a intentarlo."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:40
+#, kde-format
+msgctxt "@info"
+msgid "Android did not stop. Restart this PC to stop it."
+msgstr "Android no se detuvo. Reinicia este PC para detenerlo."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:41
+#, kde-format
+msgctxt "@info"
+msgid "This file is not an Android app, or it is damaged. Download it again."
+msgstr "Este archivo no es una aplicación de Android o está dañado. Descárgalo de nuevo."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:42
+#, kde-format
+msgctxt "@info"
+msgid "This file holds an app in several parts, which can't be installed here. Look for a single .apk file of the same app."
+msgstr "Este archivo contiene una aplicación en varias partes, que no se puede instalar aquí. Busca un único archivo .apk de la misma aplicación."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:43
+#, kde-format
+msgctxt "@info"
+msgid "This app is made only for phone processors (ARM). Look for a version for x86_64, or for all devices."
+msgstr "Esta aplicación está hecha solo para procesadores de teléfono (ARM). Busca una versión para x86_64 o para todos los dispositivos."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:44
+#, kde-format
+msgctxt "@info"
+msgid "Android did not accept this change. Open Android to see why."
+msgstr "Android no aceptó este cambio. Abre Android para ver por qué."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:45
+#, kde-format
+msgctxt "@info"
+msgid "Android is taking too long to answer. Stop it, then try again."
+msgstr "Android tarda demasiado en responder. Detenlo y vuelve a intentarlo."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:47
+#, kde-format
+msgctxt "@info"
+msgid "Try again. If it keeps failing, restart this PC first."
+msgstr "Vuelve a intentarlo. Si sigue fallando, reinicia primero este PC."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:53
+#, kde-format
+msgctxt "@info"
+msgid "Use Android apps next to your other apps, each in its own window and in the Start menu."
+msgstr "Usa aplicaciones de Android junto a las demás, cada una en su propia ventana y en el menú Inicio."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:65
+#, kde-format
+msgctxt "@title"
+msgid "This PC can't run Android"
+msgstr "Este PC no puede ejecutar Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:75
+#, kde-format
+msgctxt "@title"
+msgid "Installation canceled"
+msgstr "Instalación cancelada"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:78
+#, kde-format
+msgctxt "@info"
+msgid "Nothing was left on this PC."
+msgstr "No quedó nada en este PC."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:79
+#, kde-format
+msgctxt "@info"
+msgid "Android Support is ready. Add an app to begin."
+msgstr "La compatibilidad con Android está lista. Agrega una aplicación para empezar."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:80
+#, kde-format
+msgctxt "@info"
+msgid "Android Support was removed. You can install it again here at any time."
+msgstr "Se quitó la compatibilidad con Android. Puedes volver a instalarla aquí cuando quieras."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:81
+#, kde-format
+msgctxt "@info"
+msgid "The app is installed. It is also in the Start menu."
+msgstr "La aplicación está instalada. También está en el menú Inicio."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:98
+#, kde-format
+msgctxt "@info"
+msgid "Checking…"
+msgstr "Comprobando…"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:101
+#, kde-format
+msgctxt "@info %1 is 1 or 2, %2 and %3 are sizes in MB"
+msgid "Downloading, part %1 of 2: %2 of %3 MB"
+msgstr "Descargando, parte %1 de 2: %2 de %3 MB"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:103
+#, kde-format
+msgctxt "@info"
+msgid "Setting up Android…"
+msgstr "Configurando Android…"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:104
+#, kde-format
+msgctxt "@info"
+msgid "Getting ready…"
+msgstr "Preparando…"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:107
+#, kde-format
+msgctxt "@info"
+msgid "Starting Android… This can take a minute."
+msgstr "Iniciando Android… Puede tardar un minuto."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:108
+#, kde-format
+msgctxt "@info"
+msgid "Stopping Android…"
+msgstr "Deteniendo Android…"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:109
+#, kde-format
+msgctxt "@info"
+msgid "Download about 1.1 GB. It takes about 2.5 GB on this PC."
+msgstr "Descarga de aproximadamente 1,1 GB. Ocupa unos 2,5 GB en este PC."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:110
+#, kde-format
+msgctxt "@info"
+msgid "Android is running"
+msgstr "Android se está ejecutando"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:111
+#, kde-format
+msgctxt "@info"
+msgid "Android is stopped. It starts when you open an Android app."
+msgstr "Android está detenido. Se inicia cuando abres una aplicación de Android."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:151
+#, kde-format
+msgctxt "@info"
+msgid "You can keep using this PC. Keep Settings open until it is done."
+msgstr "Puedes seguir usando este PC. Deja Configuración abierta hasta que termine."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:159
+#, kde-format
+msgctxt "@title:group"
+msgid "Android apps"
+msgstr "Aplicaciones de Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:166
+#, kde-format
+msgctxt "@title"
+msgid "Add an app"
+msgstr "Agregar una aplicación"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:168
+#, kde-format
+msgctxt "@info"
+msgid "Choose an .apk file you downloaded. Only install apps from sources you trust."
+msgstr "Elige un archivo .apk que hayas descargado. Instala solo aplicaciones de fuentes de confianza."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:171
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose file"
+msgstr "Elegir archivo"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:214
+#, kde-format
+msgctxt "@title"
+msgid "Android screen"
+msgstr "Pantalla de Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:215
+#, kde-format
+msgctxt "@info"
+msgid "The whole Android screen, with its own settings and browser"
+msgstr "La pantalla completa de Android, con su propia configuración y su navegador"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:225
+#, kde-format
+msgctxt "@title"
+msgid "Uninstall Android Support"
+msgstr "Desinstalar la compatibilidad con Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:226
+#, kde-format
+msgctxt "@info"
+msgid "Frees its space on this PC. You can install it again here."
+msgstr "Libera su espacio en este PC. Puedes volver a instalarla aquí."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:232
+#, kde-format
+msgctxt "@title:group"
+msgid "Good to know"
+msgstr "Conviene saber"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:235
+#, kde-format
+msgctxt "@info"
+msgid "Google Play and Google's own apps are not included. Apps that need them may not work."
+msgstr "Google Play y las aplicaciones de Google no están incluidas. Las aplicaciones que las necesitan podrían no funcionar."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:236
+#, kde-format
+msgctxt "@info"
+msgid "Apps made only for phone processors (ARM) don't run on this PC."
+msgstr "Las aplicaciones hechas solo para procesadores de teléfono (ARM) no funcionan en este PC."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:238
+#, kde-format
+msgctxt "@info"
+msgid "Android can't use the graphics card of this PC, so the processor draws its apps. Games will be slow."
+msgstr "Android no puede usar la tarjeta gráfica de este PC, así que el procesador dibuja sus aplicaciones. Los juegos irán lentos."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:240
+#, kde-format
+msgctxt "@info"
+msgid "Android uses about 1.5 GB of memory while it runs. Stop it when you don't need it."
+msgstr "Android usa alrededor de 1,5 GB de memoria mientras se ejecuta. Detenlo cuando no lo necesites."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:256
+#, kde-format
+msgctxt "@info"
+msgid "Android asks you to confirm in its own window."
+msgstr "Android te pide confirmación en su propia ventana."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:263
+#, kde-format
+msgctxt "@title:window"
+msgid "Uninstall Android Support?"
+msgstr "¿Desinstalar la compatibilidad con Android?"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:265
+#, kde-format
+msgctxt "@info"
+msgid "Android apps stop opening and leave the Start menu. They come back if you install it again, unless you delete them now."
+msgstr "Las aplicaciones de Android dejan de abrirse y desaparecen del menú Inicio. Vuelven si la instalas de nuevo, a menos que las elimines ahora."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:270
+#, kde-format
+msgctxt "@option:check"
+msgid "Also delete my Android apps and their files"
+msgstr "Eliminar también mis aplicaciones de Android y sus archivos"
+
+msgctxt "@title settings page"
+msgid "macOS Support"
+msgstr "Compatibilidad con macOS"
+
+msgctxt "@info"
+msgid "Checking…"
+msgstr "Comprobando…"
+
+msgctxt "@info"
+msgid "Setting up…"
+msgstr "Configurando…"
+
+msgctxt "@info, megabytes"
+msgid "Downloading… %1 of %2 MB"
+msgstr "Descargando… %1 de %2 MB"
+
+msgctxt "@info"
+msgid "Downloading…"
+msgstr "Descargando…"
+
+msgctxt "@info"
+msgid "Removing macOS Support…"
+msgstr "Quitando la compatibilidad con macOS…"
+
+msgctxt "@info, %1 is a version number"
+msgid "Installed · Darling %1"
+msgstr "Instalado · Darling %1"
+
+msgctxt "@info"
+msgid "There isn't enough free space. macOS Support needs about 4 GB."
+msgstr "No hay suficiente espacio libre. La compatibilidad con macOS necesita unos 4 GB."
+
+msgctxt "@info"
+msgid "There isn't enough free space for this app."
+msgstr "No hay suficiente espacio libre para esta aplicación."
+
+msgctxt "@info"
+msgid "The download stopped. Check your internet connection and try again."
+msgstr "La descarga se detuvo. Comprueba tu conexión a Internet y vuelve a intentarlo."
+
+msgctxt "@info"
+msgid "This PC is set up to refuse what Mac apps need to run (user namespaces)."
+msgstr "Este PC está configurado para rechazar lo que las aplicaciones de Mac necesitan (espacios de nombres de usuario)."
+
+msgctxt "@info"
+msgid "This file holds no Mac app that can be read. Download it again, or choose another one."
+msgstr "Este archivo no contiene ninguna aplicación de Mac legible. Descárgalo de nuevo o elige otro."
+
+msgctxt "@info"
+msgid "There is no app in this file."
+msgstr "No hay ninguna aplicación en este archivo."
+
+msgctxt "@info"
+msgid "This app is made for Apple silicon only. Look for its Intel or Universal version."
+msgstr "Esta aplicación es solo para chips de Apple. Busca su versión Intel o Universal."
+
+msgctxt "@info"
+msgid "The installer in this file stopped before it was done. It may not work with macOS Support yet."
+msgstr "El instalador de este archivo se detuvo antes de terminar. Puede que aún no funcione con la compatibilidad con macOS."
+
+msgctxt "@info"
+msgid "The password was not given, so nothing changed."
+msgstr "No se introdujo la contraseña, así que no cambió nada."
+
+msgctxt "@info"
+msgid "Another installation may be running. Wait for it to finish, then try again."
+msgstr "Puede que haya otra instalación en curso. Espera a que termine y vuelve a intentarlo."
+
+msgctxt "@info"
+msgid "Open the log to see what happened, then try again."
+msgstr "Abre el registro para ver qué pasó y vuelve a intentarlo."
+
+msgctxt "@title"
+msgid "Experimental"
+msgstr "Experimental"
+
+msgctxt "@info"
+msgid "Some Mac apps run, many don't yet. Nothing here changes the rest of your PC."
+msgstr "Algunas aplicaciones de Mac funcionan, muchas todavía no. Nada de esto cambia el resto de tu PC."
+
+msgctxt "@title"
+msgid "Mac apps can't run on this PC"
+msgstr "Las aplicaciones de Mac no pueden funcionar en este PC"
+
+msgctxt "@title"
+msgid "Done"
+msgstr "Listo"
+
+msgctxt "@title"
+msgid "It didn't work"
+msgstr "No ha funcionado"
+
+msgctxt "@info"
+msgid "macOS Support is ready. Choose a Mac app to install below."
+msgstr "La compatibilidad con macOS está lista. Elige abajo una aplicación de Mac para instalarla."
+
+msgctxt "@info"
+msgid "macOS Support was removed. You can install it again here at any time."
+msgstr "Se quitó la compatibilidad con macOS. Puedes volver a instalarla aquí cuando quieras."
+
+msgctxt "@info"
+msgid "The app was deleted."
+msgstr "Se eliminó la aplicación."
+
+msgctxt "@info, %1 is one or more app names"
+msgid "%1 is installed. You'll find it here and in Start."
+msgstr "%1 está instalado. Lo encontrarás aquí y en Inicio."
+
+msgctxt "@info"
+msgid "It is installed, but it has no app to open."
+msgstr "Está instalado, pero no tiene ninguna aplicación que abrir."
+
+msgctxt "@title, %1 is an app name"
+msgid "%1 closed right away"
+msgstr "%1 se cerró enseguida"
+
+msgctxt "@info"
+msgid "It may not work with macOS Support yet."
+msgstr "Puede que aún no funcione con la compatibilidad con macOS."
+
+msgctxt "@title"
+msgid "macOS Support"
+msgstr "Compatibilidad con macOS"
+
+msgctxt "@title:group"
+msgid "Mac apps"
+msgstr "Aplicaciones de Mac"
+
+msgctxt "@title"
+msgid "Install a Mac app"
+msgstr "Instalar una aplicación de Mac"
+
+msgctxt "@info"
+msgid "From a .dmg, .pkg or .zip file made for Intel Macs"
+msgstr "Desde un archivo .dmg, .pkg o .zip para Mac con Intel"
+
+msgctxt "@info"
+msgid "Getting ready for the first Mac app…"
+msgstr "Preparando la primera aplicación de Mac…"
+
+msgctxt "@info"
+msgid "Installing the app… This can take a while."
+msgstr "Instalando la aplicación… Esto puede tardar un rato."
+
+msgctxt "@info"
+msgid "Opening the file…"
+msgstr "Abriendo el archivo…"
+
+msgctxt "@action:button"
+msgid "Choose file"
+msgstr "Elegir archivo"
+
+msgctxt "@info"
+msgid "Made for Apple silicon only, so it can't run here"
+msgstr "Es solo para chips de Apple, así que no puede funcionar aquí"
+
+msgctxt "@action:button"
+msgid "Delete"
+msgstr "Eliminar"
+
+msgctxt "@title"
+msgid "Try it with Chess"
+msgstr "Probar con Ajedrez"
+
+msgctxt "@info"
+msgid "The chess game of macOS comes with macOS Support."
+msgstr "El juego de ajedrez de macOS viene con la compatibilidad con macOS."
+
+msgctxt "@title"
+msgid "Close all Mac apps"
+msgstr "Cerrar todas las aplicaciones de Mac"
+
+msgctxt "@info"
+msgid "Also frees the memory they use. Save your work first."
+msgstr "También libera la memoria que usan. Guarda antes tu trabajo."
+
+msgctxt "@action:button"
+msgid "Close all"
+msgstr "Cerrar todo"
+
+msgctxt "@title:group"
+msgid "What to expect"
+msgstr "Qué puedes esperar"
+
+msgctxt "@title"
+msgid "What works"
+msgstr "Lo que funciona"
+
+msgctxt "@info"
+msgid "Small and simple apps, mostly"
+msgstr "Sobre todo aplicaciones pequeñas y sencillas"
+
+msgctxt "@title"
+msgid "Simple apps"
+msgstr "Aplicaciones sencillas"
+
+msgctxt "@info"
+msgid "VLC and LocalSend open, for example. Parts of an app can still be missing or look wrong."
+msgstr "VLC y LocalSend se abren, por ejemplo. Puede que aún falten partes de una aplicación o se vean mal."
+
+msgctxt "@title"
+msgid "Apps made for Intel Macs"
+msgstr "Aplicaciones para Mac con Intel"
+
+msgctxt "@info"
+msgid "Files named Intel, x64 or Universal."
+msgstr "Archivos con Intel, x64 o Universal en el nombre."
+
+msgctxt "@title"
+msgid "What doesn't work yet"
+msgstr "Lo que aún no funciona"
+
+msgctxt "@info"
+msgid "Most big apps"
+msgstr "La mayoría de las aplicaciones grandes"
+
+msgctxt "@title"
+msgid "Big apps"
+msgstr "Aplicaciones grandes"
+
+msgctxt "@info"
+msgid "Photoshop, Illustrator, Discord, Logic Pro, GarageBand and Xcode, for example."
+msgstr "Photoshop, Illustrator, Discord, Logic Pro, GarageBand y Xcode, por ejemplo."
+
+msgctxt "@title"
+msgid "Apps made for Apple silicon only"
+msgstr "Aplicaciones solo para chips de Apple"
+
+msgctxt "@info"
+msgid "Files named Apple silicon, arm64 or M1 can't run on this PC."
+msgstr "Los archivos con Apple silicon, arm64 o M1 en el nombre no pueden funcionar en este PC."
+
+msgctxt "@title"
+msgid "App Store and iCloud"
+msgstr "App Store e iCloud"
+
+msgctxt "@info"
+msgid "There is no App Store and no signing in with an Apple Account."
+msgstr "No hay App Store ni se puede iniciar sesión con una cuenta de Apple."
+
+msgctxt "@title:group"
+msgid "More"
+msgstr "Más"
+
+msgctxt "@title"
+msgid "Log"
+msgstr "Registro"
+
+msgctxt "@info"
+msgid "What happened the last time a Mac app was installed or opened"
+msgstr "Qué pasó la última vez que se instaló o se abrió una aplicación de Mac"
+
+msgctxt "@title"
+msgid "Remove macOS Support"
+msgstr "Quitar la compatibilidad con macOS"
+
+msgctxt "@info"
+msgid "Frees about 2 GB. You can install it again here."
+msgstr "Libera unos 2 GB. Puedes volver a instalarla aquí."
+
+msgctxt "@title"
+msgid "Made with Darling"
+msgstr "Hecho con Darling"
+
+msgctxt "@info"
+msgid "macOS Support runs Mac apps with Darling, free software under the GPL 3. It is not made or supported by Apple."
+msgstr "La compatibilidad con macOS ejecuta aplicaciones de Mac con Darling, software libre bajo la GPL 3. Apple no la hace ni le da soporte."
+
+msgctxt "@title:window"
+msgid "Install this Mac app?"
+msgstr "¿Instalar esta aplicación de Mac?"
+
+msgctxt "@info, %1 is a file name"
+msgid "%1 will be installed for you only. Install Mac apps only from people you trust."
+msgstr "%1 se instalará solo para ti. Instala únicamente aplicaciones de Mac de personas de confianza."
+
+msgctxt "@title:window, %1 is an app name"
+msgid "Delete %1?"
+msgstr "¿Eliminar %1?"
+
+msgctxt "@info"
+msgid "The app goes away. Files you made with it stay."
+msgstr "La aplicación desaparece. Los archivos que hiciste con ella se quedan."
+
+msgctxt "@title:window"
+msgid "Remove macOS Support?"
+msgstr "¿Quitar la compatibilidad con macOS?"
+
+msgctxt "@info"
+msgid "Mac apps close now and stop opening until you install it again."
+msgstr "Las aplicaciones de Mac se cierran ahora y no se abrirán hasta que vuelvas a instalarla."
+
+msgctxt "@option:check"
+msgid "Also delete my Mac apps and their files"
+msgstr "Eliminar también mis aplicaciones de Mac y sus archivos"
+
+msgctxt "@title:window"
+msgid "Choose a Mac app"
+msgstr "Elegir una aplicación de Mac"
+
+msgctxt "@item file type"
+msgid "Mac apps (*.dmg, *.pkg, *.zip)"
+msgstr "Aplicaciones de Mac (*.dmg, *.pkg, *.zip)"
+
+msgctxt "@item file type"
+msgid "All files"
+msgstr "Todos los archivos"
+
+msgctxt "@info the chess game of macOS"
+msgid "Chess"
+msgstr "Ajedrez"
+
+msgid "Install the Mac app in this file"
+msgstr "Instalar la aplicación de Mac de este archivo"
+
+msgctxt "@info"
+msgid "An open Mac app can use more than 1 GB of memory. On a PC with little memory, open one at a time."
+msgstr "Una app de Mac abierta puede usar más de 1 GB de memoria. En un PC con poca memoria, abre solo una a la vez."

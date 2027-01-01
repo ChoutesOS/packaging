@@ -1,0 +1,8 @@
+Darling is built by its own developers and packaged here as they publish it.
+
+Source of this build:
+  https://github.com/darlinghq/darling, commit 08f6a07d7a and its submodules
+FFmpeg 8.1.4, built without changes:
+  https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz
+The recipe of this package:
+  https://github.com/ChoutesOS/packaging, packages/choutes-darling

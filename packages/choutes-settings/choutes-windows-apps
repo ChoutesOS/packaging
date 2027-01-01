@@ -4,7 +4,7 @@
 # a double-click, as on Windows.
 #   Install or Run  Choutes Wine (or Wine), in ~/.wine: installers work as on Windows, and the programs they
 #                   install appear in the application menu.
-#   Play as a Game  Choutes Play with Choutes Proton (DXVK and VKD3D for DirectX), the best choice
+#   Play as a Game  Tritron Launcher with Choutes Proton (DXVK and VKD3D for DirectX), the best choice
 #                   for games.
 # A double-click runs the program at once, as on Windows. Games: right-click > Open With >
 # Play as a Game.
@@ -50,14 +50,14 @@ if (( $# == 0 )); then
 
 Double-click a Windows program (.exe or .msi) in Dolphin to install or run it. Programs that you install appear in the application menu.
 
-For Windows games, right-click the file and choose Open With > Play as a Game: Choutes Play runs them with Proton for the best performance.
+For Windows games, right-click the file and choose Open With > Play as a Game: Tritron Launcher runs them with Proton for the best performance.
 
 Not every Windows program works on Linux. Look for a Linux version in Software first."
   fi
   exit 0
 fi
 
-# --game: Play as a Game (Choutes Play with Proton), from Open With in the right-click menu.
+# --game: Play as a Game (Tritron Launcher with Proton), from Open With in the right-click menu.
 choice=0
 if [[ "${1:-}" == --game ]]; then
   choice=1
@@ -67,8 +67,12 @@ fi
 file="$(realpath -- "$1" 2>/dev/null || echo "$1")"
 [[ -f "${file}" ]] || { kdialog --title "${TITLE}" --error "The file was not found: $1"; exit 1; }
 name="$(basename -- "${file}")"
-if (( choice == 1 )) && ! command -v choutes-play >/dev/null; then
-  kdialog --title "${TITLE}" --error "Choutes Play is not installed. Open Software, search for Choutes Play, and install it."
+# Tritron Launcher, or Choutes Play (its old name) until the update replaces it
+launcher="$(command -v tritron-launcher || command -v choutes-play || true)"
+if (( choice == 1 )) && [[ -z "${launcher}" ]]; then
+  if kdialog --title "${TITLE}" --yesno "Tritron Launcher is needed to play Windows games, and it isn't installed. Open Settings to install it?"; then
+    exec choutes-settings --page gaming/tritron-launcher
+  fi
   exit 1
 fi
 
@@ -77,14 +81,21 @@ case "${choice}" in
     prepare || exit 1
     say "Opening ${name}" "With Windows App Support (Wine)."
     cd "$(dirname -- "${file}")" || true
+    # Direct3D for this graphics card: DXVK, DXVK-Sarek on older cards, or OpenGL
+    if command -v choutes-wine-d3d >/dev/null; then
+      set -a
+      eval "$(choutes-wine-d3d 2>>"${LOG}")"
+      set +a
+      export WINEDLLOVERRIDES="${CHOUTES_WINE_OVERRIDES:-}${WINEDLLOVERRIDES:+;${WINEDLLOVERRIDES}}"
+    fi
     case "${name,,}" in
       *.msi) exec env WINEDEBUG=-all wine msiexec /i "${file}" >>"${LOG}" 2>&1 ;;
       *) exec env WINEDEBUG=-all wine start /unix "${file}" >>"${LOG}" 2>&1 ;;
     esac
     ;;
   1)
-    say "Opening ${name} as a game" "Choutes Play prepares Proton the first time; this can take a few minutes."
-    exec choutes-play "${file}"
+    say "Opening ${name} as a game" "Tritron Launcher prepares Proton the first time; this can take a few minutes."
+    exec "${launcher}" "${file}"
     ;;
   *) exit 0 ;;
 esac

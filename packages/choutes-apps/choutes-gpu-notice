@@ -47,8 +47,8 @@ def main():
                              capture_output=True, text=True, timeout=3600).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return 0
-    if out == "open" and shutil.which("choutes-driver-manager"):
-        subprocess.Popen(["choutes-driver-manager"], start_new_session=True,
+    if out == "open" and shutil.which("systemsettings"):
+        subprocess.Popen(["systemsettings", "--page", "system/drivers"], start_new_session=True,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return 0
 

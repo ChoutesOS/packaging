@@ -12,14 +12,13 @@ PageScaffold {
 
     AccessSettings { id: access }
 
-    InfoBar {
+    InstallBar {
         Layout.fillWidth: true
         Layout.bottomMargin: Theme.s3
         open: !access.screenReaderInstalled
-        severity: "warning"
-        closable: false
         title: i18n("The screen reader isn't installed")
-        message: i18n("ChoutesOS needs the screen reader to read out what is on the screen. Install it from Software, then come back to this page.")
+        about: i18n("ChoutesOS needs the screen reader to read out what is on the screen. Install it here; it downloads from the internet.")
+        packages: ["orca"]
     }
 
     ToggleCard {

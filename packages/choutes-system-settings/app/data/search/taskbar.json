@@ -386,10 +386,9 @@
             "label_it": "Stile della barra delle applicazioni",
             "label_uk": "Стиль панелі завдань",
             "keywords": [
-                "dock",
-                "side bar",
-                "full bar",
-                "islands",
+                "dynamic",
+                "horizon",
+                "mosaic",
                 "gaya taskbar",
                 "gaya bar tugas"
             ]

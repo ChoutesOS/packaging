@@ -258,11 +258,11 @@ PageScaffold {
     }
     NavCard {
         Layout.fillWidth: true
-        iconName: "com.choutes.ChoutesPlay"
+        iconName: "com.choutes.TritronLauncher"
         iconFallback: "applications-games"
-        title: i18nc("@title settings page", "Choutes Play")
+        title: i18nc("@title settings page", "Tritron Launcher")
         description: i18nc("@info", "Proton, game tools, covers and backups")
-        target: "gaming/choutes-play"
+        target: "gaming/tritron-launcher"
     }
     NavCard {
         Layout.fillWidth: true

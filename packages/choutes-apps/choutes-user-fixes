@@ -30,8 +30,10 @@ starts (/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh). Nothing the user c
   11. (choutes-apps 5.5.11) The Games and Applications folders in the home, each with its own
      folder icon (in the accent colour like the other folders); Projects and Games & Applications
      are no longer pinned in Places of Dolphin, and the empty Games & Applications folder of 5.5.8
-     goes away; once per account. ChoutesPlay and winboat folders (made by Choutes Play and WinBoat)
+     goes away; once per account. TritronLauncher, ChoutesPlay and winboat folders (made by Tritron Launcher and WinBoat)
      get their own folder icon at every sign-in when they are there.
+  12. (choutes-apps 5.5.19) The trash on the desktop is called Bin: a desktop link to trash:/ that
+     still has the old name Wastebin is renamed; a name the user chose stays.
   0. Horizon was removed (pack 169): an account on Horizon goes back to Classic (first step).
   6. (Before pack 169) Horizon of pack 164 (with the Icons-only Task Manager): Plasma makes the new Horizon panels
      (Choutes Dock, the active application in the top bar). The panels before are kept in
@@ -44,7 +46,7 @@ import subprocess
 import time
 from pathlib import Path
 
-VERSION = "264"
+VERSION = "266"
 HOME = Path.home()
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", str(HOME / ".config")))
 DATA = Path(os.environ.get("XDG_DATA_HOME", str(HOME / ".local/share")))
@@ -109,9 +111,9 @@ OWN_FOLDERS = (("Games", "folder-games"), ("Applications", "folder-appimage"))
 OLD_GAMES = "Games & Applications"           # the one folder of choutes-apps 5.5.8
 OLD_GAMES_DIRECTORY = "[Desktop Entry]\nIcon=folder-games\n"
 PINNED = ("choutes-projects", "choutes-games")   # IDs of the places that ChoutesOS added
-# Folders that applications make in the home (Choutes Play, WinBoat): their own icon when they are
+# Folders that applications make in the home (Tritron Launcher, WinBoat): their own icon when they are
 # there, checked at every sign-in, so a folder made later gets it at the next sign-in.
-APP_FOLDERS = (("ChoutesPlay", "folder-wine"), ("winboat", "folder-vbox"), ("WinBoat", "folder-vbox"))
+APP_FOLDERS = (("TritronLauncher", "folder-wine"), ("ChoutesPlay", "folder-wine"), ("winboat", "folder-vbox"), ("WinBoat", "folder-vbox"))
 
 
 def folder_icon(folder, icon, make=True):
@@ -547,6 +549,48 @@ def fastfetch_shell():
     stamp.write_text("212\n")
 
 
+def bin_name():
+    desktop = HOME / "Desktop"
+    try:
+        found = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True, timeout=5).stdout.strip()
+        if found:
+            desktop = Path(found)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    for link in desktop.glob("*.desktop"):
+        if edit(link, lambda text: re.sub(r"(?m)^Name=Wastebin$", "Name=Bin", text)
+                if re.search(r"(?m)^URL=trash:/$", text) else text):
+            log(f"{link.name}: the trash is called Bin")
+
+
+def welcome_gone():
+    """(5.5.19-8) Welcome is gone. What an account kept of it goes too: its own copy of the
+    autostart entry (or the one that turned it off), a copy of its menu entry, and a link to it
+    on the desktop. Only entries that start Welcome itself; ~/.config/choutes-welcomerc stays,
+    the other ChoutesOS apps keep their colours there."""
+    def welcome_entry(path):
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return False
+        # "choutes-welcome" with no --app (with --app it opens another app or a page of Settings)
+        return bool(re.search(r"(?m)^Exec=\S*choutes-welcome(\s+--(autostart|page\b[^\n]*))?\s*$", text)) \
+            or path.name == "choutes-welcome.desktop" and "Hidden=true" in text
+    desktop = HOME / "Desktop"
+    try:
+        found = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True, timeout=5).stdout.strip()
+        if found:
+            desktop = Path(found)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    candidates = [CONFIG / "autostart" / "choutes-welcome.desktop",
+                  HOME / ".local/share/applications/choutes-welcome.desktop"] + sorted(desktop.glob("*.desktop"))
+    for path in candidates:
+        if path.is_file() and not path.is_symlink() and welcome_entry(path):
+            path.unlink()
+            log(f"{path}: Welcome is gone")
+
+
 def black_scheme():
     """(Dec 2026) ChoutesOS Dark became black (#000000), the purple only for the selection and
     focus. An account on ChoutesOS Dark keeps the colours of the scheme in its own kdeglobals, so
@@ -611,7 +655,7 @@ def main():
     except OSError:
         pass
     for step in (horizon_off, projects, decoration, favourites, keep_look, discord_activity, gtk_buttons, fastfetch_shell,
-                 wallpapers):
+                 wallpapers, bin_name, welcome_gone):
         try:
             step()
         except Exception as error:      # never stops the login
