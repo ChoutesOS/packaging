@@ -27,9 +27,8 @@ styles=(
   "bar|Mosaic|One glass bar along the bottom with Start on the left and a Start of tiles|#8B5CF6|M|IAX|tiles"
 )
 
-# The styles of earlier releases that are gone: classic and seven get Mosaic, dock and side
-# get Dynamic.
-old() { case "$1" in classic|seven) printf 'bar' ;; dock|side) printf 'islands' ;; *) printf '%s' "$1" ;; esac; }
+# The styles of earlier releases that are gone (classic, seven, dock, side) all get Dynamic.
+old() { case "$1" in classic|seven|dock|side) printf 'islands' ;; *) printf '%s' "$1" ;; esac; }
 
 field() { local IFS='|'; read -r -a f <<<"$1"; printf '%s' "${f[$2]}"; }
 

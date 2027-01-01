@@ -445,7 +445,7 @@ functions_test() {
   for style in horizon bar islands; do
     vs "/usr/lib/choutes/taskbar-style ${style}" || true
     sleep 18
-    vs 'kreadconfig6 --file choutesshellrc --group Appearance --key Look; ls ~/.config/klassy 2>/dev/null' || true
+    vs 'kreadconfig6 --file choutesshellrc --group Appearance --key Look; ls ~/.config/klassy 2>/dev/null; echo "--- widgets (want org.choutes.taskbar, no icontasks):"; qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "var p = panels(); var o = []; for (var i = 0; i < p.length; i++) o.push(p[i].widgets().map(function (w) { return w.type; }).join(\",\")); print(o.join(\" | \"));"; kreadconfig6 --file choutesshellrc --group Taskbar --key Pinned' || true
     q move $((W / 2)) $((H / 2)); sleep 1
     shot "${tag}-4x-style-${style}"
     q keys meta_l; sleep 4
@@ -454,12 +454,26 @@ functions_test() {
     q type set; sleep 3
     shot "${tag}-4x-style-${style}-typed"
     q keys esc; sleep 2
+    # the same style with rust-glass off (Settings > Personalization), then on again
+    vs 'kwriteconfig6 --file kdeglobals --group ChoutesOS --key TransparencyEffects --type bool false; /usr/lib/choutes/taskbar-autohide apply' || true
+    sleep 4
+    shot "${tag}-4x-style-${style}-glass-off"
+    vs 'kwriteconfig6 --file kdeglobals --group ChoutesOS --key TransparencyEffects --type bool true; /usr/lib/choutes/taskbar-autohide apply' || true
+    sleep 3
   done
+  # A running app on the ChoutesOS taskbar (Dynamic): its button, then the window preview on hover.
+  vs '/usr/lib/choutes/taskbar-style islands' || true
+  sleep 18
+  vs 'setsid dolphin >/dev/null 2>&1 &' || true
+  sleep 8
+  shot "${tag}-4z-taskbar-running"
+  vs 'journalctl --user -b --no-pager 2>/dev/null | grep -i "org.choutes.taskbar\|choutes.taskbar" | tail -20' || true
+  vs 'pkill -x dolphin' || true; sleep 2
   # An account that had the Dock or Side Bar style: Dynamic.
   vs 'kwriteconfig6 --file choutesrc --group Taskbar --key Style dock; echo "--- dock now (want: islands): $(/usr/lib/choutes/taskbar-style --current)"; kwriteconfig6 --file choutesrc --group Taskbar --key Style side; echo "--- side now (want: islands): $(/usr/lib/choutes/taskbar-style --current)"; /usr/lib/choutes/taskbar-style side; kreadconfig6 --file choutesrc --group Taskbar --key Style' || true
   sleep 18
   shot "${tag}-4x-style-side-fallback"
-  # An account that had the old Classic style: Mosaic and the ChoutesOS decoration at login.
+  # An account that had the old Classic style: Dynamic and the ChoutesOS decoration at login.
   vs 'kwriteconfig6 --file choutesrc --group Taskbar --key Style seven; mkdir -p ~/.config/klassy; printf "# ChoutesOS taskbar style \"seven\": old\n" > ~/.config/klassy/klassyrc; /usr/lib/choutes/tray-tidy; /usr/lib/choutes/taskbar-style --current; ls ~/.config/klassy' || true
   # Right-click on the taskbar after the styles: still no panel settings.
   q move $((W / 2 - 200)) $((H - 26)); sleep 1; q click right; sleep 3

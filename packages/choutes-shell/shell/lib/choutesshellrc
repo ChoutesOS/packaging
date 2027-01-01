@@ -41,7 +41,7 @@ Combine=always
 SmallButtons=never
 RecentSearches=true
 EndTask=false
-Pinned=org.kde.dolphin.desktop,firefox.desktop,choutes-store.desktop,systemsettings.desktop,org.kde.konsole.desktop
+Pinned=org.kde.dolphin.desktop,helium.desktop,choutes-store.desktop,systemsettings.desktop
 
 [Tray]
 HiddenMenu=true
@@ -58,7 +58,7 @@ Recommended=true
 Folders=settings,files
 # category, grid, list
 AllView=category
-Pinned=org.kde.dolphin.desktop,firefox.desktop,choutes-store.desktop,systemsettings.desktop,org.kde.konsole.desktop,org.kde.kate.desktop,org.kde.kcalc.desktop,org.kde.gwenview.desktop,org.kde.haruna.desktop,org.kde.elisa.desktop,org.choutes.taskmanager.desktop
+Pinned=org.kde.dolphin.desktop,helium.desktop,choutes-store.desktop,systemsettings.desktop,org.kde.kate.desktop,org.kde.kcalc.desktop,org.kde.gwenview.desktop,org.kde.haruna.desktop,org.kde.elisa.desktop,org.choutes.taskmanager.desktop
 # folders made of pins, written by the Start menu
 PinnedFolders=
 # why a restart is needed (a dot on the power button), empty when none

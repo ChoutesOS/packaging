@@ -1,6 +1,6 @@
 # ChoutesOS shell: the org.choutes.shell QML module and the taskbar's quick settings
 # (network, volume, battery; Wi-Fi, Bluetooth and the other tiles a click away),
-# the ChoutesOS start menu, and the clock with the notifications (its own pop-ups and list).
+# the ChoutesOS start menu, the apps of the taskbar, and the clock with the notifications (its own pop-ups and list).
 # Adapted from open-source work by techoraye (GPL-3.0-or-later); see CREDITS.md.
 cmake_minimum_required(VERSION 3.22)
 project(choutes-shell LANGUAGES CXX)
@@ -26,7 +26,7 @@ set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
 add_subdirectory(lib)
 
 add_subdirectory(plasmoids/org.choutes.clock)
-foreach(_id org.choutes.quicksettings org.choutes.start)
+foreach(_id org.choutes.quicksettings org.choutes.start org.choutes.taskbar)
     install(DIRECTORY plasmoids/${_id}/ DESTINATION ${KDE_INSTALL_DATADIR}/plasma/plasmoids/${_id})
 endforeach()
 

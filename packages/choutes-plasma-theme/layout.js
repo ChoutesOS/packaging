@@ -55,11 +55,23 @@ if (hasShell) {
     search.globalShortcut = "Alt+Space";
 }
 
-// The pinned and open apps in the middle.
-var tasks = middle.addWidget("org.kde.plasma.icontasks");
-tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", choutesInstalledLaunchers("applications:org.kde.dolphin.desktop,applications:" + browser + ",applications:steam.desktop,applications:choutes-store.desktop,applications:systemsettings.desktop"));
-tasks.writeConfig("fill", "false");
+// The pinned and open apps in the middle: the ChoutesOS taskbar (its pins in choutesshellrc),
+// or Plasma's task list without choutes-shell.
+if (hasShell && shellTypes.indexOf("org.choutes.taskbar") >= 0) {
+    var apps = middle.addWidget("org.choutes.taskbar");
+    apps.currentConfigGroup = ["General"];
+    apps.writeConfig("fill", "false");
+    if (browser !== "helium.desktop") {
+        var pins = ConfigFile("choutesshellrc", "Taskbar");
+        pins.writeEntry("Pinned", "org.kde.dolphin.desktop," + browser + ",choutes-store.desktop,systemsettings.desktop");
+        pins.writeEntry("PinsFromBar", "true");
+    }
+} else {
+    var tasks = middle.addWidget("org.kde.plasma.icontasks");
+    tasks.currentConfigGroup = ["General"];
+    tasks.writeConfig("launchers", choutesInstalledLaunchers("applications:org.kde.dolphin.desktop,applications:" + browser + ",applications:choutes-store.desktop,applications:systemsettings.desktop"));
+    tasks.writeConfig("fill", "false");
+}
 
 // On the right: the tray, then the quick settings (network, volume, battery: one click opens Wi-Fi,
 // Bluetooth and the rest) and the ChoutesOS clock with the notifications, as in choutes-shell.

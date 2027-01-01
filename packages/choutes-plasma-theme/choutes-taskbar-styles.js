@@ -8,13 +8,13 @@
 //   horizon  one glass bar along the whole bottom: Start, search and apps in the middle, tray
 //            and clock at the right (Horizon)
 //   bar      one glass bar along the whole bottom: Start and search, apps, tray and clock
-//            (Mosaic; "classic" and "seven" of earlier releases are this one now)
+//            (Mosaic)
 
 choutesMenusOff();   // before the bars are made: Plasma reads their menus then
 choutesUnlock();     // the bars are made again: the desktop may be locked
 
 var choutesStyleWidgets = ["org.choutes.menu", "org.kde.plasma.kickoff", "org.choutes.search",
-    "org.choutes.start", "org.choutes.quicksettings", "org.choutes.clock",
+    "org.choutes.start", "org.choutes.quicksettings", "org.choutes.clock", "org.choutes.taskbar",
     "org.kde.plasma.icontasks", "org.kde.plasma.taskmanager", "org.kde.plasma.systemtray",
     "org.kde.plasma.digitalclock", "org.kde.plasma.showdesktop", "org.choutes.power",
     "org.kde.plasma.notifications", "org.kde.plasma.panelspacer", "org.kde.plasma.marginsseparator", "org.kde.plasma.appmenu"];
@@ -95,7 +95,39 @@ function choutesStyleMenu(bar, saved, searchField) {
 }
 var choutesStyleShortcutSet = false;
 
+// The pinned apps of a stock task list go to choutesshellrc [Taskbar] Pinned once, where the
+// ChoutesOS taskbar keeps them (file names of apps, "applications:" and paths taken off).
+function choutesStylePins(saved) {
+    var rc = ConfigFile("choutesshellrc", "Taskbar");
+    if (!saved.launchers || rc.readEntry("PinsFromBar", "") === "true")
+        return;
+    var ids = [];
+    var list = String(saved.launchers).split(",");
+    for (var i = 0; i < list.length; i++) {
+        var s = list[i].split("?")[0];
+        if (s.indexOf("applications:") === 0)
+            s = s.substring("applications:".length);
+        else if (s.indexOf("file://") === 0 || s.indexOf("/") === 0)
+            s = s.substring(s.lastIndexOf("/") + 1);
+        else if (s.indexOf(":") >= 0)
+            continue;
+        if (/^[A-Za-z0-9][A-Za-z0-9._+-]*\.desktop$/.test(s) && ids.indexOf(s) < 0)
+            ids.push(s);
+    }
+    if (ids.length > 0)
+        rc.writeEntry("Pinned", ids.join(","));
+    rc.writeEntry("PinsFromBar", "true");
+}
+
 function choutesStyleApps(bar, saved, fill) {
+    var known = typeof knownWidgetTypes !== "undefined" ? knownWidgetTypes : [];
+    if (choutesStyleShell() && known.indexOf("org.choutes.taskbar") >= 0) {
+        choutesStylePins(saved);
+        var apps = bar.addWidget("org.choutes.taskbar");
+        apps.currentConfigGroup = ["General"];
+        apps.writeConfig("fill", fill ? "true" : "false");
+        return apps;
+    }
     var tasks = bar.addWidget("org.kde.plasma.icontasks");
     tasks.currentConfigGroup = ["General"];
     if (saved.launchers)
@@ -169,7 +201,7 @@ function choutesStyleSearch(bar) {
 }
 
 function choutesStyleBuild(style, saved, screen) {
-    if (style === "bar" || style === "classic" || style === "seven") {
+    if (style === "bar") {
         var bar = choutesStyleLongBar("bottom", screen, 0, false);
         choutesStyleMenu(bar, saved, false);
         choutesStyleSearch(bar);
