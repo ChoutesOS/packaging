@@ -45,10 +45,11 @@ step attach2 120 darling shell hdiutil attach "/Volumes/SystemRoot${HOME}/locals
 step copy2 120 darling shell sh -c 'cp -R /Volumes/LocalSend*/*.app /Applications/; ls /Applications'
 step open-LocalSend 60 darling open -a LocalSend; sleep 25; shot LocalSend
 step prefs 60 darling open -a "System Preferences"; sleep 10; shot Preferences
-curl -fsSL -o sound.mp3 https://raw.githubusercontent.com/mathiasbynens/small/master/mp3.mp3; ls -l sound.mp3
+ffmpeg -loglevel error -f lavfi -i "sine=440:duration=3" sound.mp3; ffmpeg -loglevel error -f lavfi -i "sine=440:duration=3" sound.m4a; ls -l sound.*
 step afinfo 60 darling shell afinfo "/Volumes/SystemRoot${HOME}/sound.mp3"
 step afconvert 60 darling shell afconvert -f WAVE -d LEI16 "/Volumes/SystemRoot${HOME}/sound.mp3" /tmp/out.wav
-step wav 30 darling shell sh -c 'ls -l /tmp/out.wav; file /tmp/out.wav'
+step afinfo-m4a 60 darling shell afinfo "/Volumes/SystemRoot${HOME}/sound.m4a"
+step wav 30 darling shell sh -c 'ls -l /tmp/out.wav; file /tmp/out.wav; test -s /tmp/out.wav'
 step usage 30 du -sh .darling; free -m
 step shutdown2 60 darling shutdown
 echo "== the prefix taken away"

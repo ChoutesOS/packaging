@@ -12257,3 +12257,318 @@ msgid ""
 "Not set up. Without them, only someone with sudo rights can reset a "
 "forgotten password."
 msgstr "Nicht eingerichtet. Ohne diese Fragen kann nur jemand mit sudo-Rechten ein vergessenes Kennwort zurücksetzen."
+
+msgctxt "@title settings page"
+msgid "macOS Support"
+msgstr "macOS-Unterstützung"
+
+msgctxt "@info"
+msgid "Checking…"
+msgstr "Wird geprüft…"
+
+msgctxt "@info"
+msgid "Setting up…"
+msgstr "Wird eingerichtet…"
+
+msgctxt "@info, megabytes"
+msgid "Downloading… %1 of %2 MB"
+msgstr "Wird heruntergeladen… %1 von %2 MB"
+
+msgctxt "@info"
+msgid "Downloading…"
+msgstr "Wird heruntergeladen…"
+
+msgctxt "@info"
+msgid "Removing macOS Support…"
+msgstr "macOS-Unterstützung wird entfernt…"
+
+msgctxt "@info, %1 is a version number"
+msgid "Installed · Darling %1"
+msgstr "Installiert · Darling %1"
+
+msgctxt "@info"
+msgid "There isn't enough free space. macOS Support needs about 4 GB."
+msgstr "Es ist nicht genug Speicherplatz frei. Die macOS-Unterstützung braucht etwa 4 GB."
+
+msgctxt "@info"
+msgid "There isn't enough free space for this app."
+msgstr "Für diese App ist nicht genug Speicherplatz frei."
+
+msgctxt "@info"
+msgid "The download stopped. Check your internet connection and try again."
+msgstr "Der Download wurde unterbrochen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal."
+
+msgctxt "@info"
+msgid "This PC is set up to refuse what Mac apps need to run (user namespaces)."
+msgstr "Dieser PC ist so eingerichtet, dass er ablehnt, was Mac-Apps zum Laufen brauchen (Benutzer-Namensräume)."
+
+msgctxt "@info"
+msgid "This file holds no Mac app that can be read. Download it again, or choose another one."
+msgstr "Diese Datei enthält keine lesbare Mac-App. Laden Sie sie noch einmal herunter oder wählen Sie eine andere."
+
+msgctxt "@info"
+msgid "There is no app in this file."
+msgstr "In dieser Datei ist keine App."
+
+msgctxt "@info"
+msgid "This app is made for Apple silicon only. Look for its Intel or Universal version."
+msgstr "Diese App ist nur für Apple-Chips gemacht. Suchen Sie nach der Intel- oder Universal-Version."
+
+msgctxt "@info"
+msgid "The installer in this file stopped before it was done. It may not work with macOS Support yet."
+msgstr "Das Installationsprogramm in dieser Datei wurde vorzeitig beendet. Vielleicht funktioniert es noch nicht mit der macOS-Unterstützung."
+
+msgctxt "@info"
+msgid "The password was not given, so nothing changed."
+msgstr "Das Passwort wurde nicht eingegeben, deshalb hat sich nichts geändert."
+
+msgctxt "@info"
+msgid "Another installation may be running. Wait for it to finish, then try again."
+msgstr "Vielleicht läuft gerade eine andere Installation. Warten Sie, bis sie fertig ist, und versuchen Sie es dann noch einmal."
+
+msgctxt "@info"
+msgid "Open the log to see what happened, then try again."
+msgstr "Öffnen Sie das Protokoll, um zu sehen, was passiert ist, und versuchen Sie es dann noch einmal."
+
+msgctxt "@title"
+msgid "Experimental"
+msgstr "Experimentell"
+
+msgctxt "@info"
+msgid "Some Mac apps run, many don't yet. Nothing here changes the rest of your PC."
+msgstr "Manche Mac-Apps laufen, viele noch nicht. Der Rest Ihres PCs bleibt davon unberührt."
+
+msgctxt "@title"
+msgid "Mac apps can't run on this PC"
+msgstr "Mac-Apps können auf diesem PC nicht laufen"
+
+msgctxt "@title"
+msgid "Done"
+msgstr "Fertig"
+
+msgctxt "@title"
+msgid "It didn't work"
+msgstr "Das hat nicht geklappt"
+
+msgctxt "@info"
+msgid "macOS Support is ready. Choose a Mac app to install below."
+msgstr "Die macOS-Unterstützung ist bereit. Wählen Sie unten eine Mac-App zum Installieren."
+
+msgctxt "@info"
+msgid "macOS Support was removed. You can install it again here at any time."
+msgstr "Die macOS-Unterstützung wurde entfernt. Sie können sie hier jederzeit wieder installieren."
+
+msgctxt "@info"
+msgid "The app was deleted."
+msgstr "Die App wurde gelöscht."
+
+msgctxt "@info, %1 is one or more app names"
+msgid "%1 is installed. You'll find it here and in Start."
+msgstr "%1 ist installiert. Sie finden sie hier und in Start."
+
+msgctxt "@info"
+msgid "It is installed, but it has no app to open."
+msgstr "Die Installation ist fertig, enthält aber keine App zum Öffnen."
+
+msgctxt "@title, %1 is an app name"
+msgid "%1 closed right away"
+msgstr "%1 wurde sofort wieder geschlossen"
+
+msgctxt "@info"
+msgid "It may not work with macOS Support yet."
+msgstr "Vielleicht funktioniert die App noch nicht mit der macOS-Unterstützung."
+
+msgctxt "@title"
+msgid "macOS Support"
+msgstr "macOS-Unterstützung"
+
+msgctxt "@title:group"
+msgid "Mac apps"
+msgstr "Mac-Apps"
+
+msgctxt "@title"
+msgid "Install a Mac app"
+msgstr "Eine Mac-App installieren"
+
+msgctxt "@info"
+msgid "From a .dmg, .pkg or .zip file made for Intel Macs"
+msgstr "Aus einer .dmg-, .pkg- oder .zip-Datei für Intel-Macs"
+
+msgctxt "@info"
+msgid "Getting ready for the first Mac app…"
+msgstr "Die erste Mac-App wird vorbereitet…"
+
+msgctxt "@info"
+msgid "Installing the app… This can take a while."
+msgstr "Die App wird installiert… Das kann eine Weile dauern."
+
+msgctxt "@info"
+msgid "Opening the file…"
+msgstr "Die Datei wird geöffnet…"
+
+msgctxt "@action:button"
+msgid "Choose file"
+msgstr "Datei auswählen"
+
+msgctxt "@info"
+msgid "Made for Apple silicon only, so it can't run here"
+msgstr "Nur für Apple-Chips gemacht und kann deshalb hier nicht laufen"
+
+msgctxt "@action:button"
+msgid "Delete"
+msgstr "Löschen"
+
+msgctxt "@title"
+msgid "Try it with Chess"
+msgstr "Mit Schach ausprobieren"
+
+msgctxt "@info"
+msgid "The chess game of macOS comes with macOS Support."
+msgstr "Das Schachspiel von macOS gehört zur macOS-Unterstützung."
+
+msgctxt "@title"
+msgid "Close all Mac apps"
+msgstr "Alle Mac-Apps schließen"
+
+msgctxt "@info"
+msgid "Also frees the memory they use. Save your work first."
+msgstr "Gibt auch den belegten Arbeitsspeicher frei. Speichern Sie zuerst Ihre Arbeit."
+
+msgctxt "@action:button"
+msgid "Close all"
+msgstr "Alle schließen"
+
+msgctxt "@title:group"
+msgid "What to expect"
+msgstr "Was Sie erwartet"
+
+msgctxt "@title"
+msgid "What works"
+msgstr "Was funktioniert"
+
+msgctxt "@info"
+msgid "Small and simple apps, mostly"
+msgstr "Vor allem kleine, einfache Apps"
+
+msgctxt "@title"
+msgid "Simple apps"
+msgstr "Einfache Apps"
+
+msgctxt "@info"
+msgid "VLC and LocalSend open, for example. Parts of an app can still be missing or look wrong."
+msgstr "VLC und LocalSend lassen sich zum Beispiel öffnen. Teile einer App können noch fehlen oder falsch aussehen."
+
+msgctxt "@title"
+msgid "Apps made for Intel Macs"
+msgstr "Apps für Intel-Macs"
+
+msgctxt "@info"
+msgid "Files named Intel, x64 or Universal."
+msgstr "Dateien mit Intel, x64 oder Universal im Namen."
+
+msgctxt "@title"
+msgid "What doesn't work yet"
+msgstr "Was noch nicht funktioniert"
+
+msgctxt "@info"
+msgid "Most big apps"
+msgstr "Die meisten großen Apps"
+
+msgctxt "@title"
+msgid "Big apps"
+msgstr "Große Apps"
+
+msgctxt "@info"
+msgid "Photoshop, Illustrator, Discord, Logic Pro, GarageBand and Xcode, for example."
+msgstr "Zum Beispiel Photoshop, Illustrator, Discord, Logic Pro, GarageBand und Xcode."
+
+msgctxt "@title"
+msgid "Apps made for Apple silicon only"
+msgstr "Apps nur für Apple-Chips"
+
+msgctxt "@info"
+msgid "Files named Apple silicon, arm64 or M1 can't run on this PC."
+msgstr "Dateien mit Apple silicon, arm64 oder M1 im Namen können auf diesem PC nicht laufen."
+
+msgctxt "@title"
+msgid "App Store and iCloud"
+msgstr "App Store und iCloud"
+
+msgctxt "@info"
+msgid "There is no App Store and no signing in with an Apple Account."
+msgstr "Es gibt keinen App Store und keine Anmeldung mit einem Apple Account."
+
+msgctxt "@title:group"
+msgid "More"
+msgstr "Mehr"
+
+msgctxt "@title"
+msgid "Log"
+msgstr "Protokoll"
+
+msgctxt "@info"
+msgid "What happened the last time a Mac app was installed or opened"
+msgstr "Was bei der letzten Installation oder beim letzten Öffnen einer Mac-App passiert ist"
+
+msgctxt "@title"
+msgid "Remove macOS Support"
+msgstr "macOS-Unterstützung entfernen"
+
+msgctxt "@info"
+msgid "Frees about 2 GB. You can install it again here."
+msgstr "Gibt etwa 2 GB frei. Sie können sie hier wieder installieren."
+
+msgctxt "@title"
+msgid "Made with Darling"
+msgstr "Gemacht mit Darling"
+
+msgctxt "@info"
+msgid "macOS Support runs Mac apps with Darling, free software under the GPL 3. It is not made or supported by Apple."
+msgstr "Die macOS-Unterstützung führt Mac-Apps mit Darling aus, freier Software unter der GPL 3. Sie wird nicht von Apple hergestellt oder unterstützt."
+
+msgctxt "@title:window"
+msgid "Install this Mac app?"
+msgstr "Diese Mac-App installieren?"
+
+msgctxt "@info, %1 is a file name"
+msgid "%1 will be installed for you only. Install Mac apps only from people you trust."
+msgstr "%1 wird nur für Sie installiert. Installieren Sie Mac-Apps nur von Leuten, denen Sie vertrauen."
+
+msgctxt "@title:window, %1 is an app name"
+msgid "Delete %1?"
+msgstr "%1 löschen?"
+
+msgctxt "@info"
+msgid "The app goes away. Files you made with it stay."
+msgstr "Die App verschwindet. Dateien, die Sie damit erstellt haben, bleiben."
+
+msgctxt "@title:window"
+msgid "Remove macOS Support?"
+msgstr "macOS-Unterstützung entfernen?"
+
+msgctxt "@info"
+msgid "Mac apps close now and stop opening until you install it again."
+msgstr "Mac-Apps werden jetzt geschlossen und lassen sich erst nach einer neuen Installation wieder öffnen."
+
+msgctxt "@option:check"
+msgid "Also delete my Mac apps and their files"
+msgstr "Auch meine Mac-Apps und ihre Dateien löschen"
+
+msgctxt "@title:window"
+msgid "Choose a Mac app"
+msgstr "Mac-App auswählen"
+
+msgctxt "@item file type"
+msgid "Mac apps (*.dmg, *.pkg, *.zip)"
+msgstr "Mac-Apps (*.dmg, *.pkg, *.zip)"
+
+msgctxt "@item file type"
+msgid "All files"
+msgstr "Alle Dateien"
+
+msgctxt "@info the chess game of macOS"
+msgid "Chess"
+msgstr "Schach"
+
+msgid "Install the Mac app in this file"
+msgstr "Die Mac-App in dieser Datei installieren"

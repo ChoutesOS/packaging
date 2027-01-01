@@ -102,6 +102,25 @@ jobs:
           done
           for f in /tmp/shots/*.png; do echo "SHOT settings-$(basename "$f" .png) $(base64 -w0 "$f")"; done
           test -s /tmp/shots/macos-support.png
+
+  settings-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container: archlinux:latest
+    steps:
+      - name: Build tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git python cmake extra-cmake-modules ninja \
+            qt6-base qt6-declarative qt6-multimedia qt6-multimedia-ffmpeg qt6-svg qt6-tools ffmpeg \
+            plasma-workspace kcoreaddons ki18n kcmutils kirigami kconfig kdbusaddons kio solid \
+            knotifications kwindowsystem networkmanager-qt bluez-qt libkscreen pulseaudio-qt \
+            packagekit-qt6 layer-shell-qt flatpak pam libxcrypt dbus noto-fonts inter-font \
+            papirus-icon-theme desktop-file-utils procps-ng imagemagick
+      - uses: actions/checkout@v4
+      - name: The test user
+        run: |
+          useradd -m builder
+          chown -R builder: "${GITHUB_WORKSPACE}"
       - name: Tests
         run: |
           app=packages/choutes-system-settings/app

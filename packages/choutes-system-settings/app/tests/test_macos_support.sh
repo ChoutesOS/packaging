@@ -37,6 +37,9 @@ case "$1" in
 -Rs) rm "$tmp/package" ;;
 esac
 EOS
+program "$tmp/bin/notify-send" <<'EOS'
+printf '%s\n' "$@" > "$tmp/notice"
+EOS
 # nothing of Darling runs, except when the test says so
 program "$tmp/bin/pgrep" <<'EOS'
 [ -e "$tmp/running" ]
@@ -120,7 +123,7 @@ check 'grep -qx step:setup "$tmp/out" && [ "$(last)" = "app:My App" ]' "the new 
 check '[ -e "$H/.darling/Applications/My App.app/Contents/Info.plist" ] && [ ! -e "$tmp/attached" ]' "the app is not there, or its disk stayed"
 entry=$(ls "$H"/.local/share/applications/choutes-macos-*.desktop)
 id=$(basename "$entry" .desktop); id=${id#choutes-macos-}
-check 'grep -qx "Name=My App" "$entry" && grep -qx "Exec=/usr/libexec/choutes-settings/macos launch $id" "$entry"' "wrong menu entry"
+check 'grep -qx "Name=My App" "$entry" && grep -qx "Exec=/usr/libexec/choutes-settings/macos menu $id" "$entry"' "wrong menu entry"
 check 'grep -q "^Icon=$H/.local/share/choutes/macos-icons/$id.png" "$entry"' "the app has no icon"
 check '! command -v desktop-file-validate >/dev/null || desktop-file-validate "$entry"' "the menu entry is not valid"
 : > "$log"; user info > "$tmp/out"
@@ -148,7 +151,10 @@ fi
 
 check 'user launch "$id" && grep -qF "darling exec $H/.darling/Applications/My App.app/Contents/MacOS/x" "$log"' "the app was not opened"
 check 'user info | grep -q "\"running\": true"' "an open app was not said"
-touch "$tmp/crash"; check '[ "$(user launch "$id")" = error:crash ]' "an app that closed at once was not said"; rm "$tmp/crash"
+touch "$tmp/crash"; check '[ "$(user launch "$id")" = error:crash ]' "an app that closed at once was not said"
+check '[ ! -e "$tmp/notice" ]' "the page needs no notification"
+check '[ "$(LANGUAGE=en user menu "$id")" = error:crash ] && grep -qx "My App closed right away" "$tmp/notice"' "no notification for an app from the menu"
+rm "$tmp/crash"
 check '[ "$(user launch ../../x)" = error:missing ]' "a wrong app was opened"
 check 'user stop && [ ! -e "$tmp/running" ]' "the Mac apps were not closed"
 check 'user remove "$id" && [ ! -e "$H/.darling/Applications/My App.app" ] && [ ! -e "$entry" ]' "the app was not deleted"

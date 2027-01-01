@@ -12280,3 +12280,318 @@ msgid ""
 "Not set up. Without them, only someone with sudo rights can reset a "
 "forgotten password."
 msgstr ""
+
+msgctxt "@title settings page"
+msgid "macOS Support"
+msgstr "macOS-támogatás"
+
+msgctxt "@info"
+msgid "Checking…"
+msgstr "Ellenőrzés…"
+
+msgctxt "@info"
+msgid "Setting up…"
+msgstr "Beállítás…"
+
+msgctxt "@info, megabytes"
+msgid "Downloading… %1 of %2 MB"
+msgstr "Letöltés… %1 / %2 MB"
+
+msgctxt "@info"
+msgid "Downloading…"
+msgstr "Letöltés…"
+
+msgctxt "@info"
+msgid "Removing macOS Support…"
+msgstr "A macOS-támogatás eltávolítása…"
+
+msgctxt "@info, %1 is a version number"
+msgid "Installed · Darling %1"
+msgstr "Telepítve · Darling %1"
+
+msgctxt "@info"
+msgid "There isn't enough free space. macOS Support needs about 4 GB."
+msgstr "Nincs elég szabad hely. A macOS-támogatáshoz körülbelül 4 GB kell."
+
+msgctxt "@info"
+msgid "There isn't enough free space for this app."
+msgstr "Nincs elég szabad hely ehhez az alkalmazáshoz."
+
+msgctxt "@info"
+msgid "The download stopped. Check your internet connection and try again."
+msgstr "A letöltés megszakadt. Ellenőrizze az internetkapcsolatot, majd próbálja újra."
+
+msgctxt "@info"
+msgid "This PC is set up to refuse what Mac apps need to run (user namespaces)."
+msgstr "Ez a számítógép úgy van beállítva, hogy elutasítsa azt, amire a Mac-alkalmazásoknak szükségük van (felhasználói névterek)."
+
+msgctxt "@info"
+msgid "This file holds no Mac app that can be read. Download it again, or choose another one."
+msgstr "Ebben a fájlban nincs olvasható Mac-alkalmazás. Töltse le újra, vagy válasszon másikat."
+
+msgctxt "@info"
+msgid "There is no app in this file."
+msgstr "Ebben a fájlban nincs alkalmazás."
+
+msgctxt "@info"
+msgid "This app is made for Apple silicon only. Look for its Intel or Universal version."
+msgstr "Ez az alkalmazás csak Apple-processzorokra készült. Keresse az Intel vagy Universal változatát."
+
+msgctxt "@info"
+msgid "The installer in this file stopped before it was done. It may not work with macOS Support yet."
+msgstr "A fájlban lévő telepítő idő előtt leállt. Lehet, hogy még nem működik a macOS-támogatással."
+
+msgctxt "@info"
+msgid "The password was not given, so nothing changed."
+msgstr "Nem adta meg a jelszót, ezért semmi sem változott."
+
+msgctxt "@info"
+msgid "Another installation may be running. Wait for it to finish, then try again."
+msgstr "Lehet, hogy egy másik telepítés fut. Várja meg, amíg befejeződik, majd próbálja újra."
+
+msgctxt "@info"
+msgid "Open the log to see what happened, then try again."
+msgstr "Nyissa meg a naplót, hogy lássa, mi történt, majd próbálja újra."
+
+msgctxt "@title"
+msgid "Experimental"
+msgstr "Kísérleti"
+
+msgctxt "@info"
+msgid "Some Mac apps run, many don't yet. Nothing here changes the rest of your PC."
+msgstr "Néhány Mac-alkalmazás fut, sok még nem. A számítógép többi részét ez nem változtatja meg."
+
+msgctxt "@title"
+msgid "Mac apps can't run on this PC"
+msgstr "A Mac-alkalmazások nem futhatnak ezen a számítógépen"
+
+msgctxt "@title"
+msgid "Done"
+msgstr "Kész"
+
+msgctxt "@title"
+msgid "It didn't work"
+msgstr "Nem sikerült"
+
+msgctxt "@info"
+msgid "macOS Support is ready. Choose a Mac app to install below."
+msgstr "A macOS-támogatás készen áll. Válasszon alább egy telepítendő Mac-alkalmazást."
+
+msgctxt "@info"
+msgid "macOS Support was removed. You can install it again here at any time."
+msgstr "A macOS-támogatás eltávolítva. Itt bármikor újra telepítheti."
+
+msgctxt "@info"
+msgid "The app was deleted."
+msgstr "Az alkalmazás törölve."
+
+msgctxt "@info, %1 is one or more app names"
+msgid "%1 is installed. You'll find it here and in Start."
+msgstr "Telepítve: %1. Itt és a Start menüben találja meg."
+
+msgctxt "@info"
+msgid "It is installed, but it has no app to open."
+msgstr "Telepítve, de nincs benne megnyitható alkalmazás."
+
+msgctxt "@title, %1 is an app name"
+msgid "%1 closed right away"
+msgstr "Azonnal bezárult: %1"
+
+msgctxt "@info"
+msgid "It may not work with macOS Support yet."
+msgstr "Lehet, hogy még nem működik a macOS-támogatással."
+
+msgctxt "@title"
+msgid "macOS Support"
+msgstr "macOS-támogatás"
+
+msgctxt "@title:group"
+msgid "Mac apps"
+msgstr "Mac-alkalmazások"
+
+msgctxt "@title"
+msgid "Install a Mac app"
+msgstr "Mac-alkalmazás telepítése"
+
+msgctxt "@info"
+msgid "From a .dmg, .pkg or .zip file made for Intel Macs"
+msgstr "Intel-alapú Macekhez készült .dmg, .pkg vagy .zip fájlból"
+
+msgctxt "@info"
+msgid "Getting ready for the first Mac app…"
+msgstr "Előkészület az első Mac-alkalmazáshoz…"
+
+msgctxt "@info"
+msgid "Installing the app… This can take a while."
+msgstr "Az alkalmazás telepítése… Ez eltarthat egy ideig."
+
+msgctxt "@info"
+msgid "Opening the file…"
+msgstr "A fájl megnyitása…"
+
+msgctxt "@action:button"
+msgid "Choose file"
+msgstr "Fájl kiválasztása"
+
+msgctxt "@info"
+msgid "Made for Apple silicon only, so it can't run here"
+msgstr "Csak Apple-processzorokra készült, ezért itt nem futhat"
+
+msgctxt "@action:button"
+msgid "Delete"
+msgstr "Törlés"
+
+msgctxt "@title"
+msgid "Try it with Chess"
+msgstr "Próbálja ki a sakkal"
+
+msgctxt "@info"
+msgid "The chess game of macOS comes with macOS Support."
+msgstr "A macOS sakkjátéka a macOS-támogatás része."
+
+msgctxt "@title"
+msgid "Close all Mac apps"
+msgstr "Az összes Mac-alkalmazás bezárása"
+
+msgctxt "@info"
+msgid "Also frees the memory they use. Save your work first."
+msgstr "Az általuk használt memóriát is felszabadítja. Előbb mentse a munkáját."
+
+msgctxt "@action:button"
+msgid "Close all"
+msgstr "Összes bezárása"
+
+msgctxt "@title:group"
+msgid "What to expect"
+msgstr "Mire számíthat"
+
+msgctxt "@title"
+msgid "What works"
+msgstr "Ami működik"
+
+msgctxt "@info"
+msgid "Small and simple apps, mostly"
+msgstr "Főleg kis, egyszerű alkalmazások"
+
+msgctxt "@title"
+msgid "Simple apps"
+msgstr "Egyszerű alkalmazások"
+
+msgctxt "@info"
+msgid "VLC and LocalSend open, for example. Parts of an app can still be missing or look wrong."
+msgstr "Például a VLC és a LocalSend megnyílik. Egy alkalmazás egyes részei még hiányozhatnak vagy hibásan jelenhetnek meg."
+
+msgctxt "@title"
+msgid "Apps made for Intel Macs"
+msgstr "Intel-alapú Macekhez készült alkalmazások"
+
+msgctxt "@info"
+msgid "Files named Intel, x64 or Universal."
+msgstr "Az Intel, x64 vagy Universal nevű fájlok."
+
+msgctxt "@title"
+msgid "What doesn't work yet"
+msgstr "Ami még nem működik"
+
+msgctxt "@info"
+msgid "Most big apps"
+msgstr "A legtöbb nagy alkalmazás"
+
+msgctxt "@title"
+msgid "Big apps"
+msgstr "Nagy alkalmazások"
+
+msgctxt "@info"
+msgid "Photoshop, Illustrator, Discord, Logic Pro, GarageBand and Xcode, for example."
+msgstr "Például a Photoshop, az Illustrator, a Discord, a Logic Pro, a GarageBand és az Xcode."
+
+msgctxt "@title"
+msgid "Apps made for Apple silicon only"
+msgstr "Csak Apple-processzorokra készült alkalmazások"
+
+msgctxt "@info"
+msgid "Files named Apple silicon, arm64 or M1 can't run on this PC."
+msgstr "Az Apple silicon, arm64 vagy M1 nevű fájlok nem futhatnak ezen a számítógépen."
+
+msgctxt "@title"
+msgid "App Store and iCloud"
+msgstr "App Store és iCloud"
+
+msgctxt "@info"
+msgid "There is no App Store and no signing in with an Apple Account."
+msgstr "Nincs App Store, és Apple-fiókkal sem lehet bejelentkezni."
+
+msgctxt "@title:group"
+msgid "More"
+msgstr "Továbbiak"
+
+msgctxt "@title"
+msgid "Log"
+msgstr "Napló"
+
+msgctxt "@info"
+msgid "What happened the last time a Mac app was installed or opened"
+msgstr "Mi történt egy Mac-alkalmazás legutóbbi telepítésekor vagy megnyitásakor"
+
+msgctxt "@title"
+msgid "Remove macOS Support"
+msgstr "A macOS-támogatás eltávolítása"
+
+msgctxt "@info"
+msgid "Frees about 2 GB. You can install it again here."
+msgstr "Körülbelül 2 GB helyet szabadít fel. Itt újra telepítheti."
+
+msgctxt "@title"
+msgid "Made with Darling"
+msgstr "A Darlinggal készült"
+
+msgctxt "@info"
+msgid "macOS Support runs Mac apps with Darling, free software under the GPL 3. It is not made or supported by Apple."
+msgstr "A macOS-támogatás a Darlinggal futtatja a Mac-alkalmazásokat, amely a GPL 3 alatti szabad szoftver. Nem az Apple készíti, és nem is támogatja."
+
+msgctxt "@title:window"
+msgid "Install this Mac app?"
+msgstr "Telepíti ezt a Mac-alkalmazást?"
+
+msgctxt "@info, %1 is a file name"
+msgid "%1 will be installed for you only. Install Mac apps only from people you trust."
+msgstr "Csak az Ön számára lesz telepítve: %1. Csak megbízható forrásból telepítsen Mac-alkalmazást."
+
+msgctxt "@title:window, %1 is an app name"
+msgid "Delete %1?"
+msgstr "Törli ezt: %1?"
+
+msgctxt "@info"
+msgid "The app goes away. Files you made with it stay."
+msgstr "Az alkalmazás törlődik. A vele készített fájlok megmaradnak."
+
+msgctxt "@title:window"
+msgid "Remove macOS Support?"
+msgstr "Eltávolítja a macOS-támogatást?"
+
+msgctxt "@info"
+msgid "Mac apps close now and stop opening until you install it again."
+msgstr "A Mac-alkalmazások most bezárulnak, és csak újratelepítés után nyithatók meg ismét."
+
+msgctxt "@option:check"
+msgid "Also delete my Mac apps and their files"
+msgstr "A Mac-alkalmazásaim és fájljaik törlése is"
+
+msgctxt "@title:window"
+msgid "Choose a Mac app"
+msgstr "Mac-alkalmazás kiválasztása"
+
+msgctxt "@item file type"
+msgid "Mac apps (*.dmg, *.pkg, *.zip)"
+msgstr "Mac-alkalmazások (*.dmg, *.pkg, *.zip)"
+
+msgctxt "@item file type"
+msgid "All files"
+msgstr "Minden fájl"
+
+msgctxt "@info the chess game of macOS"
+msgid "Chess"
+msgstr "Sakk"
+
+msgid "Install the Mac app in this file"
+msgstr "A fájlban lévő Mac-alkalmazás telepítése"

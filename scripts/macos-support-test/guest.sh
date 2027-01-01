@@ -50,7 +50,7 @@ page --open-mac ~/Downloads/vlc.dmg; shot page-open-file; killall choutes-settin
 
 for name in VLC LocalSend; do
   say "$name"
-  "$H/macos" launch "$(id_of "$name")" & sleep 35; shot "app-$name"
+  "$H/macos" menu "$(id_of "$name")" & sleep 35; shot "app-$name"
   check "$name stays open" pgrep -x darlingserver
   memory; "$H/macos" stop; sleep 3
 done

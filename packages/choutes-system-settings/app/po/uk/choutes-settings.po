@@ -12330,3 +12330,318 @@ msgid ""
 "Not set up. Without them, only someone with sudo rights can reset a "
 "forgotten password."
 msgstr "Не налаштовано. Без них забутий пароль зможе скинути лише користувач із правами sudo."
+
+msgctxt "@title settings page"
+msgid "macOS Support"
+msgstr "Підтримка macOS"
+
+msgctxt "@info"
+msgid "Checking…"
+msgstr "Перевірка…"
+
+msgctxt "@info"
+msgid "Setting up…"
+msgstr "Налаштування…"
+
+msgctxt "@info, megabytes"
+msgid "Downloading… %1 of %2 MB"
+msgstr "Завантаження… %1 з %2 МБ"
+
+msgctxt "@info"
+msgid "Downloading…"
+msgstr "Завантаження…"
+
+msgctxt "@info"
+msgid "Removing macOS Support…"
+msgstr "Вилучення підтримки macOS…"
+
+msgctxt "@info, %1 is a version number"
+msgid "Installed · Darling %1"
+msgstr "Установлено · Darling %1"
+
+msgctxt "@info"
+msgid "There isn't enough free space. macOS Support needs about 4 GB."
+msgstr "Недостатньо вільного місця. Для підтримки macOS потрібно близько 4 ГБ."
+
+msgctxt "@info"
+msgid "There isn't enough free space for this app."
+msgstr "Для цієї програми недостатньо вільного місця."
+
+msgctxt "@info"
+msgid "The download stopped. Check your internet connection and try again."
+msgstr "Завантаження перервалося. Перевірте з'єднання з Інтернетом і спробуйте ще раз."
+
+msgctxt "@info"
+msgid "This PC is set up to refuse what Mac apps need to run (user namespaces)."
+msgstr "Цей комп'ютер налаштовано так, що він забороняє потрібне програмам для Mac (простори імен користувача)."
+
+msgctxt "@info"
+msgid "This file holds no Mac app that can be read. Download it again, or choose another one."
+msgstr "У цьому файлі немає програми для Mac, яку можна прочитати. Завантажте його ще раз або виберіть інший."
+
+msgctxt "@info"
+msgid "There is no app in this file."
+msgstr "У цьому файлі немає програми."
+
+msgctxt "@info"
+msgid "This app is made for Apple silicon only. Look for its Intel or Universal version."
+msgstr "Цю програму створено лише для процесорів Apple. Знайдіть її версію Intel або Universal."
+
+msgctxt "@info"
+msgid "The installer in this file stopped before it was done. It may not work with macOS Support yet."
+msgstr "Установник із цього файлу зупинився передчасно. Можливо, він ще не працює з підтримкою macOS."
+
+msgctxt "@info"
+msgid "The password was not given, so nothing changed."
+msgstr "Пароль не було введено, тому нічого не змінилося."
+
+msgctxt "@info"
+msgid "Another installation may be running. Wait for it to finish, then try again."
+msgstr "Можливо, триває інше встановлення. Дочекайтеся його завершення й спробуйте ще раз."
+
+msgctxt "@info"
+msgid "Open the log to see what happened, then try again."
+msgstr "Відкрийте журнал, щоб побачити, що сталося, і спробуйте ще раз."
+
+msgctxt "@title"
+msgid "Experimental"
+msgstr "Експериментально"
+
+msgctxt "@info"
+msgid "Some Mac apps run, many don't yet. Nothing here changes the rest of your PC."
+msgstr "Деякі програми для Mac працюють, багато ще ні. Решта комп'ютера не змінюється."
+
+msgctxt "@title"
+msgid "Mac apps can't run on this PC"
+msgstr "Програми для Mac не можуть працювати на цьому комп'ютері"
+
+msgctxt "@title"
+msgid "Done"
+msgstr "Готово"
+
+msgctxt "@title"
+msgid "It didn't work"
+msgstr "Не вдалося"
+
+msgctxt "@info"
+msgid "macOS Support is ready. Choose a Mac app to install below."
+msgstr "Підтримка macOS готова. Виберіть нижче програму для Mac, щоб установити її."
+
+msgctxt "@info"
+msgid "macOS Support was removed. You can install it again here at any time."
+msgstr "Підтримку macOS вилучено. Її можна будь-коли встановити тут знову."
+
+msgctxt "@info"
+msgid "The app was deleted."
+msgstr "Програму видалено."
+
+msgctxt "@info, %1 is one or more app names"
+msgid "%1 is installed. You'll find it here and in Start."
+msgstr "Установлено: %1. Шукайте тут і в меню «Пуск»."
+
+msgctxt "@info"
+msgid "It is installed, but it has no app to open."
+msgstr "Установлення завершено, але в ньому немає програми, яку можна відкрити."
+
+msgctxt "@title, %1 is an app name"
+msgid "%1 closed right away"
+msgstr "Одразу закрилося: %1"
+
+msgctxt "@info"
+msgid "It may not work with macOS Support yet."
+msgstr "Можливо, вона ще не працює з підтримкою macOS."
+
+msgctxt "@title"
+msgid "macOS Support"
+msgstr "Підтримка macOS"
+
+msgctxt "@title:group"
+msgid "Mac apps"
+msgstr "Програми для Mac"
+
+msgctxt "@title"
+msgid "Install a Mac app"
+msgstr "Установити програму для Mac"
+
+msgctxt "@info"
+msgid "From a .dmg, .pkg or .zip file made for Intel Macs"
+msgstr "З файлу .dmg, .pkg або .zip для Mac із процесором Intel"
+
+msgctxt "@info"
+msgid "Getting ready for the first Mac app…"
+msgstr "Підготовка до першої програми для Mac…"
+
+msgctxt "@info"
+msgid "Installing the app… This can take a while."
+msgstr "Установлення програми… Це може тривати деякий час."
+
+msgctxt "@info"
+msgid "Opening the file…"
+msgstr "Відкриття файлу…"
+
+msgctxt "@action:button"
+msgid "Choose file"
+msgstr "Вибрати файл"
+
+msgctxt "@info"
+msgid "Made for Apple silicon only, so it can't run here"
+msgstr "Створено лише для процесорів Apple, тому не може працювати тут"
+
+msgctxt "@action:button"
+msgid "Delete"
+msgstr "Видалити"
+
+msgctxt "@title"
+msgid "Try it with Chess"
+msgstr "Спробуйте із шахами"
+
+msgctxt "@info"
+msgid "The chess game of macOS comes with macOS Support."
+msgstr "Шахи з macOS входять до підтримки macOS."
+
+msgctxt "@title"
+msgid "Close all Mac apps"
+msgstr "Закрити всі програми для Mac"
+
+msgctxt "@info"
+msgid "Also frees the memory they use. Save your work first."
+msgstr "Також звільняє пам'ять, яку вони займають. Спочатку збережіть свою роботу."
+
+msgctxt "@action:button"
+msgid "Close all"
+msgstr "Закрити всі"
+
+msgctxt "@title:group"
+msgid "What to expect"
+msgstr "Чого очікувати"
+
+msgctxt "@title"
+msgid "What works"
+msgstr "Що працює"
+
+msgctxt "@info"
+msgid "Small and simple apps, mostly"
+msgstr "Переважно невеликі й прості програми"
+
+msgctxt "@title"
+msgid "Simple apps"
+msgstr "Прості програми"
+
+msgctxt "@info"
+msgid "VLC and LocalSend open, for example. Parts of an app can still be missing or look wrong."
+msgstr "Наприклад, відкриваються VLC і LocalSend. Деяких частин програм може бракувати, або вони можуть мати неправильний вигляд."
+
+msgctxt "@title"
+msgid "Apps made for Intel Macs"
+msgstr "Програми для Mac із процесором Intel"
+
+msgctxt "@info"
+msgid "Files named Intel, x64 or Universal."
+msgstr "Файли з Intel, x64 або Universal у назві."
+
+msgctxt "@title"
+msgid "What doesn't work yet"
+msgstr "Що ще не працює"
+
+msgctxt "@info"
+msgid "Most big apps"
+msgstr "Більшість великих програм"
+
+msgctxt "@title"
+msgid "Big apps"
+msgstr "Великі програми"
+
+msgctxt "@info"
+msgid "Photoshop, Illustrator, Discord, Logic Pro, GarageBand and Xcode, for example."
+msgstr "Наприклад, Photoshop, Illustrator, Discord, Logic Pro, GarageBand і Xcode."
+
+msgctxt "@title"
+msgid "Apps made for Apple silicon only"
+msgstr "Програми лише для процесорів Apple"
+
+msgctxt "@info"
+msgid "Files named Apple silicon, arm64 or M1 can't run on this PC."
+msgstr "Файли з Apple silicon, arm64 або M1 у назві не можуть працювати на цьому комп'ютері."
+
+msgctxt "@title"
+msgid "App Store and iCloud"
+msgstr "App Store та iCloud"
+
+msgctxt "@info"
+msgid "There is no App Store and no signing in with an Apple Account."
+msgstr "Тут немає App Store і не можна ввійти в обліковий запис Apple."
+
+msgctxt "@title:group"
+msgid "More"
+msgstr "Більше"
+
+msgctxt "@title"
+msgid "Log"
+msgstr "Журнал"
+
+msgctxt "@info"
+msgid "What happened the last time a Mac app was installed or opened"
+msgstr "Що сталося, коли програму для Mac востаннє встановлювали або відкривали"
+
+msgctxt "@title"
+msgid "Remove macOS Support"
+msgstr "Вилучити підтримку macOS"
+
+msgctxt "@info"
+msgid "Frees about 2 GB. You can install it again here."
+msgstr "Звільняє близько 2 ГБ. Її можна встановити тут знову."
+
+msgctxt "@title"
+msgid "Made with Darling"
+msgstr "Створено з Darling"
+
+msgctxt "@info"
+msgid "macOS Support runs Mac apps with Darling, free software under the GPL 3. It is not made or supported by Apple."
+msgstr "Підтримка macOS запускає програми для Mac за допомогою Darling, вільної програми за ліцензією GPL 3. Apple її не створює й не підтримує."
+
+msgctxt "@title:window"
+msgid "Install this Mac app?"
+msgstr "Установити цю програму для Mac?"
+
+msgctxt "@info, %1 is a file name"
+msgid "%1 will be installed for you only. Install Mac apps only from people you trust."
+msgstr "%1 буде встановлено лише для вас. Установлюйте програми для Mac лише від тих, кому довіряєте."
+
+msgctxt "@title:window, %1 is an app name"
+msgid "Delete %1?"
+msgstr "Видалити %1?"
+
+msgctxt "@info"
+msgid "The app goes away. Files you made with it stay."
+msgstr "Програма зникне. Створені в ній файли залишаться."
+
+msgctxt "@title:window"
+msgid "Remove macOS Support?"
+msgstr "Вилучити підтримку macOS?"
+
+msgctxt "@info"
+msgid "Mac apps close now and stop opening until you install it again."
+msgstr "Програми для Mac зараз закриються й не відкриватимуться, доки ви не встановите її знову."
+
+msgctxt "@option:check"
+msgid "Also delete my Mac apps and their files"
+msgstr "Видалити також мої програми для Mac та їхні файли"
+
+msgctxt "@title:window"
+msgid "Choose a Mac app"
+msgstr "Виберіть програму для Mac"
+
+msgctxt "@item file type"
+msgid "Mac apps (*.dmg, *.pkg, *.zip)"
+msgstr "Програми для Mac (*.dmg, *.pkg, *.zip)"
+
+msgctxt "@item file type"
+msgid "All files"
+msgstr "Усі файли"
+
+msgctxt "@info the chess game of macOS"
+msgid "Chess"
+msgstr "Шахи"
+
+msgid "Install the Mac app in this file"
+msgstr "Установити програму для Mac із цього файлу"

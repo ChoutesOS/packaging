@@ -7,6 +7,7 @@ which Darling runs (choutes-darling, installed by macos-support as root).
                          on this PC, whether Mac apps are open, and the Mac apps
   macos install FILE     a .dmg, a .pkg, or an app in a .zip or .tar file
   macos launch ID        opens a Mac app and waits until it is closed
+  macos menu ID          the same from the menu: a notification says when it did not work
   macos demo             opens Chess, which comes with Darling
   macos remove ID        deletes a Mac app
   macos stop             closes every Mac app and ends Darling
@@ -19,6 +20,7 @@ empty (no app in it), arm (made for Apple's own processors only), setup, copy, p
 Everything Darling says is in ~/.local/state/choutes/macos-support.log."""
 import contextlib
 import fcntl
+import gettext
 import hashlib
 import json
 import os
@@ -192,7 +194,7 @@ def sync():
                           "X-Choutes-MacRuns": "true" if works else "false", "X-Choutes-MacStamp": stamp}
                 MENU.mkdir(parents=True, exist_ok=True)
                 text = "[Desktop Entry]\nType=Application\n" + "".join(
-                    "%s=%s\n" % (key, value.replace("\\", "\\\\")) for key, value in values.items()) + "Exec=%s launch %s\nStartupNotify=false\n" % (SELF, app)
+                    "%s=%s\n" % (key, value.replace("\\", "\\\\")) for key, value in values.items()) + "Exec=%s menu %s\nStartupNotify=false\n" % (SELF, app)
                 if not works:
                     text += "NoDisplay=true\n"
                 new = entry_file(app).with_suffix(".new")
@@ -370,6 +372,20 @@ def place_of(app):
     raise Problem("missing")
 
 
+def from_menu(app):
+    """No page is there to say that an app did not work, so a notification does."""
+    try:
+        run(PREFIX / "Applications" / place_of(app))
+    except Problem:
+        words = gettext.translation("choutes-settings", "/usr/share/locale", fallback=True)
+        name = entries().get(app, {}).get("Name") or words.pgettext("@title", "macOS Support")
+        with contextlib.suppress(OSError):
+            subprocess.run(["notify-send", "--app-name", words.pgettext("@title", "macOS Support"), "--icon", "org.choutes.settings-macos-support",
+                            words.pgettext("@title, %1 is an app name", "%1 closed right away").replace("%1", name),
+                            words.pgettext("@info", "It may not work with macOS Support yet.")], check=False)
+        raise
+
+
 def purge():
     """The folder of the Mac side and the one Linux keeps beside it, also once Darling itself is gone."""
     if PREFIX.is_symlink() or not (PREFIX / ".darling-prefix").exists():
@@ -398,6 +414,8 @@ def main(argv):
         install(given[0])
     elif command == "launch" and len(given) == 1:
         run(PREFIX / "Applications" / place_of(given[0]))
+    elif command == "menu" and len(given) == 1:
+        from_menu(given[0])
     elif command == "demo" and not given:
         run(Path(ROOT + "/opt/darling/libexec/darling/Applications/Chess.app"))
     elif command == "remove" and len(given) == 1:

@@ -65,7 +65,8 @@ package() {
   find "${pkgdir}" -perm /6000 -exec chmod ug-s {} +
 
   make -C "ffmpeg-${_ffmpeg}" DESTDIR="${pkgdir}" install-libs
-  rm -rf "${pkgdir}/opt/darling/lib/ffmpeg/pkgconfig"
+  # what runs asks for the numbered names; the rest is for building with them
+  rm -rf "${pkgdir}"/opt/darling/lib/ffmpeg/{pkgconfig,*.so}
   install -dm755 "${pkgdir}/etc/ld.so.conf.d"
   echo /opt/darling/lib/ffmpeg > "${pkgdir}/etc/ld.so.conf.d/choutes-darling.conf"
 
