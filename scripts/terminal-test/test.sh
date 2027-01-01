@@ -14,7 +14,7 @@ fail() { echo "FAIL  $*"; result=1; }
 sed -i 's/^#\?ParallelDownloads.*/ParallelDownloads = 10/' /etc/pacman.conf
 pacman -Syu --noconfirm --needed base-devel git python gtk-update-icon-cache qt6-declarative \
   xorg-server-xvfb imagemagick xdotool fastfetch chafa noto-fonts ttf-jetbrains-mono dbus mesa \
-  qt6-tools gettext konsole >/dev/null
+  qt6-tools gettext konsole plasma-integration breeze >/dev/null
 echo "konsole from the archive: $(pacman -Q konsole)"
 
 useradd -m builder
@@ -87,6 +87,7 @@ gtk-update-icon-cache -q -f /usr/share/icons/Choutes 2>/dev/null || true
 
 # The text-console logo, as text.
 TERM=linux script -qc "/usr/lib/choutes/fastfetch-greeting" /dev/null > "${OUT}/tty-output.txt" 2>&1 || true
+echo "--- greeting (text console):"; sed "s/\x1b\[[0-9;]*m//g" "${OUT}/tty-output.txt" | grep -E "Packages|Help|Website"; grep -q "pacman" "${OUT}/tty-output.txt" && fail "the greeting names pacman" || ok "the greeting does not name pacman"; grep -q "help.choutes.com" "${OUT}/tty-output.txt" && fail "the greeting links help.choutes.com" || ok "the greeting links choutes.com/docs"
 grep -qF $'\e_G' "${OUT}/tty-output.txt" && fail "a picture on the text console" || ok "text console: text logo"
 grep -q -- '--logo-type kitty' /usr/lib/choutes/fastfetch-greeting && ok "Terminal: the real picture (kitty image; see the screenshot)" || fail "no picture in Terminal"
 
@@ -96,7 +97,7 @@ install -m644 "${SRC}/packages/choutes-release/os-release" /etc/os-release
 Xvfb :99 -screen 0 1280x1024x24 +extension GLX >/dev/null 2>&1 &
 sleep 2
 mkdir -p /tmp/xdg-wafiq && chown wafiq: /tmp/xdg-wafiq && chmod 700 /tmp/xdg-wafiq
-runuser -u wafiq -- env HOME=/home/wafiq DISPLAY=:99 XDG_RUNTIME_DIR=/tmp/xdg-wafiq LANG=C.UTF-8 \
+runuser -u wafiq -- env HOME=/home/wafiq DISPLAY=:99 XDG_RUNTIME_DIR=/tmp/xdg-wafiq LANG=C.UTF-8 QT_QPA_PLATFORMTHEME=kde \
   dbus-run-session bash "${SRC}/scripts/terminal-test/session.sh" "${OUT}" || fail "screenshots"
 magick -background none /usr/share/icons/hicolor/scalable/apps/choutes-terminal.svg -resize 256x256 "${OUT}/app-icon.png" || true
 

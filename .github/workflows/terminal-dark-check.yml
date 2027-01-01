@@ -1,0 +1,22 @@
+name: Terminal with the desktop colours
+on:
+  push:
+    branches: [terminal-dark-check]
+permissions:
+  contents: read
+jobs:
+  terminal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Terminal and the theme, take screenshots
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/terminal-test/test.sh /src /out > run.log 2>&1 || { grep -v '^[A-Za-z0-9+/=]\{200,\}' run.log | grep -v '^=== ' | tail -120; exit 1; }
+          grep -v '^[A-Za-z0-9+/=]\{200,\}' run.log | grep -v '^=== ' | tail -80
+      - name: Print the screenshots into the log
+        if: always()
+        run: |
+          sudo chown -R "$(id -u)" out || true
+          cd out
+          echo "=== PICTURES BEGIN"; tar -czf - *.png | base64 -w0; echo; echo "=== PICTURES END"

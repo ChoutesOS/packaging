@@ -21,6 +21,10 @@ term() {   # window size, then the command for Terminal
   echo "${pid} ${wid}"
 }
 
+# The desktop colours as a ChoutesOS session has them: ChoutesOS Dark in kdeglobals.
+{ echo; cat /usr/share/color-schemes/ChoutesDark.colors; printf '\n[General]\nColorScheme=ChoutesDark\n'; } >> ~/.config/kdeglobals
+grep -h -i "widgetStyle" /etc/xdg/kdeglobals ~/.config/kdeglobals 2>/dev/null | head -3
+echo "Window background: $(kreadconfig6 --file kdeglobals --group Colors:Window --key BackgroundNormal)"
 kwriteconfig6 --file kdeglobals --group ChoutesOS --key TransparencyEffects true
 read -r pid wid < <(term 1200x740 -e /usr/lib/choutes/fastfetch-greeting) || result=1
 shot terminal-fastfetch 7
