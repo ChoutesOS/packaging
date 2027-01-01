@@ -22,7 +22,8 @@ vm = subprocess.Popen(
     ["qemu-system-x86_64", "-enable-kvm", "-cpu", "host", "-smp", "4", "-m", "6G",
      "-kernel", str(images / "vmlinuz"), "-append", "root=/dev/vda rw console=tty0 console=ttyS0 loglevel=4",
      "-drive", f"file={images / 'disk.img'},format=raw,if=virtio,cache=unsafe",
-     "-nic", "user,model=virtio-net-pci", "-vga", "std", "-global", "VGA.xres=1280", "-global", "VGA.yres=800",
+     "-nic", "user,model=virtio-net-pci", "-vga", "std", "-global", "VGA.xres=1920", "-global", "VGA.yres=1080",
+     "-global", "VGA.vgamem_mb=64",
      "-usb", "-device", "usb-tablet", "-display", "none", "-serial", "stdio", "-monitor", "none",
      "-audiodev", "none,id=a", "-qmp", f"unix:{qmp_path},server,nowait"],
     stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)

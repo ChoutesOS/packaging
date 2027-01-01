@@ -13,6 +13,7 @@ page() { killall -q choutes-settings; sleep 1; choutes-settings "$@" >> /tmp/set
 page_at() { page --page apps/macos-support; }
 id_of() { "$H/macos" info | python3 -c 'import json,sys; print(next((a["id"] for a in json.load(sys.stdin)["apps"] if a["name"] == sys.argv[1]), "none"))' "$1"; }
 
+sleep 25; shot desktop
 say "the PC"
 uname -r; df -h / | tail -1; memory
 sysctl user.max_user_namespaces kernel.unprivileged_userns_clone 2>&1
