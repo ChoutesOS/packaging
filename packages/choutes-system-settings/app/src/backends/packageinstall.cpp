@@ -70,7 +70,7 @@ void PackageInstall::installIds(const QStringList &ids)
         }
     });
     connect(t, &PackageKit::Transaction::errorCode, this, [error](PackageKit::Transaction::Error code, const QString &details) {
-        *error = code == PackageKit::Transaction::ErrorNotAuthorized ? i18nc("@info", "The administrator password wasn't given, so nothing was installed.")
+        *error = code == PackageKit::Transaction::ErrorNotAuthorized ? i18nc("@info", "The password wasn't given, so nothing was installed.")
                                                                       : details;
     });
     connect(t, &PackageKit::Transaction::finished, this, [this, error](PackageKit::Transaction::Exit exit) {

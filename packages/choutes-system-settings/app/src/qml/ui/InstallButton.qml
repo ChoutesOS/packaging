@@ -32,7 +32,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         visible: job.busy
         text: job.percent < 0 ? i18nc("@info", "Installing…")
-                              : i18nc("@info %1 is a number", "Installing… %1 %", job.percent)
+                              : i18nc("@info %1 is a number", "Installing… %1%", job.percent)
         font: Theme.caption
         color: Theme.textSecondary
     }
