@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "choutesplay.h"
+#include "tritronlauncher.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -9,22 +9,24 @@
 namespace {
 QString program()
 {
-    return QStandardPaths::findExecutable(QStringLiteral("choutes-play"));
+    const QString exe = QStandardPaths::findExecutable(QStringLiteral("tritron-launcher"));
+    // Choutes Play, its old name, until the update replaces it
+    return exe.isEmpty() ? QStandardPaths::findExecutable(QStringLiteral("choutes-play")) : exe;
 }
 } // namespace
 
-ChoutesPlaySettings::ChoutesPlaySettings(QObject *parent)
+TritronLauncherSettings::TritronLauncherSettings(QObject *parent)
     : QObject(parent)
 {
     refresh();
 }
 
-bool ChoutesPlaySettings::installed() const
+bool TritronLauncherSettings::installed() const
 {
     return !program().isEmpty();
 }
 
-QString ChoutesPlaySettings::argument(const QString &key, const QVariant &value)
+QString TritronLauncherSettings::argument(const QString &key, const QVariant &value)
 {
     QString text;
     if (value.typeId() == QMetaType::Bool)
@@ -36,7 +38,7 @@ QString ChoutesPlaySettings::argument(const QString &key, const QVariant &value)
     return key + QLatin1Char('=') + text;
 }
 
-void ChoutesPlaySettings::run(const QStringList &args)
+void TritronLauncherSettings::run(const QStringList &args)
 {
     const QString exe = program();
     if (exe.isEmpty())
@@ -62,24 +64,24 @@ void ChoutesPlaySettings::run(const QStringList &args)
     p->start(exe, args);
 }
 
-void ChoutesPlaySettings::refresh()
+void TritronLauncherSettings::refresh()
 {
     run({QStringLiteral("--settings-get")});
 }
 
-void ChoutesPlaySettings::set(const QString &key, const QVariant &value)
+void TritronLauncherSettings::set(const QString &key, const QVariant &value)
 {
     if (key.isEmpty() || key.contains(QLatin1Char('=')))
         return;
     run({QStringLiteral("--settings-set"), argument(key, value)});
 }
 
-void ChoutesPlaySettings::clearLogs()
+void TritronLauncherSettings::clearLogs()
 {
     run({QStringLiteral("--clear-logs")});
 }
 
-void ChoutesPlaySettings::open(const QString &name)
+void TritronLauncherSettings::open(const QString &name)
 {
     static const QStringList pages{QStringLiteral("proton-manager"), QStringLiteral("winetricks"), QStringLiteral("winecfg"),
                                    QStringLiteral("backup"), QStringLiteral("restore")};

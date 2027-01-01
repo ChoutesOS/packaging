@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Gaming > Choutes Play: every setting of Choutes Play, which keeps only the
+// Gaming > Tritron Launcher: every setting of Tritron Launcher, which keeps only the
 // games themselves (adding a game, its Proton). Each change is saved at once
-// through choutes-play --settings-set; an open Choutes Play window follows it.
+// through tritron-launcher --settings-set; an open Tritron Launcher window follows it.
 import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
@@ -11,16 +11,16 @@ PageScaffold {
     id: page
 
     crumbs: [{ text: i18nc("@title settings category", "Gaming"), target: "gaming" },
-             { text: i18nc("@title settings page", "Choutes Play") }]
+             { text: i18nc("@title settings page", "Tritron Launcher") }]
 
-    ChoutesPlaySettings { id: play }
+    TritronLauncherSettings { id: play }
 
     readonly property var s: play.state
     readonly property var v: s.values || ({})
     readonly property var available: s.available || ({})
     readonly property bool ready: play.loaded && !play.busy
 
-    // a Proton downloaded in Choutes Play shows up when the window comes back
+    // a Proton downloaded in Tritron Launcher shows up when the window comes back
     Connections {
         target: page.Window.window
         function onActiveChanged() { if (page.Window.window && page.Window.window.active) play.refresh() }
@@ -49,16 +49,16 @@ PageScaffold {
     InstallBar {
         Layout.fillWidth: true
         open: !play.installed
-        title: i18nc("@title", "Choutes Play is not installed")
-        about: i18nc("@info", "Install Choutes Play here to play your games. It downloads from the internet.")
-        packages: ["choutes-play"]
+        title: i18nc("@title", "Tritron Launcher is not installed")
+        about: i18nc("@info", "Install Tritron Launcher here to play your games. It downloads from the internet.")
+        packages: ["tritron-launcher"]
     }
     InfoBar {
         Layout.fillWidth: true
         open: play.error !== ""
         severity: "error"
         title: i18nc("@title", "Not saved")
-        message: play.error === "failed" ? i18nc("@info", "Choutes Play couldn't save that. Try again.") : play.error
+        message: play.error === "failed" ? i18nc("@info", "Tritron Launcher couldn't save that. Try again.") : play.error
     }
 
     // --- Games ----------------------------------------------------------
@@ -68,7 +68,7 @@ PageScaffold {
         Layout.fillWidth: true
         visible: play.installed
         enabled: page.ready
-        iconName: "com.choutes.ChoutesPlay"
+        iconName: "com.choutes.TritronLauncher"
         iconFallback: "applications-games"
         title: i18nc("@label:listbox", "Proton for new games")
         textRole: "text"
@@ -167,7 +167,7 @@ PageScaffold {
     Text {
         Layout.fillWidth: true
         visible: play.installed
-        text: i18nc("@info", "What new games start with. Each game can still change it in Choutes Play.")
+        text: i18nc("@info", "What new games start with. Each game can still change it in Tritron Launcher.")
         font: Theme.caption
         color: Theme.textSecondary
         wrapMode: Text.Wrap
@@ -201,9 +201,9 @@ PageScaffold {
     SectionHeader { text: i18nc("@title:group", "Launching"); visible: play.installed }
     PlaySwitch { key: "splash-window-enabled"; title: i18nc("@option:check", "Show a splash window while a game starts") }
     PlaySwitch { key: "automatic-updates"; title: i18nc("@option:check", "Update Proton and the runtime when a game starts") }
-    PlaySwitch { key: "auto-close-on-launch"; title: i18nc("@option:check", "Close Choutes Play when a game starts") }
+    PlaySwitch { key: "auto-close-on-launch"; title: i18nc("@option:check", "Close Tritron Launcher when a game starts") }
 
-    SectionHeader { text: i18nc("@title:group", "Choutes Play"); visible: play.installed }
+    SectionHeader { text: i18nc("@title:group", "Tritron Launcher"); visible: play.installed }
     ComboCard {
         searchId: "play-language"
         Layout.fillWidth: true
@@ -212,7 +212,7 @@ PageScaffold {
         iconName: "org.choutes.settings-language"
         iconFallback: "preferences-desktop-locale"
         title: i18nc("@label:listbox", "Language")
-        description: i18nc("@info", "Applies the next time Choutes Play starts")
+        description: i18nc("@info", "Applies the next time Tritron Launcher starts")
         textRole: "text"
         valueRole: "value"
         model: page.choicesOf("language")
@@ -227,15 +227,15 @@ PageScaffold {
         iconName: "window"
         iconFallback: "preferences-system-windows"
         title: i18nc("@label:listbox", "Window size at start")
-        description: i18nc("@info", "Applies the next time Choutes Play starts")
+        description: i18nc("@info", "Applies the next time Tritron Launcher starts")
         textRole: "text"
         valueRole: "value"
         model: page.choicesOf("startup-window-size")
         currentIndex: Math.max(0, indexOfValue(page.v["startup-window-size"]))
         onActivated: (index) => page.save("startup-window-size", model[index].value)
     }
-    PlaySwitch { key: "gamepad-navigation"; title: i18nc("@option:check", "Use a controller to move around Choutes Play") }
-    PlaySwitch { key: "autostart-enabled"; title: i18nc("@option:check", "Start Choutes Play when you sign in") }
+    PlaySwitch { key: "gamepad-navigation"; title: i18nc("@option:check", "Use a controller to move around Tritron Launcher") }
+    PlaySwitch { key: "autostart-enabled"; title: i18nc("@option:check", "Start Tritron Launcher when you sign in") }
     PlaySwitch { key: "system-tray"; title: i18nc("@option:check", "Icon in the system tray") }
     PlaySwitch {
         key: "minimized-startup-enabled"
@@ -248,7 +248,7 @@ PageScaffold {
         title: i18nc("@option:check", "Monochrome tray icon")
     }
     PlaySwitch { key: "auto-create-shortcuts"; title: i18nc("@option:check", "Make shortcuts for programs installed from the file manager") }
-    PlaySwitch { key: "whats-new-enabled"; title: i18nc("@option:check", "Show what is new after a Choutes Play update") }
+    PlaySwitch { key: "whats-new-enabled"; title: i18nc("@option:check", "Show what is new after a Tritron Launcher update") }
 
     SectionHeader { text: i18nc("@title:group", "Covers and art"); visible: play.installed }
     PlaySwitch { key: "steamgriddb-enabled"; title: i18nc("@option:check", "Get covers from SteamGridDB") }
@@ -363,9 +363,9 @@ PageScaffold {
     Card {
         Layout.fillWidth: true
         visible: play.installed
-        iconName: "com.choutes.ChoutesPlay"
+        iconName: "com.choutes.TritronLauncher"
         iconFallback: "applications-games"
-        title: i18nc("@title", "Choutes Play")
+        title: i18nc("@title", "Tritron Launcher")
         description: page.s.version ? i18nc("@info %1 is a version", "Version %1", page.s.version) : ""
     }
     RowLayout {

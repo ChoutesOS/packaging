@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Gaming > Choutes Play: the settings of Choutes Play, which has no settings
-// window of its own. Everything goes through its command line, as the user:
-//   choutes-play --settings-get               one JSON object
-//   choutes-play --settings-set KEY=VALUE...  saves, prints the same JSON (exit 2: refused)
-//   choutes-play --clear-logs                 deletes the game logs, prints the JSON
-//   choutes-play --open NAME                  a page of the Choutes Play window
-// An open Choutes Play window follows its config file by itself.
+// Gaming > Tritron Launcher: the settings of Tritron Launcher, which has no
+// settings window of its own. Everything goes through its command line, as the user:
+//   tritron-launcher --settings-get               one JSON object
+//   tritron-launcher --settings-set KEY=VALUE...  saves, prints the same JSON (exit 2: refused)
+//   tritron-launcher --clear-logs                 deletes the game logs, prints the JSON
+//   tritron-launcher --open NAME                  a page of the Tritron Launcher window
+// An open Tritron Launcher window follows its config file by itself. A PC that
+// still has Choutes Play (its old name) is driven through choutes-play.
 #pragma once
 
 #include <QObject>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
-class ChoutesPlaySettings : public QObject
+class TritronLauncherSettings : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
@@ -21,11 +22,11 @@ class ChoutesPlaySettings : public QObject
     Q_PROPERTY(QVariantMap state READ state NOTIFY changed)
     Q_PROPERTY(bool loaded READ loaded NOTIFY changed)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
-    // the line Choutes Play printed when it refused a value, "" otherwise
+    // the line Tritron Launcher printed when it refused a value, "" otherwise
     Q_PROPERTY(QString error READ error NOTIFY changed)
 
 public:
-    explicit ChoutesPlaySettings(QObject *parent = nullptr);
+    explicit TritronLauncherSettings(QObject *parent = nullptr);
 
     bool installed() const;
     QVariantMap state() const { return m_state; }

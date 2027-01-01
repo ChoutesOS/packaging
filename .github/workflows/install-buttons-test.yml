@@ -5,10 +5,12 @@ name: Install buttons test
 
 on:
   push:
-    branches: [install-buttons]
+    branches: [install-buttons, tritron-settings]
     paths:
       - packages/choutes-system-settings/**
       - .github/workflows/install-buttons-test.yml
+      - packages/choutes-settings/**
+      - packages/choutes-proton/**
   workflow_dispatch:
 
 permissions:
@@ -52,7 +54,7 @@ jobs:
           pacman -U --noconfirm --nodeps --overwrite '*' /tmp/pkg/choutes-system-settings-[0-9]*.pkg.tar.zst
           mkdir -p /tmp/shots && chmod 777 /tmp/shots
           # none of these parts is on the build machine, so each page shows its Install button
-          for page in accessibility/screen-reader update/firmware gaming/choutes-play system/remote-desktop devices/phone personalization/text-input privacy/device-security; do
+          for page in accessibility/screen-reader update/firmware gaming/tritron-launcher gaming/choutes-play gaming/game-mode system/remote-desktop devices/phone personalization/text-input privacy/device-security; do
             name=$(echo "$page" | tr / -)
             runuser -u builder -- env QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LANGUAGE=en \
               CHOUTES_SETTINGS_SHOT=/tmp/shots/$name.png CHOUTES_SETTINGS_SHOT_DELAY=6000 \
