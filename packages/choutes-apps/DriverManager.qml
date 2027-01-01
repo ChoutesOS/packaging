@@ -597,7 +597,7 @@ Window {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Missing and newer drivers are found by comparing this computer with the ChoutesOS and Arch repositories. Your installed drivers keep working in the meantime.")
+                text: qsTr("Missing and newer drivers are found by comparing this computer with the ChoutesOS repositories. Your installed drivers keep working in the meantime.")
                 color: theme.c.textMuted
                 font.family: "Inter"
                 font.pixelSize: 13
@@ -805,7 +805,7 @@ Window {
                                     font.weight: Font.DemiBold
                                 }
                                 ChoutesBadge { text: result.drv.category; tone: "neutral" }
-                                ChoutesBadge { text: result.drv.source === "AUR" ? qsTr("AUR") : qsTr("Arch"); tone: "neutral" }
+                                ChoutesBadge { text: result.drv.source === "AUR" ? qsTr("AUR") : qsTr("ChoutesOS"); tone: "neutral" }
                                 ChoutesBadge { visible: result.drv.size !== ""; text: result.drv.size; tone: "neutral" }
                             }
                             Text {
@@ -905,7 +905,7 @@ Window {
                     x: 14
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 28
-                    text: qsTr("The AUR helper paru was not found, or another installation is running. Install paru, then try again.")
+                    text: qsTr("Drivers from outside ChoutesOS cannot be built now: the build tool is missing, or another installation is running. Run choutes repair in a terminal, then try again.")
                     color: theme.c.warningText
                     font.family: "Inter"
                     font.pixelSize: 12
@@ -1259,7 +1259,7 @@ Window {
                 }
                 Text {
                     width: parent.width - 26
-                    text: qsTr("Drivers come from the Arch and ChoutesOS repositories and are updated together with the system.")
+                    text: qsTr("Drivers come from the ChoutesOS repositories and are updated together with the system.")
                     color: theme.c.textFaint
                     font.family: "Inter"
                     font.pixelSize: 12

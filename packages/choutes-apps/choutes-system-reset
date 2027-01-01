@@ -23,6 +23,7 @@
 #   status    prints whether Reset System is possible on this computer (JSON, no root needed).
 set -u
 export LC_ALL=C.UTF-8
+export PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
 STATE=/var/lib/choutes/reset
 FACTORY_MARK=/var/lib/choutes/factory-image
 RESULT=/var/lib/choutes/offline-update/result.json

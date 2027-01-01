@@ -6,6 +6,7 @@
 #   choutes-grub-image --out FILE --early-cfg FILE [--sbat FILE]
 # The file is not signed here; the caller signs it with the computer's Machine Owner Key.
 set -euo pipefail
+export PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
 out="" early="" sbat=""
 while (( $# )); do
   case "$1" in

@@ -19,6 +19,7 @@
 # Runs as root: system-update kernel ..., the offline update, or choutes-update.
 set -u
 export LC_ALL=C.UTF-8
+export PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
 fail() { echo "$*"; exit 1; }
 [[ "$(id -u)" == 0 ]] || fail "Run this as the administrator."
 

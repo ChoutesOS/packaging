@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-branding
 pkgver=5.3.0
-pkgrel=1
+pkgrel=2
 _assetver=5.0.3
 pkgdesc='ChoutesOS logo, icons, boot screen, and recovery screens'
 arch=('any')
@@ -51,7 +51,7 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
             '61392ebc5505c95980cc0f1bea34326742c757549d75c507da4ac4070906d2e0'
             '289ef1a84ef189d56cf025f8d560354016acdaa476d3cc62e4bf4dab63093d24'
             '74c77ecee637f6357245dfea7368b31c88b51c0b2afd2e7b1ed419e67411a6d8'
-            '96e8bec744fd6149bab118c81ffcf1b5f91b3970e31a9bd1b8515e04b616518a'
+            '0ef37a1fc31e92424c37ee8498d24ad6cfa2d511a0a985d4aaa105524d5b4748'
             '0296a23f2d7c4f79be6ad84cb48dcf52e9847ebd29fc373f54ac28c967df41b9'
             '0f9a583c6ad84238aedaaa93ec424b963e36eb06e83f1b81151a167a83718d97'
             'ec66969f7d37ec02e1de1fe548b9a4ac4cd073cf426031b74ab5cccf6a6525ee'

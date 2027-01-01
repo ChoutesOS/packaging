@@ -202,10 +202,27 @@ APPS = [
 # ---------------------------------------------------------------------------------------------
 # Helpers
 
+PACKAGE_TOOLS = "/usr/lib/choutes/pkg"      # where the package tools are (choutes-settings, pkg-tools)
+
+
+def tools_env(env=None):
+    """The environment for a command that uses the package tools. Never the one of an application
+    or a terminal that is started from here."""
+    env = dict(os.environ if env is None else env)
+    env["PATH"] = PACKAGE_TOOLS + ":" + env.get("PATH", "/usr/bin")
+    return env
+
+
+def package_tool(name):
+    """The full path of a package tool, or None when it is not installed."""
+    return shutil.which(name, path=tools_env()["PATH"])
+
+
 def run(cmd, timeout=6, env=None):
     """Output of a command, or an empty string when it is missing or fails."""
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout, env=env)
+        result = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout,
+                                env=tools_env(env))
         return result.stdout if result.returncode == 0 else ""
     except (OSError, subprocess.SubprocessError):
         return ""
@@ -986,7 +1003,7 @@ def search_drivers(term):
     sizes = repo_sizes([f[0] for f in found])
     for pkg, summary, is_installed in found:
         label, glyph = driver_kind(pkg, summary)
-        results.append({"id": "repo-" + pkg, "title": pkg, "detail": summary or "Driver package of Arch Linux.",
+        results.append({"id": "repo-" + pkg, "title": pkg, "detail": summary or "Driver package of ChoutesOS.",
                         "category": label, "glyph": glyph, "source": "Arch",
                         "packages": [pkg] + ([h for h in kernel_headers(have) if h not in have] if pkg.endswith("-dkms") else []),
                         "aur": [], "installed": is_installed or pkg in have,
@@ -1458,7 +1475,8 @@ def sync_private_db(conf, db):
             except OSError:
                 pass
         sync = subprocess.run(["fakeroot", "--", "pacman", "-Sy", "--config", conf, "--dbpath", str(db),
-                               "--logfile", "/dev/null"], capture_output=True, text=True, errors="replace", timeout=300)
+                               "--logfile", "/dev/null"], capture_output=True, text=True, errors="replace", timeout=300,
+                              env=tools_env())
         if sync.returncode == 0:
             return ""
         reason = (sync.stderr or sync.stdout).strip().splitlines()
@@ -1516,7 +1534,7 @@ def check_updates(full):
         try:
             plan = subprocess.run(["pacman", "-Sup", "--noconfirm", "--print-format", "%n %v %r",
                                    "--config", conf, "--dbpath", str(db)],
-                                  capture_output=True, text=True, errors="replace", timeout=120)
+                                  capture_output=True, text=True, errors="replace", timeout=120, env=tools_env())
             planned = plan.stdout if plan.returncode == 0 else ""
         except subprocess.SubprocessError:
             planned = ""
@@ -1689,7 +1707,7 @@ def check_everything():
 
 def aur_updates():
     """Waiting updates of packages from the AUR (paru, as the user; online)."""
-    if not shutil.which("paru"):
+    if not package_tool("paru"):
         return []
     found = []
     for line in run(["paru", "-Qua"], timeout=90).splitlines():
@@ -2382,7 +2400,8 @@ def add_missing_parts(updates):
     for kind, ident, name in ADDED_PARTS:
         if ident in done:
             continue
-        have = (subprocess.run(["pacman", "-Q", ident], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+        have = (subprocess.run(["pacman", "-Q", ident], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                               env=tools_env()).returncode == 0
                 if kind == "pacman" else ident in flatpaks)
         if have:
             done[ident] = "present"
@@ -2396,7 +2415,8 @@ def add_missing_parts(updates):
     if not missing:
         return []
     # Packages: only when the installed system is the one of its package lists (pacman -Qu is empty).
-    pending = subprocess.run(["pacman", "-Qu"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout.strip()
+    pending = subprocess.run(["pacman", "-Qu"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+                             env=tools_env()).stdout.strip()
     added = []
     for kind, ident, name in missing:
         try:
@@ -2406,7 +2426,7 @@ def add_missing_parts(updates):
                 ok = subprocess.run(["pkexec", UPDATE_HELPER, "install", ident], stdin=subprocess.DEVNULL,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1800).returncode == 0
                 ok = ok and subprocess.run(["pacman", "-Q", ident], stdout=subprocess.DEVNULL,
-                                           stderr=subprocess.DEVNULL).returncode == 0
+                                           stderr=subprocess.DEVNULL, env=tools_env()).returncode == 0
             else:
                 ok = subprocess.run(["flatpak", "install", "-y", "--noninteractive", "--system", "flathub", ident],
                                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -4767,7 +4787,7 @@ def aur_build_files():
 
 def paccache_saving():
     """Bytes that cleaning the package cache frees (paccache dry runs; no password needed)."""
-    if not shutil.which("paccache"):
+    if not package_tool("paccache"):
         return -1
     total = 0
     for extra in (["-k", "2"], ["-u", "-k", "0"]):
@@ -5307,7 +5327,7 @@ def main():
                     argv = request.get("argv", [])
                     if (not hmac.compare_digest(str(request.get("key", "")), self.key)
                             or not isinstance(argv, list) or not argv
-                            or argv[0] not in ("pacman", "/usr/bin/pacman")):
+                            or argv[0] not in ("pacman", PACKAGE_TOOLS + "/pacman")):
                         conn.sendall(b"Not allowed.\n\x1eEXIT 1\n")
                         conn.close()
                         continue
@@ -6578,7 +6598,7 @@ def main():
             """Builds AUR drivers with paru, as the user (never as root), in Drivers; the
             password is asked by the system when paru installs them."""
             names = [p for p in packages.split() if re.fullmatch(r"[a-z0-9@._+-]+", p)]
-            if not names or not shutil.which("paru") or self._task:
+            if not names or not package_tool("paru") or self._task:
                 return False
             # Built now, as the user; installed at the restart (kept by system-update while
             # the update is prepared).
@@ -7224,11 +7244,11 @@ def main():
                 if not self._result.startswith("ok: "):
                     failed()
                     return
-                if aur_names and shutil.which("paru"):
+                if aur_names and package_tool("paru"):
                     self._start(task, "paru", ["-S", "--needed", *self.PARU, *aur_names], restart=False, after=flatpaks,
                                 status="Building the driver from the AUR (it is installed at the restart). "
                                        "This takes a few minutes…")
-                elif aur and shutil.which("paru"):
+                elif aur and package_tool("paru"):
                     self._start(task, "paru", ["-Sua", *self.PARU], restart=False, after=flatpaks,
                                 status="Building the AUR updates (they are installed at the restart)…")
                 else:
@@ -7255,7 +7275,7 @@ def main():
         PARU = ["--noconfirm", "--skipreview", "--removemake", "--sudo", STORE_SUDO]
 
         def _aurUpdate(self):
-            if not shutil.which("paru"):
+            if not package_tool("paru"):
                 self._check()
                 return
             aur_restart = any(u.get("restart") for u in json.loads(self._updates) if u.get("repo") == "aur")
@@ -7661,7 +7681,7 @@ def main():
             elif source in ("arch", "choutes") and PACKAGE_NAME.match(ident):
                 self._start("store", "pkexec", [UPDATE_HELPER, "install", ident], restart=False,
                             after=self._refreshInstalled, done=f"Done. {label} is installed.")
-            elif source == "aur" and PACKAGE_NAME.match(ident) and shutil.which("paru"):
+            elif source == "aur" and PACKAGE_NAME.match(ident) and package_tool("paru"):
                 self._start("store", "paru", ["-S", "--needed", *self.PARU, ident], restart=False,
                             after=self._refreshInstalled, done=f"Done. {label} is installed.",
                             status=f"Building and installing {label} from the AUR…")
@@ -8214,8 +8234,7 @@ def main():
                 env = QProcessEnvironment.systemEnvironment()
                 for key, value in self._relay.env().items():
                     env.insert(key, value)
-                # The paru of a terminal (/usr/local/bin/paru) sends people to choutes; Software may run it.
-                env.insert("CHOUTES_SOFTWARE", "1")
+                env.insert("PATH", tools_env()["PATH"])
                 process.setProcessEnvironment(env)
 
             def read():
@@ -8224,7 +8243,7 @@ def main():
             process.readyRead.connect(read)
             process.finished.connect(lambda code, _status: finished(code))
             self._process = process
-            command = [program, *argv]
+            command = [package_tool(program) or program, *argv]
             if program == "paru" and os.access(AUR_KEYS, os.X_OK):
                 # The signing keys of the AUR packages first (paru alone fails on some of them).
                 command = [AUR_KEYS, *argv]

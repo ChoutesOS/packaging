@@ -1,5 +1,5 @@
 [Unit]
-Description=Initialize the pacman keyring
+Description=Make the keyring of the package tools
 ConditionPathExists=!/etc/pacman.d/gnupg/trustdb.gpg
 ConditionPathExists=!/run/archiso
 After=local-fs.target
@@ -7,8 +7,8 @@ After=local-fs.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/bin/pacman-key --init
-ExecStart=/usr/bin/pacman-key --populate
+ExecStart=/usr/lib/choutes/pkg-tools run pacman-key --init
+ExecStart=/usr/lib/choutes/pkg-tools run pacman-key --populate
 
 [Install]
 WantedBy=multi-user.target
