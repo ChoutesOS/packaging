@@ -223,7 +223,7 @@ for scheme in ChoutesDark ChoutesLight; do
   shot "${scheme}-share" "${scheme}" "${icons}" "$D" "${ROW} mousemove 361 172 click 1" || status=1
   shot "${scheme}-icons" "${scheme}" "${icons}" "$D" "mousemove 700 600 click 1 sleep 0.5 key ctrl+shift+2" || status=1
   shot "${scheme}-search" "${scheme}" "${icons}" "$D" "mousemove 930 124 click 1 ; type --delay 80 the ; key Return" || status=1
-  shot "${scheme}-thispc" "${scheme}" "${icons}" "" "mousemove 134 487 click 1" || status=1
+  shot "${scheme}-thispc" "${scheme}" "${icons}" "" "mousemove 134 529 click 1" || status=1
   shot "${scheme}-gallery" "${scheme}" "${icons}" "" "mousemove 133 245 click 1" || status=1
   shot "${scheme}-network" "${scheme}" "${icons}" "" "mousemove 138 551 click 1" || status=1
   shot "${scheme}-properties" "${scheme}" "${icons}" "$D" "${ROW} key alt+Return" || status=1
