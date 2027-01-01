@@ -12,5 +12,6 @@ time (tar -xJf "${IN}"/*-macho.tar.xz -C / && tar -xJf "${IN}"/*-host-x86_64.tar
 du -sh /opt/darling; ls -l /opt/darling/bin
 echo "== host libraries missing"
 find /opt/darling/bin /opt/darling/libexec/darling/lib -type f -exec sh -c 'ldd "$1" 2>/dev/null | grep "not found" | sed "s|^|$1|"' _ {} \; | sort -u
+[[ "${MODE:-root}" == root ]] || { chmod u-s /opt/darling/bin/darling; export DARLING_ROOTLESS=1; }
 useradd -m -u 1000 tester 2>/dev/null; chown tester /home/tester "${OUT}"
 runuser -u tester -- env HOME=/home/tester OUT="${OUT}" bash "${HERE}/user.sh"

@@ -17,7 +17,6 @@ step uname 60 darling shell uname -a
 step apps 60 darling shell ls /Applications /System/Library/CoreServices
 curl -fsSL -o jq https://github.com/jqlang/jq/releases/latest/download/jq-macos-amd64 && chmod +x jq && file jq 2>/dev/null
 step jq 60 darling exec "${HOME}/jq" -n '{answer: (6*7)}'
-step list 120 darling-desktop list --json
 for app in Chess TextEdit; do
   step "open-${app}" 90 darling open -a "${app}"; sleep 15; shot "${app}"
 done
@@ -46,6 +45,8 @@ step attach2 120 darling shell hdiutil attach "/Volumes/SystemRoot${HOME}/locals
 step copy2 120 darling shell sh -c 'cp -R /Volumes/LocalSend*/*.app /Applications/; ls /Applications'
 step open-LocalSend 60 darling open -a LocalSend; sleep 25; shot LocalSend
 step prefs 60 darling open -a "System Preferences"; sleep 10; shot Preferences
+curl -fsSL -o sound.mp3 https://raw.githubusercontent.com/mathiasbynens/small/master/mp3.mp3; ls -l sound.mp3
+step afinfo 60 darling shell afinfo "/Volumes/SystemRoot${HOME}/sound.mp3"
 step usage 30 du -sh .darling; free -m
 step shutdown2 60 darling shutdown
 echo "== the prefix taken away"

@@ -18,6 +18,10 @@ jobs:
   container:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [root, rootless]
     steps:
       - uses: actions/checkout@v4
       - name: Newest build
@@ -25,7 +29,8 @@ jobs:
       - name: Run it
         run: |
           mkdir -p /tmp/out /tmp/home
-          docker run --rm --privileged -v "$PWD:/src:ro" -v /tmp/darling:/darling:ro -v /tmp/out:/out -v /tmp/home:/home \
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          docker run --rm --privileged -e MODE=${{ matrix.mode }} -v "$PWD:/src:ro" -v /tmp/darling:/darling:ro -v /tmp/out:/out -v /tmp/home:/home \
             archlinux:latest bash /src/scripts/macos-support-test/container.sh /darling /out
       - name: Pictures
         if: ${{ !cancelled() }}
@@ -33,5 +38,5 @@ jobs:
           # small, in the log, for readers who cannot download the run's files
           sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick >/dev/null
           for f in /tmp/out/*.png; do
-            convert "$f" -resize '1100x>' -quality 70 /tmp/s.jpg && echo "SHOT $(basename "$f" .png) $(base64 -w0 /tmp/s.jpg)"
+            convert "$f" -resize '1100x>' -quality 70 /tmp/s.jpg && echo "SHOT ${{ matrix.mode }}-$(basename "$f" .png) $(base64 -w0 /tmp/s.jpg)"
           done
