@@ -1,0 +1,69 @@
+# Builds choutes-plasma-theme before and after the app icon change, installs them one after the
+# other in a VM with Plasma and real apps, and takes screenshots. Nothing is signed or published.
+name: App icons test
+on:
+  push:
+    branches: [app-icons-test]
+permissions:
+  contents: read
+concurrency:
+  group: app-icons-test
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container: archlinux:latest
+    steps:
+      - name: Build tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git python gtk-update-icon-cache \
+            plasma-desktop plasma-workspace kwin breeze papirus-icon-theme inter-font ttf-jetbrains-mono \
+            noto-fonts sddm ocean-sound-theme kirigami-addons qt6-tools imagemagick kconfig \
+            cmake extra-cmake-modules gettext libplasma plasma5support qt6-websockets qt6-5compat kirigami \
+            kdecoration kcmutils kcolorscheme kguiaddons kiconthemes kwindowsystem qt6-svg ninja > /tmp/p.log 2>&1 || tail /tmp/p.log
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build the packages
+        run: |
+          useradd -m builder
+          git config --global --add safe.directory '*'
+          git worktree add /tmp/before origin/release1
+          chown -R builder: "${GITHUB_WORKSPACE}" /tmp/before
+          for p in choutes-decoration choutes-motion choutes-plasma-theme; do
+            runuser -u builder -- bash -c "cd /tmp/before/packages/${p} && PKGDEST=/tmp/pkg/before makepkg --nodeps --force --noconfirm" > /tmp/b.log 2>&1 || { tail -60 /tmp/b.log; exit 1; }
+          done
+          runuser -u builder -- bash -c "cd packages/choutes-plasma-theme && PKGDEST=/tmp/pkg/after makepkg --nodeps --force --noconfirm" > /tmp/a.log 2>&1 || { tail -60 /tmp/a.log; exit 1; }
+          grep -i 'official\|removed' /tmp/a.log | cut -c1-300 | head; tail -5 /tmp/a.log
+          ls -l /tmp/pkg/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-icons-packages
+          path: /tmp/pkg
+          retention-days: 7
+  vm:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-icons-packages
+          path: /tmp/pkg
+      - name: QEMU
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq qemu-system-x86 qemu-system-gui qemu-utils cloud-image-utils imagemagick > /dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Before and after in the VM
+        run: timeout 4500 bash scripts/app-icons-test/vm.sh /tmp/shots /tmp/pkg "${GITHUB_WORKSPACE}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-icons-screenshots
+          path: /tmp/shots
+          retention-days: 14
