@@ -48,6 +48,21 @@ firewall() {
     ufw route "${delete[@]}" allow in on waydroid0
 } >>"$LOG" 2>&1
 
+# Waydroid's own Start menu entries stay out of sight: Android is used from Settings,
+# and each Android app has an entry of its own
+MENU=$root/usr/local/share/applications
+ENTRIES="Waydroid waydroid.app.install waydroid.market"
+menu() {
+    local name
+    for name in $ENTRIES; do
+        if [ "$1" = hide ]; then
+            install -d "$MENU" && printf '[Desktop Entry]\nType=Application\nName=Android\nHidden=true\n' >"$MENU/$name.desktop"
+        else
+            rm -f -- "$MENU/$name.desktop"
+        fi
+    done
+}
+
 # waydroid's own progress line, "[Downloading] 12.3 MB/800.1 MB    5 MB/s(approx.)",
 # for the page; everything else goes to the log
 progress() {
@@ -79,6 +94,7 @@ uninstall() {
         "$PACMAN" -Rs --noconfirm waydroid >>"$LOG" 2>&1 || fail packages
     fi
     firewall delete
+    menu show
     rm -rf --one-file-system -- "$STATE"
 }
 
@@ -145,6 +161,7 @@ install)
 
     echo "step:setup"
     firewall add
+    menu hide
     systemctl daemon-reload >>"$LOG" 2>&1
     exit 0
     ;;

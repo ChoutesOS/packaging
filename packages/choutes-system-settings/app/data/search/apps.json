@@ -411,6 +411,29 @@
                 "prise en charge des programmes windows",
                 "fonctionnalités"
             ]
+        },
+        {
+            "id": "apps/android#android-support",
+            "label": "Install Android Support",
+            "label_fr": "Installer la prise en charge d'Android",
+            "label_es": "Instalar la compatibilidad con Android",
+            "label_de": "Android-Unterstützung installieren",
+            "label_pt": "Instalar o suporte ao Android",
+            "label_it": "Installa il supporto Android",
+            "label_uk": "Установити підтримку Android",
+            "keywords": [
+                "android apps",
+                "run android apps",
+                "apk",
+                "install apk",
+                "phone apps",
+                "waydroid"
+            ],
+            "keywords_fr": [
+                "applications android",
+                "installer un apk",
+                "applications de téléphone"
+            ]
         }
     ]
 }

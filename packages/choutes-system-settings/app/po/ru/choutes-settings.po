@@ -12324,3 +12324,309 @@ msgid ""
 "Not set up. Without them, only someone with sudo rights can reset a "
 "forgotten password."
 msgstr "Не настроены. Без них забытый пароль сможет сбросить только пользователь с правами sudo."
+
+#: src/backends/androidsupport.cpp:152
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose an Android app"
+msgstr "Выберите приложение Android"
+
+#: src/backends/androidsupport.cpp:154
+#, kde-format
+msgctxt "@item:inlistbox file type"
+msgid "Android apps"
+msgstr "Приложения Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:14
+#, kde-format
+msgctxt "@title settings page"
+msgid "Android Support"
+msgstr "Поддержка Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:32
+#, kde-format
+msgctxt "@info"
+msgid "The processor of this PC is too old to run Android."
+msgstr "Процессор этого компьютера слишком старый для Android."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:33
+#, kde-format
+msgctxt "@info"
+msgid "This PC started with a kernel that can't run Android. Update ChoutesOS, restart, then try again."
+msgstr "Этот компьютер запущен с ядром, которое не может запускать Android. Обновите ChoutesOS, перезагрузите компьютер и повторите попытку."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:34
+#, kde-format
+msgctxt "@info"
+msgid "There isn't enough free space. Android Support needs 5 GB. Free up some space, then try again."
+msgstr "Недостаточно свободного места. Для поддержки Android нужно 5 ГБ. Освободите место и повторите попытку."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:36
+#, kde-format
+msgctxt "@info"
+msgid "The download stopped. Check your internet connection, then try again."
+msgstr "Загрузка прервалась. Проверьте подключение к Интернету и повторите попытку."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:37
+#, kde-format
+msgctxt "@info"
+msgid "Android is still in use. Restart this PC, then try again."
+msgstr "Android всё ещё используется. Перезагрузите компьютер и повторите попытку."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:38
+#, kde-format
+msgctxt "@info"
+msgid "Android Support was removed, but some of its files could not be deleted."
+msgstr "Поддержка Android удалена, но некоторые её файлы удалить не удалось."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:39
+#, kde-format
+msgctxt "@info"
+msgid "Android did not start. Restart this PC, then try again."
+msgstr "Android не запустился. Перезагрузите компьютер и повторите попытку."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:40
+#, kde-format
+msgctxt "@info"
+msgid "Android did not stop. Restart this PC to stop it."
+msgstr "Android не остановился. Перезагрузите компьютер, чтобы остановить его."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:41
+#, kde-format
+msgctxt "@info"
+msgid "This file is not an Android app, or it is damaged. Download it again."
+msgstr "Этот файл не является приложением Android или повреждён. Скачайте его ещё раз."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:42
+#, kde-format
+msgctxt "@info"
+msgid "This file holds an app in several parts, which can't be installed here. Look for a single .apk file of the same app."
+msgstr "Этот файл содержит приложение из нескольких частей, которое нельзя установить здесь. Найдите один файл .apk того же приложения."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:43
+#, kde-format
+msgctxt "@info"
+msgid "This app is made only for phone processors (ARM). Look for a version for x86_64, or for all devices."
+msgstr "Это приложение создано только для процессоров телефонов (ARM). Найдите версию для x86_64 или для всех устройств."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:44
+#, kde-format
+msgctxt "@info"
+msgid "Android did not accept this change. Open Android to see why."
+msgstr "Android не принял это изменение. Откройте Android, чтобы узнать причину."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:45
+#, kde-format
+msgctxt "@info"
+msgid "Android is taking too long to answer. Stop it, then try again."
+msgstr "Android слишком долго не отвечает. Остановите его и повторите попытку."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:47
+#, kde-format
+msgctxt "@info"
+msgid "Try again. If it keeps failing, restart this PC first."
+msgstr "Повторите попытку. Если ошибка повторяется, сначала перезагрузите компьютер."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:53
+#, kde-format
+msgctxt "@info"
+msgid "Use Android apps next to your other apps, each in its own window and in the Start menu."
+msgstr "Используйте приложения Android рядом с другими приложениями: каждое в своём окне и в меню «Пуск»."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:65
+#, kde-format
+msgctxt "@title"
+msgid "This PC can't run Android"
+msgstr "Этот компьютер не может запускать Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:75
+#, kde-format
+msgctxt "@title"
+msgid "Installation canceled"
+msgstr "Установка отменена"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:78
+#, kde-format
+msgctxt "@info"
+msgid "Nothing was left on this PC."
+msgstr "На этом компьютере ничего не осталось."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:79
+#, kde-format
+msgctxt "@info"
+msgid "Android Support is ready. Add an app to begin."
+msgstr "Поддержка Android готова. Добавьте приложение, чтобы начать."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:80
+#, kde-format
+msgctxt "@info"
+msgid "Android Support was removed. You can install it again here at any time."
+msgstr "Поддержка Android удалена. Её можно снова установить здесь в любое время."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:81
+#, kde-format
+msgctxt "@info"
+msgid "The app is installed. It is also in the Start menu."
+msgstr "Приложение установлено. Оно есть и в меню «Пуск»."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:98
+#, kde-format
+msgctxt "@info"
+msgid "Checking…"
+msgstr "Проверка…"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:101
+#, kde-format
+msgctxt "@info %1 is 1 or 2, %2 and %3 are sizes in MB"
+msgid "Downloading, part %1 of 2: %2 of %3 MB"
+msgstr "Загрузка, часть %1 из 2: %2 из %3 МБ"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:103
+#, kde-format
+msgctxt "@info"
+msgid "Setting up Android…"
+msgstr "Настройка Android…"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:104
+#, kde-format
+msgctxt "@info"
+msgid "Getting ready…"
+msgstr "Подготовка…"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:107
+#, kde-format
+msgctxt "@info"
+msgid "Starting Android… This can take a minute."
+msgstr "Запуск Android… Это может занять минуту."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:108
+#, kde-format
+msgctxt "@info"
+msgid "Stopping Android…"
+msgstr "Остановка Android…"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:109
+#, kde-format
+msgctxt "@info"
+msgid "Download about 1.1 GB. It takes about 2.5 GB on this PC."
+msgstr "Загрузка около 1,1 ГБ. Занимает около 2,5 ГБ на этом компьютере."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:110
+#, kde-format
+msgctxt "@info"
+msgid "Android is running"
+msgstr "Android работает"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:111
+#, kde-format
+msgctxt "@info"
+msgid "Android is stopped. It starts when you open an Android app."
+msgstr "Android остановлен. Он запускается, когда вы открываете приложение Android."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:151
+#, kde-format
+msgctxt "@info"
+msgid "You can keep using this PC. Keep Settings open until it is done."
+msgstr "Компьютером можно пользоваться дальше. Не закрывайте «Параметры» до завершения."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:159
+#, kde-format
+msgctxt "@title:group"
+msgid "Android apps"
+msgstr "Приложения Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:166
+#, kde-format
+msgctxt "@title"
+msgid "Add an app"
+msgstr "Добавить приложение"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:168
+#, kde-format
+msgctxt "@info"
+msgid "Choose an .apk file you downloaded. Only install apps from sources you trust."
+msgstr "Выберите скачанный файл .apk. Устанавливайте приложения только из источников, которым доверяете."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:171
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose file"
+msgstr "Выбрать файл"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:214
+#, kde-format
+msgctxt "@title"
+msgid "Android screen"
+msgstr "Экран Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:215
+#, kde-format
+msgctxt "@info"
+msgid "The whole Android screen, with its own settings and browser"
+msgstr "Весь экран Android с собственными настройками и браузером"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:225
+#, kde-format
+msgctxt "@title"
+msgid "Uninstall Android Support"
+msgstr "Удалить поддержку Android"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:226
+#, kde-format
+msgctxt "@info"
+msgid "Frees its space on this PC. You can install it again here."
+msgstr "Освобождает место на этом компьютере. Её можно снова установить здесь."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:232
+#, kde-format
+msgctxt "@title:group"
+msgid "Good to know"
+msgstr "Полезно знать"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:235
+#, kde-format
+msgctxt "@info"
+msgid "Google Play and Google's own apps are not included. Apps that need them may not work."
+msgstr "Google Play и приложения Google не входят в комплект. Приложения, которым они нужны, могут не работать."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:236
+#, kde-format
+msgctxt "@info"
+msgid "Apps made only for phone processors (ARM) don't run on this PC."
+msgstr "Приложения, созданные только для процессоров телефонов (ARM), не работают на этом компьютере."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:238
+#, kde-format
+msgctxt "@info"
+msgid "Android can't use the graphics card of this PC, so the processor draws its apps. Games will be slow."
+msgstr "Android не может использовать видеокарту этого компьютера, поэтому приложения рисует процессор. Игры будут работать медленно."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:240
+#, kde-format
+msgctxt "@info"
+msgid "Android uses about 1.5 GB of memory while it runs. Stop it when you don't need it."
+msgstr "Во время работы Android занимает около 1,5 ГБ памяти. Останавливайте его, когда он не нужен."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:256
+#, kde-format
+msgctxt "@info"
+msgid "The app and its data are deleted."
+msgstr "Приложение и его данные будут удалены."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:263
+#, kde-format
+msgctxt "@title:window"
+msgid "Uninstall Android Support?"
+msgstr "Удалить поддержку Android?"
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:265
+#, kde-format
+msgctxt "@info"
+msgid "Android apps stop opening and leave the Start menu. They come back if you install it again, unless you delete them now."
+msgstr "Приложения Android перестанут открываться и исчезнут из меню «Пуск». Они вернутся после повторной установки, если не удалить их сейчас."
+
+#: src/qml/pages/apps/AndroidSupportPage.qml:270
+#, kde-format
+msgctxt "@option:check"
+msgid "Also delete my Android apps and their files"
+msgstr "Удалить также мои приложения Android и их файлы"

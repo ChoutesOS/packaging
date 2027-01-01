@@ -198,6 +198,7 @@ private Q_SLOTS:
         QTest::newRow("system") << en << QStringLiteral("System") << QStringLiteral("system");
         QTest::newRow("prefix") << en << QStringLiteral("dis") << QStringLiteral("system/display");
         QTest::newRow("windows exe") << en << QStringLiteral("exe") << QStringLiteral("gaming/windows-programs");
+        QTest::newRow("android apk") << en << QStringLiteral("apk") << QStringLiteral("apps/android");
         QTest::newRow("same name, layout order") << fr << QStringLiteral("souris") << QStringLiteral("devices/mouse");
         QTest::newRow("uninstall") << en << QStringLiteral("uninstall a program") << QStringLiteral("apps/installed");
     }

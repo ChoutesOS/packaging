@@ -57,7 +57,8 @@ case "$1 ${2:-}" in
 "session start") touch "$tmp/running"; echo "[1] Android with user 0 is ready"; exec sleep 0.2 ;;
 "session stop") rm -f "$tmp/running" ;;
 "app install") [ -e "$tmp/refuse" ] || cp "$3" "$tmp/app" ;;
-"app remove") rm -f "$tmp/app" ;;
+"app remove") [ -e "$tmp/refuse" ] || rm -f "$tmp/app" ;;
+"app intent") [ "$3 $4" = "android.intent.action.DELETE package:org.example.notes" ] && rm -f "$tmp/app" ;;
 "app list") [ -e "$tmp/app" ] && printf 'Name: Notes\npackageName: org.example.notes\ncategories:\n' ;;
 esac
 exit 0
@@ -97,6 +98,7 @@ check 'grep -qx "progress:2:10.0:190.1" "$tmp/out"' "no progress of the second p
 check '[ "$(last)" = step:setup ]' "the set-up was not said"
 check 'grep -qx "waydroid init -s VANILLA" "$log"' "not the image without Google apps"
 check 'grep -qx "ufw route allow in on waydroid0" "$log"' "Android cannot go out through the firewall"
+check 'grep -qx "Hidden=true" "$R/usr/local/share/applications/Waydroid.desktop"' "Waydroid's own entry shows in the Start menu"
 check 'grep -q "multi_windows = true" "$R/var/lib/waydroid/waydroid.cfg"' "apps would share one window"
 
 # the user's side
@@ -141,6 +143,8 @@ check '[ "$(user install "$tmp/none.apk")" = error:file ]' "a missing file was t
 check '[ ! -e "$tmp/running" ]' "Android was started for a file it cannot run"
 check 'user install "$tmp/both.apk" && [ -e "$tmp/running" ] && [ -e "$tmp/app" ]' "an app with a PC part was refused"
 check 'user remove org.example.notes && [ ! -e "$tmp/app" ]' "the app was not removed"
+touch "$tmp/app" "$tmp/refuse"
+check 'CHOUTES_ANDROID_REMOVAL=0 user remove org.example.notes && [ ! -e "$tmp/app" ]' "Android was not asked to remove the app"
 user launch '../x' 2>/dev/null; check '[ $? -eq 2 ]' "a wrong package name was accepted"
 check 'user stop && [ ! -e "$tmp/running" ]' "Android was not stopped"
 
@@ -154,6 +158,7 @@ check 'user info | grep -qF "\"apps\": [{\"package\": \"org.example.notes\", \"n
 root remove > "$tmp/out" 2>&1; check '[ $? -eq 0 ]' "remove failed"
 check '[ ! -e "$R/var/lib/waydroid" ] && [ ! -e "$tmp/package" ]' "remove left Android"
 check 'grep -qx "ufw route delete allow in on waydroid0" "$log"' "the firewall rule stayed"
+check '[ -z "$(ls "$R/usr/local/share/applications")" ]' "the hidden entries stayed"
 check '[ -d "$H/.local/share/waydroid/data" ]' "remove deleted the user's files"
 root remove-data > "$tmp/out" 2>&1; check '[ $? -eq 0 ]' "remove-data failed on a PC without Android"
 check '[ ! -e "$H/.local/share/waydroid" ] && [ -d "$H/.local/share/applications" ]' "remove-data deleted the wrong files"

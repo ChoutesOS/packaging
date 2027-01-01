@@ -32,6 +32,7 @@ STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "chout
 MENU = DATA / "applications"
 PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")
 READY = "is ready"
+REMOVAL = float(os.environ.get("CHOUTES_ANDROID_REMOVAL", 10))
 PC_CHIPS = {"x86", "x86_64"}
 
 
@@ -179,12 +180,12 @@ def packages():
     return set(re.findall(r"^packageName: (\S+)$", waydroid("app", "list").stdout, re.M))
 
 
-def wait_for(package, there):
-    for _ in range(60):
-        if (package in packages()) == there:
-            return
+def wait_for(package, there, seconds=60):
+    end = time.monotonic() + seconds
+    while (package in packages()) != there:
+        if time.monotonic() > end:
+            raise Problem("app")
         time.sleep(1)
-    raise Problem("app")
 
 
 def install(path):
@@ -193,6 +194,17 @@ def install(path):
     waydroid("app", "install", path, timeout=600)
     # waydroid does not say whether Android took the file: the app is there or it is not
     wait_for(package, True)
+
+
+def remove(package):
+    start()
+    waydroid("app", "remove", package)
+    try:
+        wait_for(package, False, REMOVAL)
+    except Problem:
+        # Android refused without asking: have it ask in its own window
+        waydroid("app", "intent", "android.intent.action.DELETE", f"package:{package}")
+        wait_for(package, False, 120)
 
 
 def main(argv):
@@ -210,11 +222,11 @@ def main(argv):
         waydroid("show-full-ui")
     elif command == "install" and len(arguments) == 1:
         install(arguments[0])
-    elif command in ("launch", "remove") and len(arguments) == 1 and PACKAGE.fullmatch(arguments[0]):
+    elif command == "launch" and len(arguments) == 1 and PACKAGE.fullmatch(arguments[0]):
         start()
-        waydroid("app", command, arguments[0])
-        if command == "remove":
-            wait_for(arguments[0], False)
+        waydroid("app", "launch", arguments[0])
+    elif command == "remove" and len(arguments) == 1 and PACKAGE.fullmatch(arguments[0]):
+        remove(arguments[0])
     elif command == "tidy" and not arguments:
         for path in MENU.glob("waydroid.*.desktop"):
             path.unlink()

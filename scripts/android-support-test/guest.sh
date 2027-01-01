@@ -17,6 +17,14 @@ sudo ufw status verbose
 "$H/android" info
 memory; df -h / | tail -1
 shot desktop
+# the page of Settings, as it is now
+page() {
+  choutes-settings --page apps/android >/tmp/settings.log 2>&1 & local settings=$!
+  shot "$1" 12
+  grep -i android /tmp/settings.log
+  kill "$settings"; wait "$settings" 2>/dev/null
+}
+page page-before
 
 say "install"
 # Settings keeps the helper's input open; closing it cancels
@@ -51,6 +59,7 @@ sleep 5
 ls -la ~/.local/share/applications
 "$H/android" info
 package=$("$H/android" info | python3 -c 'import json,sys; a=json.load(sys.stdin)["apps"]; print(next((x["package"] for x in a if "fossify" in x["package"]), a[0]["package"] if a else ""))')
+page page-app
 echo "opening $package"
 seconds "$H/android" launch "$package"
 shot app 25
@@ -59,7 +68,22 @@ shot full-ui 15
 memory
 sudo dmesg | grep -iE 'binder|segfault|oom' | tail -20
 sudo waydroid shell -- logcat -d -b crash | tail -20
-seconds "$H/android" remove "$package"; check "the app is removed" [ $? -eq 0 ]
+there() { sudo waydroid shell -- pm list packages "$package" | grep -q .; }
+sudo waydroid shell -- logcat -c
+seconds "$H/android" remove "$package" & removal=$!
+sleep 20
+if there; then
+  # Android asks in a window of its own
+  sudo waydroid shell -- logcat -d | grep -iE "$package|PackageInstaller|uninstall|waydroid|platformservice|denied" | tail -40
+  echo "@@SHOT remove"; sleep 2
+  echo "@@KEY tab"; sleep 1; echo "@@KEY tab"; sleep 1; echo "@@SHOT remove-keys"; sleep 2; echo "@@KEY ret"
+fi
+wait "$removal"; check "the app is removed" [ $? -eq 0 ]
+if there; then
+  sudo waydroid shell -- logcat -d | tail -60
+  seconds sudo waydroid shell -- pm uninstall "$package"
+  there || echo "pm uninstall removed it"
+fi
 check "its Start menu entry is gone" [ ! -e ~/.local/share/applications/waydroid."$package".desktop ]
 
 say "stop and remove"

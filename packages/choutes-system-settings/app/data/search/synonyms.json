@@ -797,6 +797,22 @@
             ]
         },
         {
+            "id": "apps/android",
+            "terms": [
+                ".apk",
+                "android",
+                "android app",
+                "android apps",
+                "android support",
+                "aplikasi android",
+                "apk",
+                "app telefon",
+                "applications android",
+                "sokongan android",
+                "waydroid"
+            ]
+        },
+        {
             "id": "gaming/windows-programs",
             "terms": [
                 ".exe",

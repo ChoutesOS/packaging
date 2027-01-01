@@ -1448,6 +1448,27 @@
                     "summary_uk": "Додаткові пакети, які можна додати або вилучити",
                     "type": "qml",
                     "component": "pages/apps/FeaturesPage.qml"
+                },
+                {
+                    "id": "apps/android",
+                    "icon": "org.choutes.settings-android",
+                    "icon_fallback": "phone",
+                    "name": "Android Support",
+                    "name_fr": "Prise en charge d'Android",
+                    "name_es": "Compatibilidad con Android",
+                    "name_de": "Android-Unterstützung",
+                    "name_pt": "Suporte ao Android",
+                    "name_it": "Supporto Android",
+                    "name_uk": "Підтримка Android",
+                    "summary": "Install and use Android apps",
+                    "summary_fr": "Installer et utiliser des applications Android",
+                    "summary_es": "Instala y usa aplicaciones de Android",
+                    "summary_de": "Android-Apps installieren und verwenden",
+                    "summary_pt": "Instale e use aplicativos Android",
+                    "summary_it": "Installa e usa app Android",
+                    "summary_uk": "Установлення та використання програм Android",
+                    "type": "qml",
+                    "component": "pages/apps/AndroidSupportPage.qml"
                 }
             ]
         },
