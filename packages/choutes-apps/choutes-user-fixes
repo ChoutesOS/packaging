@@ -25,6 +25,8 @@ starts (/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh). Nothing the user c
   10. (Pack 264) The
      wallpapers of the desktop and the lock screen that point to pictures that are no longer there
      (computers updated from 2026.11.21) become the ChoutesOS wallpaper again.
+  12. (Dec 2026) ChoutesOS Dark is black: an account on it gets the black backgrounds of the
+     new scheme in its kdeglobals, once.
   11. (choutes-apps 5.5.11) The Games and Applications folders in the home, each with its own
      folder icon (in the accent colour like the other folders); Projects and Games & Applications
      are no longer pinned in Places of Dolphin, and the empty Games & Applications folder of 5.5.8
@@ -545,6 +547,42 @@ def fastfetch_shell():
     stamp.write_text("212\n")
 
 
+def black_scheme():
+    """(Dec 2026) ChoutesOS Dark became black (#000000), the purple only for the selection and
+    focus. An account on ChoutesOS Dark keeps the colours of the scheme in its own kdeglobals, so
+    their backgrounds are taken again from the new scheme; once per account, and only the
+    backgrounds: an accent colour or anything else the user chose stays."""
+    stamp = STATE / "black-scheme"
+    if stamp.exists():
+        return
+    config = CONFIG / "kdeglobals"
+    scheme = re.search(r"^\[General\][^\[]*?^ColorScheme=([^\n]*)$", config.read_text(encoding="utf-8"), re.M | re.S) \
+        if config.exists() else None
+    if scheme and scheme.group(1).strip() == "ChoutesDark":
+        new, group = {}, ""
+        for line in Path("/usr/share/color-schemes/ChoutesDark.colors").read_text(encoding="utf-8").splitlines():
+            if line.startswith("["):
+                group = line
+            elif group != "[Colors:Selection]" and "=" in line and (
+                    line.startswith("Background") or line.split("=")[0] in ("activeBackground", "inactiveBackground")):
+                key, value = line.split("=", 1)
+                new[(group, key)] = value
+
+        def change(text):
+            out, group = [], ""
+            for line in text.split("\n"):
+                if line.startswith("["):
+                    group = line
+                elif "=" in line and (group, line.split("=", 1)[0]) in new:
+                    line = line.split("=", 1)[0] + "=" + new[(group, line.split("=", 1)[0])]
+                out.append(line)
+            return "\n".join(out)
+        if edit(config, change):
+            log("ChoutesOS Dark: black backgrounds")
+    STATE.mkdir(parents=True, exist_ok=True)
+    stamp.write_text("black\n")
+
+
 def main():
     # The setup session of Plasma Setup (user plasma-setup) is left exactly as Plasma Setup makes it.
     if os.environ.get("USER") == "plasma-setup" or HOME.name == "plasma-setup":
@@ -557,6 +595,10 @@ def main():
         own_folders()              # once per account, with its own mark (not the version of this list)
     except Exception as error:
         log(f"own_folders: {error}")
+    try:
+        black_scheme()             # once per account, with its own mark
+    except Exception as error:
+        log(f"black_scheme: {error}")
     for name, icon in APP_FOLDERS:  # at every sign-in
         try:
             if folder_icon(HOME / name, icon, make=False):

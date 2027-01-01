@@ -98,7 +98,7 @@ Item {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             height: Math.round(22 * win.unit)
-            color: preview.night ? "#d9141318" : "#e6f5f4f7"
+            color: preview.night ? "#d9000000" : "#e6f5f4f7"
             Row {
                 x: preview.windows10 ? 6 * win.unit : (parent.width - width) / 2
                 anchors.verticalCenter: parent.verticalCenter

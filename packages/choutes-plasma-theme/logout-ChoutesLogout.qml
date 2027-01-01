@@ -198,7 +198,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.light ? "#F5F4F9" : "#0B0A12"
+        color: root.light ? "#F5F4F9" : "#000000"
     }
     Image {
         anchors.fill: parent
@@ -210,7 +210,7 @@ Item {
     }
     Rectangle {
         anchors.fill: parent
-        color: root.light ? "#59F5F4F9" : "#730B0A12"
+        color: root.light ? "#59F5F4F9" : "#73000000"
     }
     // Clicks never reach Plasma's screen; a click beside the choices cancels, as in Plasma.
     MouseArea {
