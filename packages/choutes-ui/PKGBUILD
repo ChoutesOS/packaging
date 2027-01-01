@@ -4,7 +4,7 @@
 pkgname=choutes-ui
 pkgver=1.0.0
 pkgrel=1
-_commit=92e972b52389dbaaf2bf331c2bbb9e11e8730e3d
+_commit=69207d576d86fa478ecb953e8e5f6d08f1739f74
 pkgdesc='ChoutesOS QML building blocks (org.choutes.ui) and the window blur plugin'
 arch=('x86_64')
 url='https://github.com/ChoutesOS/ui'
