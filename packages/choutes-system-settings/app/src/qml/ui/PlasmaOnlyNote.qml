@@ -8,7 +8,7 @@ import org.choutes.settings
 Rectangle {
     id: note
 
-    property string text: i18nc("@info", "Available on KDE Plasma. Hyprland has its own settings: see Desktop environment.")
+    property string text: i18nc("@info", "This page works on the ChoutesOS desktop only.")
 
     Layout.fillWidth: true
     visible: Router.onHyprland

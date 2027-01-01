@@ -11166,10 +11166,6 @@ msgid "Save your work and close it, then switch again. Nothing was changed."
 msgstr "Guarda tu trabajo y ciérrala, y vuelve a cambiar. No se cambió nada."
 
 msgctxt "@info"
-msgid "A tiling desktop: windows line up side by side on their own, and you do most things with the keyboard. For people who already know Hyprland."
-msgstr "Un escritorio en mosaico: las ventanas se colocan una al lado de otra solas, y haces casi todo con el teclado. Para quienes ya conocen Hyprland."
-
-msgctxt "@info"
 msgid "The full ChoutesOS desktop, made to work like Windows: taskbar, Start menu, windows you drag and snap."
 msgstr "El escritorio completo de ChoutesOS, hecho para funcionar como Windows: barra de tareas, menú Inicio, ventanas que arrastras y ajustas."
 
@@ -11237,30 +11233,6 @@ msgctxt "@info:status"
 msgid "Switching to %1…"
 msgstr "Cambiando a %1…"
 
-msgctxt "@title"
-msgid "Remove Hyprland"
-msgstr "Quitar Hyprland"
-
-msgctxt "@info"
-msgid "Frees a little space. KDE Plasma isn't touched, and you can install Hyprland again here."
-msgstr "Libera un poco de espacio. KDE Plasma no se toca, y puedes volver a instalar Hyprland aquí."
-
-msgctxt "@info"
-msgid "Switch to KDE Plasma first: Hyprland is in use or opens at your next sign-in."
-msgstr "Cambia primero a KDE Plasma: Hyprland está en uso o se abre en tu próximo inicio de sesión."
-
-msgctxt "@title:window"
-msgid "Remove Hyprland?"
-msgstr "¿Quitar Hyprland?"
-
-msgctxt "@info"
-msgid "Hyprland and what it brought are removed from this PC. KDE Plasma stays as it is."
-msgstr "Hyprland y lo que trajo se quitan de este PC. KDE Plasma se queda como está."
-
-msgctxt "@info"
-msgid "KDE Plasma or Hyprland, the desktop you sign in to"
-msgstr "KDE Plasma o Hyprland, el escritorio en el que inicias sesión"
-
 msgctxt "@info %2 is a list of app names"
 msgid "1 app is open: %2"
 msgid_plural "%1 apps are open: %2"
@@ -11283,29 +11255,13 @@ msgctxt "@label password field"
 msgid "Your password"
 msgstr "Tu contraseña"
 
-msgctxt "@title"
-msgid "Open my Hyprland settings"
-msgstr "Abrir mi configuración de Hyprland"
-
 msgctxt "@info"
 msgid "Your own file: change shortcuts, gaps, animations and screens. ChoutesOS never overwrites it, and you can go back to ChoutesOS's settings."
 msgstr "Tu propio archivo: cambia atajos, espacios, animaciones y pantallas. ChoutesOS nunca lo sobrescribe, y puedes volver a la configuración de ChoutesOS."
 
-msgctxt "@title"
-msgid "Hyprland guide"
-msgstr "Guía de Hyprland"
-
-msgctxt "@info"
-msgid "How to change everything in Hyprland on ChoutesOS, with examples to copy, and how to try other people's setups."
-msgstr "Cómo cambiarlo todo en Hyprland en ChoutesOS, con ejemplos para copiar, y cómo probar las configuraciones de otras personas."
-
 msgctxt "@action:button"
 msgid "Read"
 msgstr "Leer"
-
-msgctxt "@info"
-msgid "Available on KDE Plasma. Hyprland has its own settings: see Desktop environment."
-msgstr "Disponible en KDE Plasma. Hyprland tiene su propia configuración: consulta Entorno de escritorio."
 
 msgctxt "@info"
 msgid "On Hyprland, the taskbar follows the alignment, location, size, height and auto-hide settings below. Its other options are available on KDE Plasma."
@@ -11680,22 +11636,6 @@ msgctxt "@title"
 msgid "Show the media card"
 msgstr "Mostrar la tarjeta multimedia"
 
-msgctxt "@title DankMaterialShell is a product name"
-msgid "Use DankMaterialShell on Hyprland"
-msgstr "Usar DankMaterialShell en Hyprland"
-
-msgctxt "@info"
-msgid "Downloading and installing DankMaterialShell. This can take a few minutes."
-msgstr "Descargando e instalando DankMaterialShell. Puede tardar unos minutos."
-
-msgctxt "@info"
-msgid "DankMaterialShell couldn't be set up. Check that you're connected to the internet, then try again."
-msgstr "No se pudo configurar DankMaterialShell. Comprueba que tienes conexión a internet y vuelve a intentarlo."
-
-msgctxt "@info"
-msgid "A community bar, launcher and notifications instead of ChoutesOS's taskbar and Start, on Hyprland only. ChoutesOS downloads it from its makers (Dux Labs) the first time. Turn it off to get ChoutesOS's taskbar back."
-msgstr "Una barra, un lanzador y notificaciones de la comunidad en lugar de la barra de tareas e Inicio de ChoutesOS, solo en Hyprland. ChoutesOS lo descarga de sus autores (Dux Labs) la primera vez. Desactívalo para recuperar la barra de tareas de ChoutesOS."
-
 #: src/backends/bluetooth.cpp:317
 #, kde-format
 msgid ""
@@ -11751,46 +11691,12 @@ msgid ""
 "space will close."
 msgstr ""
 
-#: src/qml/pages/personalization/DesktopEnvironmentPage.qml:52
-#, kde-format
-msgctxt "@title desktop environment"
-msgid "KDE Plasma (standard)"
-msgstr ""
-
 #: src/qml/pages/personalization/DesktopEnvironmentPage.qml:253
 #, kde-format
 msgctxt "@info"
 msgid ""
 "KDE Plasma as KDE makes it: its own look, taskbar and shortcuts, on the same "
 "fast ChoutesOS system. Your ChoutesOS desktop is kept as it is for when you come back."
-msgstr ""
-
-#: src/qml/pages/personalization/DesktopEnvironmentPage.qml:515
-#, kde-format
-msgctxt "@title"
-msgid "Remove KDE Plasma (standard)"
-msgstr ""
-
-#: src/qml/pages/personalization/DesktopEnvironmentPage.qml:517
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The ChoutesOS desktop isn't touched, and you can install KDE Plasma (standard) "
-"again here."
-msgstr ""
-
-#: src/qml/pages/personalization/DesktopEnvironmentPage.qml:518
-#, kde-format
-msgctxt "@info"
-msgid ""
-"Switch to the ChoutesOS desktop first: KDE Plasma (standard) is in use or opens "
-"at your next sign-in."
-msgstr ""
-
-#: src/qml/pages/personalization/DesktopEnvironmentPage.qml:536
-#, kde-format
-msgctxt "@title:window"
-msgid "Remove KDE Plasma (standard)?"
 msgstr ""
 
 #: src/qml/pages/personalization/DesktopEnvironmentPage.qml:537
