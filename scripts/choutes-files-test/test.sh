@@ -6,7 +6,7 @@
 # Usage: test.sh SOURCE_DIR OUT_DIR
 set -euo pipefail
 SRC="$1"; OUT="$2"
-FILES_SRC=https://raw.githubusercontent.com/ChoutesOS/pkgbuilds/4c1ff0d774888b460d47e939dd786982a16a17a6/choutes-files-src-20261225.tar.bin
+FILES_SRC=https://raw.githubusercontent.com/ChoutesOS/packaging/4893266541147b5fd7b3042a1c70c6efdc64fb79/choutes-files-src-20261225.tar.bin
 FILES_SHA=2e430511f937fad6dc12c6b7787ac724b76155bc94d92b495f97166542a7dd0d   # Files and its archive library, 25 Dec 2026
 mkdir -p "${OUT}"
 pacman -Syu --noconfirm --needed base-devel git cmake ninja extra-cmake-modules python \
@@ -59,19 +59,20 @@ else
 fi 2>&1 | tee "${OUT}/vcs-check.txt"
 
 # ChoutesOS colours, icons and logo, from the packages users have.
-REL=https://github.com/ChoutesOS/packages/releases/download/repo-x86_64
-curl -fsSL --retry 3 -L "${REL}/choutes.db" -o /tmp/choutes.db
+REL=https://packages.choutes.com/x86_64
+UA="pacman/7.0.0 (Linux x86_64) libalpm/15.0.0"   # the mirror serves package managers
+curl -fsSL --retry 3 -L -A "${UA}" "${REL}/choutes.db" -o /tmp/choutes.db
 mkdir -p /tmp/db && bsdtar -xf /tmp/choutes.db -C /tmp/db
 for p in choutes-plasma-theme choutes-branding; do
   f=$(grep -A1 -x '%FILENAME%' /tmp/db/${p}-[0-9]*/desc | tail -1)
   echo "using ${f}" | tee -a "${OUT}/versions.txt"
-  curl -fsSL --retry 3 -L "${REL}/${f}" -o "/tmp/${f}"
+  curl -fsSL --retry 3 -L -A "${UA}" "${REL}/${f}" -o "/tmp/${f}"
   bsdtar -xf "/tmp/${f}" -C / usr/share/icons usr/share/color-schemes 2>/dev/null || bsdtar -xf "/tmp/${f}" -C / usr/share/icons
 done
 # The ChoutesOS window decoration (choutes-decoration), with the settings of this repository.
 f=$(grep -A1 -x '%FILENAME%' /tmp/db/choutes-decoration-[0-9]*/desc | tail -1)
 echo "using ${f}" | tee -a "${OUT}/versions.txt"
-curl -fsSL --retry 3 -L "${REL}/${f}" -o "/tmp/${f}"
+curl -fsSL --retry 3 -L -A "${UA}" "${REL}/${f}" -o "/tmp/${f}"
 bsdtar -xf "/tmp/${f}" -C / usr etc
 install -Dm644 "${SRC}/packages/choutes-decoration/klassyrc" /etc/xdg/klassy/klassyrc
 ls /usr/share/icons | tee "${OUT}/icon-themes.txt"
@@ -142,6 +143,7 @@ shot() { # NAME SCHEME ICONS FOLDER [ACTION] [klassy]
       echo "${ACTION}" | sed "s/ ; /\n/g" | while read -r step; do eval "xdotool ${step}" >> "/tmp/shots/${NAME}-info.txt" 2>&1; sleep 0.5; done
       sleep 3
     fi
+    echo "dolphin windows: $(xdotool search --onlyvisible --class dolphin 2>/dev/null | wc -l)" >> "/tmp/shots/${NAME}-info.txt"
     import -window root "/tmp/shots/${NAME}.png"
     echo "picture ${NAME}"
     pkill -x dolphin; sleep 2; pkill -9 -x dolphin || true
@@ -193,6 +195,9 @@ for scheme in ChoutesDark ChoutesLight; do
   [[ ${scheme} == ChoutesDark ]] && icons=Choutes || icons=Choutes-Light
   shot "${scheme}-home" "${scheme}" "${icons}" "" || status=1
   # The pane: section headings, coloured pins, disk use under each drive.
+  # ChoutesOS window buttons: the close button under the pointer, then maximised (restore glyph)
+  shot "${scheme}-buttons" "${scheme}" "${icons}" "" "mousemove 1037 78" || status=1
+  shot "${scheme}-maximized" "${scheme}" "${icons}" "" "mousemove 991 78 click 1 ; sleep 2 ; mousemove 700 600" || status=1
   shot "${scheme}-sidebar" "${scheme}" "${icons}" "" "mousemove 134 487 click 1 ; sleep 1 ; mousemove 700 600" || status=1
   # Right-click a pin, open Folder colour.
   shot "${scheme}-pincolour" "${scheme}" "${icons}" "" "mousemove 134 307 click 3 ; sleep 1 ; key Down Down Down Down ; key Right" || status=1
@@ -201,6 +206,9 @@ for scheme in ChoutesDark ChoutesLight; do
   # + opens a second tab; the cross of the first one (shown on hover) closes it again.
   shot "${scheme}-twotabs" "${scheme}" "${icons}" "" "mousemove 209 82 click 1 ; sleep 1 ; mousemove 700 600" || status=1
   shot "${scheme}-closetab" "${scheme}" "${icons}" "" "mousemove 209 82 click 1 ; sleep 1 ; mousemove 128 83 ; sleep 1 ; mousemove 167 83 click 1 ; sleep 1 ; mousemove 700 600" || status=1
+  # Closing the only tab closes Files; the picture must show no Files window
+  shot "${scheme}-closeonly" "${scheme}" "${icons}" "" "mousemove 128 83 ; sleep 1 ; mousemove 167 83 click 1 ; sleep 2" || status=1
+  grep -q "dolphin windows: 0" "/tmp/shots/${scheme}-closeonly-info.txt" || { echo "closing the only tab left Files open"; status=1; }
   shot "${scheme}-documents" "${scheme}" "${icons}" "/home/wafiq/Documents" || status=1
   shot "${scheme}-downloads" "${scheme}" "${icons}" "/home/wafiq/Downloads" || status=1
   D=/home/wafiq/Downloads
@@ -215,7 +223,7 @@ for scheme in ChoutesDark ChoutesLight; do
   shot "${scheme}-share" "${scheme}" "${icons}" "$D" "${ROW} mousemove 361 172 click 1" || status=1
   shot "${scheme}-icons" "${scheme}" "${icons}" "$D" "mousemove 700 600 click 1 sleep 0.5 key ctrl+shift+2" || status=1
   shot "${scheme}-search" "${scheme}" "${icons}" "$D" "mousemove 930 124 click 1 ; type --delay 80 the ; key Return" || status=1
-  shot "${scheme}-thispc" "${scheme}" "${icons}" "" "mousemove 134 487 click 1" || status=1
+  shot "${scheme}-thispc" "${scheme}" "${icons}" "" "mousemove 134 529 click 1" || status=1
   shot "${scheme}-gallery" "${scheme}" "${icons}" "" "mousemove 133 245 click 1" || status=1
   shot "${scheme}-network" "${scheme}" "${icons}" "" "mousemove 138 551 click 1" || status=1
   shot "${scheme}-properties" "${scheme}" "${icons}" "$D" "${ROW} key alt+Return" || status=1

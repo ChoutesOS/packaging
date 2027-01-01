@@ -318,8 +318,7 @@ package_choutes-app-base() {
            'systemd'
            'vulkan-tools'
            'sddm-kcm'
-           'zram-generator'
-           'winetricks')
+           'zram-generator')
   install -Dm755 choutes-apps "${pkgdir}/usr/lib/choutes/apps/choutes-apps"
   # Older launchers and autostart entries start "choutes-welcome ..." with options; it keeps working.
   install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-welcome"

@@ -12,10 +12,11 @@ replaces=('choutesos-settings')
 backup=('var/lib/flatpak/overrides/global')
 # imagemagick and chafa: the picture of the ChoutesOS logo in fastfetch.
 # gamemode, lib32-gamemode: Game Mode gives running games priority (choutes-game-mode).
-depends=('flatpak' 'zram-generator' 'imagemagick' 'chafa' 'choutes-printing' 'gamemode' 'lib32-gamemode' 'winetricks' 'lib32-libpulse' 'lib32-alsa-lib' 'lib32-alsa-plugins' 'lib32-pipewire' 'lib32-gnutls' 'lib32-libxcomposite' 'lib32-libxinerama' 'lib32-libjpeg-turbo' 'lib32-ocl-icd' 'ntfs-3g' 'udisks2' 'ufw')
+depends=('flatpak' 'zram-generator' 'imagemagick' 'chafa' 'choutes-printing' 'gamemode' 'lib32-gamemode' 'lib32-libpulse' 'lib32-alsa-lib' 'lib32-alsa-plugins' 'lib32-pipewire' 'lib32-gnutls' 'lib32-libxcomposite' 'lib32-libxinerama' 'lib32-libjpeg-turbo' 'lib32-ocl-icd' 'ntfs-3g' 'udisks2' 'ufw')
 # Windows programs run with Choutes Wine (/opt/choutes-wine, with its own Mono and Gecko).
 # Settings > Gaming > Windows App Support installs and removes it.
-optdepends=('choutes-wine: Windows App Support')
+optdepends=('choutes-wine: Windows App Support'
+            'winetricks: parts Windows programs need, with Windows App Support')
 install=choutes-settings.install
 source=('60-choutes-xdg.conf'
         '69-choutes-ioscheduler.rules'

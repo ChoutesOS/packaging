@@ -82,6 +82,12 @@ PageScaffold {
             onClicked: win.install()
         }
     }
+    ProgressBar {
+        objectName: "windowsProgress"
+        Layout.fillWidth: true
+        visible: page.working
+        indeterminate: true
+    }
 
     SectionHeader { text: i18nc("@title:group", "Open a Windows file") }
     ButtonCard {
@@ -186,7 +192,7 @@ PageScaffold {
         visible: page.hasWine
         iconName: "edit-delete"
         title: i18nc("@title", "Uninstall Windows App Support")
-        description: i18nc("@info", "Removes Wine from this PC. You can install it again here.")
+        description: i18nc("@info", "Removes Windows App Support from this PC. You can install it again here.")
         enabled: !page.working
         buttonText: i18nc("@action:button", "Uninstall")
         onButtonClicked: { deleteFiles.checked = false; uninstallDialog.open() }
