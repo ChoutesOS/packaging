@@ -4,14 +4,17 @@
 # Runs after Plasma starts (choutes-tray-tidy.service) and after a new look is applied.
 # 0.22.0: the taskbar styles of earlier releases wrote a window decoration of their own into the
 # account; every style has the ChoutesOS decoration now, and Classic and Classic Seven are the
-# Full Bar.
+# Full Bar. Only Dynamic, Horizon and Mosaic are left: an account that still has a taskbar style
+# that is gone gets the style that took its place, made again, once Plasma is up.
 cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
 if head -n1 "$cfg/klassy/klassyrc" 2>/dev/null | grep -q '^# ChoutesOS taskbar style'; then
   rm -f "$cfg/klassy/klassyrc"
   qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 fi
+gone=""
 case "$(kreadconfig6 --file choutesrc --group Taskbar --key Style 2>/dev/null)" in
-  classic|seven) kwriteconfig6 --file choutesrc --group Taskbar --key Style bar ;;
+  classic|seven) gone=bar ;;
+  dock|side) gone=islands ;;
 esac
 script=/usr/share/choutes/tray-tidy.js
 [ -r "$script" ] || exit 0
@@ -24,5 +27,12 @@ until dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedes
 done
 # The tray finishes setting itself up a moment after the desktop is on D-Bus.
 sleep 5
+if [ -n "$gone" ]; then
+  # The style tool starts Plasma again, which runs this tidy again with the new style; it runs
+  # outside this service, so stopping Plasma does not stop it halfway.
+  systemd-run --user --no-block --collect --quiet /usr/lib/choutes/taskbar-style "$gone" \
+    || /usr/lib/choutes/taskbar-style "$gone"
+  exit 0
+fi
 exec dbus-send --session --type=method_call --dest=org.kde.plasmashell /PlasmaShell \
   org.kde.PlasmaShell.evaluateScript "string:$(cat "$script")"

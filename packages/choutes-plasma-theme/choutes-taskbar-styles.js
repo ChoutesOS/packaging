@@ -9,8 +9,7 @@
 //            and clock at the right (Horizon)
 //   bar      one glass bar along the whole bottom: Start and search, apps, tray and clock
 //            (Mosaic; "classic" and "seven" of earlier releases are this one now)
-//   dock     a thin bar along the top and a floating dock of apps at the bottom
-//   side     one bar along the left side of the screen
+// "dock" and "side" of earlier releases are Dynamic now (choutes-taskbar-style maps them).
 
 choutesMenusOff();   // before the bars are made: Plasma reads their menus then
 choutesUnlock();     // the bars are made again: the desktop may be locked
@@ -190,29 +189,6 @@ function choutesStyleBuild(style, saved, screen) {
         choutesStyleTray(line);
         choutesStyleClock(line, saved);
         choutesStyleBell(line);
-    } else if (style === "dock") {
-        var top = choutesStyleLongBar("top", screen, 30, false);
-        choutesStyleMenu(top, saved, false);
-        choutesStyleSearch(top);
-        top.addWidget("org.kde.plasma.panelspacer");
-        choutesStyleTray(top);
-        var clock = choutesStyleClock(top, saved);
-        clock.currentConfigGroup = ["Appearance"];
-        clock.writeConfig("dateDisplayFormat", "BesideTime");
-        choutesStyleBell(top);
-        var dock = choutesBar("center", "bottom", screen, 56);
-        choutesStyleApps(dock, saved, false);
-        dock.hiding = choutesHiding();
-        dock.opacity = choutesOpacity();
-    } else if (style === "side") {
-        var side = choutesStyleLongBar("left", screen, 56, false);
-        choutesStyleMenu(side, saved, false);
-        choutesStyleSearch(side);
-        choutesStyleApps(side, saved, false);
-        side.addWidget("org.kde.plasma.panelspacer");
-        choutesStyleTray(side);
-        choutesStyleClock(side, saved);
-        choutesStyleBell(side);
     } else {
         var left = choutesBar("left", "bottom", screen);
         choutesStyleMenu(left, saved, false);
