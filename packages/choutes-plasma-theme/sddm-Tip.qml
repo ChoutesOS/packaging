@@ -11,7 +11,7 @@ Rectangle {
     property bool shown: false
     property real unit: 1
     property color ink: "#F4F2FA"
-    property color fill: "#F2161320"
+    property color fill: "#F20D0D0D"
     property color edge: "#26FFFFFF"
 
     anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined

@@ -155,9 +155,9 @@ FocusScope {
             radius: Theme.radiusHero
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: Theme.mix("#141318", slide.brand, Theme.night ? 0.55 : 0.75) }
-                GradientStop { position: 0.55; color: Theme.mix("#141318", slide.brand, 0.22) }
-                GradientStop { position: 1; color: "#141318" }
+                GradientStop { position: 0; color: Theme.mix("#000000", slide.brand, Theme.night ? 0.55 : 0.75) }
+                GradientStop { position: 0.55; color: Theme.mix("#000000", slide.brand, 0.22) }
+                GradientStop { position: 1; color: "#000000" }
             }
             border.width: 1
             border.color: "#1affffff"

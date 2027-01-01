@@ -178,6 +178,7 @@ QtObject {
             return app.brandDark
         if (app && app.brandLight && app.brandLight !== "")
             return app.brandLight
-        return "#9660f8"
+        // apps without a brand colour: neutral grey at night, so dark mode stays black and grey
+        return Theme.night ? "#8a8a8a" : "#9660f8"
     }
 }

@@ -20,7 +20,7 @@ Kirigami.ShadowedTexture {
 
     anchors.fill: parent
     radius: Theme.radiusCard + 2
-    color: "#141318"
+    color: "#000000"
     border.width: 1
     border.color: borderColor
     shadow.size: shadowSize
