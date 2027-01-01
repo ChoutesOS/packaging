@@ -193,6 +193,11 @@ def install(path):
     waydroid("app", "install", path, timeout=600)
     # waydroid does not say whether Android took the file: the app is there or it is not
     wait_for(package)
+    # its Start menu entry, which Settings lists, comes a moment later; an app without a screen has none
+    for _ in range(30):
+        if (MENU / f"waydroid.{package}.desktop").exists():
+            break
+        time.sleep(0.5)
 
 
 def remove(package):

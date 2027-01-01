@@ -280,6 +280,9 @@ PageScaffold {
             id: deleteFiles
             Layout.topMargin: Theme.s4
             text: i18nc("@option:check", "Also delete my Android apps and their files")
+            // once ticked there is no way back, so Enter alone does not answer
+            Keys.onReturnPressed: {}
+            Keys.onEnterPressed: {}
         }
     }
 }

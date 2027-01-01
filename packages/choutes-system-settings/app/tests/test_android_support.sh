@@ -56,7 +56,8 @@ case "$1 ${2:-}" in
 "status ") if [ -e "$tmp/running" ]; then printf 'Session:\tRUNNING\n'; else printf 'Session:\tSTOPPED\n'; fi ;;
 "session start") touch "$tmp/running"; echo "[1] Android with user 0 is ready"; exec sleep 0.2 ;;
 "session stop") rm -f "$tmp/running" ;;
-"app install") [ -e "$tmp/refuse" ] || cp "$3" "$tmp/app" ;;
+"app install") cp "$3" "$tmp/app"
+    { sleep 2; mkdir -p "$HOME/.local/share/applications"; touch "$HOME/.local/share/applications/waydroid.org.example.notes.desktop"; } >/dev/null 2>&1 & ;;
 "app intent") [ "$3 $4" = "android.intent.action.DELETE package:org.example.notes" ] && rm -f "$tmp/app" ;;
 "app list") [ -e "$tmp/app" ] && printf 'Name: Notes\npackageName: org.example.notes\ncategories:\n' ;;
 esac
@@ -141,6 +142,7 @@ check '[ "$(user install "$tmp/text.apk")" = error:file ]' "a text file was take
 check '[ "$(user install "$tmp/none.apk")" = error:file ]' "a missing file was taken"
 check '[ ! -e "$tmp/running" ]' "Android was started for a file it cannot run"
 check 'user install "$tmp/both.apk" && [ -e "$tmp/running" ] && [ -e "$tmp/app" ]' "an app with a PC part was refused"
+check '[ -e "$H/.local/share/applications/waydroid.org.example.notes.desktop" ]' "the app was not in the Start menu yet"
 check 'user remove org.example.notes && [ ! -e "$tmp/app" ]' "the app was not removed"
 user launch '../x' 2>/dev/null; check '[ $? -eq 2 ]' "a wrong package name was accepted"
 check 'user stop && [ ! -e "$tmp/running" ]' "Android was not stopped"

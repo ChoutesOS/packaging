@@ -123,7 +123,9 @@ stopped() { waydroid status | head -1 | grep -q STOPPED && ! working; }
 within "Stop on the page" 60 stopped
 shot ui-stopped 4
 open_page
-echo "@@CLICK .93 .638"; sleep 2; echo "@@CLICK .33 .5325"; shot ui-uninstall 2; echo "@@CLICK .40 .6275"
+echo "@@CLICK .93 .638"; sleep 2; echo "@@CLICK .33 .5325"; shot ui-uninstall 2
+echo "@@KEY ret"; sleep 5; check "Enter alone deletes nothing" [ -d ~/.local/share/waydroid ]
+echo "@@CLICK .40 .6275"
 removed() { [ ! -e /var/lib/waydroid ] && [ ! -e ~/.local/share/waydroid ] && ! pacman -Qq waydroid >/dev/null 2>&1 && ! working; }
 within "Uninstall on the page, with the files" 120 removed
 shot ui-uninstalled 4
