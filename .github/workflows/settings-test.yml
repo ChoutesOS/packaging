@@ -4,7 +4,7 @@ name: Settings update check test
 
 on:
   push:
-    branches: [update-check-stuck]
+    branches: [update-check-stuck, stable-check-fix]
     paths:
       - packages/choutes-system-settings/**
       - .github/workflows/settings-test.yml
@@ -47,6 +47,29 @@ jobs:
           runuser -u builder -- cmake --build /tmp/test-build -- -k 0 || echo "::warning::some test programs did not build, see the log"
           cd /tmp/test-build
           runuser -u builder -- dbus-run-session -- ctest --output-on-failure || echo "::warning::some tests failed, see the log"
+      - name: Stuck PC recovery
+        if: ${{ !cancelled() }}
+        run: |
+          # A PC stuck on "checking" signs in again (the same as a restart): does the
+          # background check of Settings start a new check? First the Stable 2027.01.01
+          # package users have, then the package of this branch.
+          state=/home/builder/.local/state/choutes/settings-update.json
+          probe() {
+            rm -rf /home/builder/.local/state/choutes
+            runuser -u builder -- bash -c "mkdir -p ~/.local/state/choutes && printf '{\"version\": 2, \"phase\": \"checking\", \"checkPercent\": 0, \"lastCheck\": 1767225600}' > $state && touch -d '2 hours ago' $state"
+            runuser -u builder -- env QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LANGUAGE=en \
+              dbus-run-session -- timeout 200 choutes-settings --background >/tmp/bg-$1.log 2>&1 &
+            for i in $(seq 1 38); do
+              sleep 5
+              echo "$1 after $((i * 5))s: $(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("phase"), (d.get("error") or {}).get("code",""), "pid" if d.get("checkPid") else "")' $state 2>&1)"
+            done
+            wait || true
+          }
+          curl -fsSL -o /tmp/stable.pkg.tar.zst https://packages.choutes.com/x86_64/choutes-system-settings-2027.01.01-1-x86_64.pkg.tar.zst
+          pacman -U --noconfirm --nodeps --overwrite '*' /tmp/stable.pkg.tar.zst
+          probe stable-2027.01.01
+          pacman -U --noconfirm --nodeps --overwrite '*' /tmp/pkg/choutes-system-settings-[0-9]*.pkg.tar.zst
+          probe fixed
       - name: Screenshots
         if: ${{ !cancelled() }}
         run: |
