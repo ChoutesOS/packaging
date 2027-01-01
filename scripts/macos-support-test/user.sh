@@ -22,12 +22,31 @@ for app in Chess TextEdit; do
   step "open-${app}" 90 darling open -a "${app}"; sleep 15; shot "${app}"
 done
 step shutdown 60 darling shutdown
-curl -fsSL -o vlc.dmg "$(curl -fsSL https://get.videolan.org/vlc/last/macosx/ | grep -oE 'vlc-[0-9.]+-intel64\.dmg' | sort -u | tail -1 | sed 's|^|https://get.videolan.org/vlc/last/macosx/|')" ; ls -l vlc.dmg
+page=https://get.videolan.org/vlc/last/macosx/
+file=$(curl -fsSL "${page}" | grep -oE 'vlc-[0-9.]+-intel64\.dmg' | sort -u | tail -1)
+curl -fsSL -o vlc.dmg "${page}${file}"; ls -l vlc.dmg
+echo "== the disk image opened from the desktop"
+step dmg-open 120 darling open "${HOME}/vlc.dmg"; sleep 10; shot dmg
 step attach 180 darling shell hdiutil attach "/Volumes/SystemRoot${HOME}/vlc.dmg"
-step volumes 60 darling shell ls /Volumes
-step copy 180 darling shell sh -c 'cp -R /Volumes/VLC*/VLC.app /Applications/ && ls /Applications'
-step list2 120 darling-desktop list --json
-step open-VLC 90 darling open -a VLC; sleep 25; shot VLC
-step ps 30 ps aux
+step info 60 darling shell hdiutil info -plist
+step copy 180 darling shell sh -c 'cp -R "/Volumes/VLC media player/VLC.app" /Applications/'
+step detach 60 darling shell hdiutil detach "/Volumes/VLC media player"
+find .darling -maxdepth 3 | head -40; stat -c '%U %a %n' .darling .darling.workdir .darling/Applications 2>/dev/null
+step appinfo 30 darling-appinfo --json "${HOME}/.darling/Applications/VLC.app"
+step sync 120 darling-desktop sync
+ls -l .local/share/applications; cat .local/share/applications/*.desktop | tail -20
+id=$(darling-desktop list --json | jq -r '.apps[] | select(.name == "VLC") | .app_id'); scope=$(darling-desktop list --json | jq -r .scope)
+step launch-VLC 60 darling-desktop launch "${scope}" "${id}"; sleep 20; shot VLC
+step kill 60 darling shutdown
+curl -fsSL -o node.pkg "https://nodejs.org/dist/latest-v22.x/$(curl -fsSL https://nodejs.org/dist/latest-v22.x/ | grep -oE 'node-v[0-9.]+\.pkg' | head -1)"; ls -l node.pkg
+step pkg 240 darling shell installer -pkg "/Volumes/SystemRoot${HOME}/node.pkg" -target /
+step node 90 darling shell /usr/local/bin/node -e 'console.log(process.platform, process.version, 6*7)'
+curl -fsSL -o localsend.dmg "$(curl -fsSL https://api.github.com/repos/localsend/localsend/releases/latest | jq -r '[.assets[].browser_download_url | select(endswith(".dmg"))][0]')"; ls -l localsend.dmg
+step attach2 120 darling shell hdiutil attach "/Volumes/SystemRoot${HOME}/localsend.dmg"
+step copy2 120 darling shell sh -c 'cp -R /Volumes/LocalSend*/*.app /Applications/; ls /Applications'
+step open-LocalSend 60 darling open -a LocalSend; sleep 25; shot LocalSend
+step prefs 60 darling open -a "System Preferences"; sleep 10; shot Preferences
+step usage 30 du -sh .darling; free -m
 step shutdown2 60 darling shutdown
-tail -40 .darling/private/var/log/dserver.log
+echo "== the prefix taken away"
+step delete 60 darling prefix delete --force; ls -la

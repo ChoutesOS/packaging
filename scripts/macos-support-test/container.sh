@@ -5,7 +5,7 @@ set -uo pipefail
 IN="$1"; OUT="$2"; HERE=$(cd "$(dirname "$0")" && pwd)
 pacman -Syu --noconfirm --needed xz zstd libglvnd glu ocl-icd vulkan-icd-loader vulkan-swrast mesa libx11 libxcursor \
   libxext libxi libxrandr libxkbfile libxkbcommon wayland cairo fontconfig freetype2 libpng libjpeg-turbo giflib \
-  libtiff dbus libpulse fuse2 llvm21-libs libatomic python xorg-server-xvfb xorg-xwininfo imagemagick openbox ttf-dejavu \
+  libtiff dbus libpulse fuse2 llvm21-libs libatomic python xorg-server-xvfb xorg-xwininfo imagemagick openbox jq file ttf-dejavu \
   librsvg libpipewire xdg-user-dirs > /tmp/pacman.log 2>&1 || { tail -20 /tmp/pacman.log; exit 1; }
 pacman -Ss '^ffmpeg' | grep -v '^ '
 time (tar -xJf "${IN}"/*-macho.tar.xz -C / && tar -xJf "${IN}"/*-host-x86_64.tar.xz -C /)
