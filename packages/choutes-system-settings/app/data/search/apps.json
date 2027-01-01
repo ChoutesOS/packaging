@@ -411,6 +411,142 @@
                 "prise en charge des programmes windows",
                 "fonctionnalités"
             ]
+        },
+        {
+            "id": "apps/macos-support#macos-support",
+            "label": "Install macOS Support",
+            "label_fr": "Installer la prise en charge de macOS",
+            "label_es": "Instalar la compatibilidad con macOS",
+            "label_de": "macOS-Unterstützung installieren",
+            "label_pt": "Instalar o suporte ao macOS",
+            "label_it": "Installa il supporto macOS",
+            "label_uk": "Установити підтримку macOS",
+            "keywords": [
+                "mac",
+                "macos",
+                "apple",
+                "darling",
+                "mac apps",
+                "run mac apps",
+                "aplikasi mac"
+            ],
+            "keywords_fr": [
+                "mac",
+                "macos",
+                "apple",
+                "darling",
+                "applications mac",
+                "lancer des applications mac"
+            ]
+        },
+        {
+            "id": "apps/macos-support#macos-add",
+            "label": "Install a Mac app",
+            "label_fr": "Installer une application Mac",
+            "label_es": "Instalar una aplicación de Mac",
+            "label_de": "Mac-App installieren",
+            "label_pt": "Instalar um aplicativo do Mac",
+            "label_it": "Installa un'app per Mac",
+            "label_uk": "Установити програму для Mac",
+            "keywords": [
+                "dmg",
+                "pkg",
+                "open dmg",
+                "install dmg",
+                "disk image",
+                "mac app",
+                "pasang aplikasi mac"
+            ],
+            "keywords_fr": [
+                "dmg",
+                "pkg",
+                "ouvrir un dmg",
+                "image disque",
+                "application mac"
+            ]
+        },
+        {
+            "id": "apps/macos-support#macos-try",
+            "label": "Try macOS Support with Chess",
+            "label_fr": "Essayer la prise en charge de macOS avec Échecs",
+            "label_es": "Probar la compatibilidad con macOS con Ajedrez",
+            "label_de": "macOS-Unterstützung mit Schach ausprobieren",
+            "label_pt": "Testar o suporte ao macOS com o Xadrez",
+            "label_it": "Prova il supporto macOS con Scacchi",
+            "label_uk": "Спробувати підтримку macOS із шахами",
+            "keywords": [
+                "mac chess",
+                "test mac apps"
+            ],
+            "keywords_fr": [
+                "échecs mac",
+                "tester les applications mac"
+            ]
+        },
+        {
+            "id": "apps/macos-support#macos-works",
+            "label": "Mac apps that work",
+            "label_fr": "Applications Mac qui fonctionnent",
+            "label_es": "Aplicaciones de Mac que funcionan",
+            "label_de": "Mac-Apps, die funktionieren",
+            "label_pt": "Aplicativos do Mac que funcionam",
+            "label_it": "App per Mac che funzionano",
+            "label_uk": "Програми для Mac, які працюють",
+            "keywords": [
+                "which mac apps work",
+                "vlc mac",
+                "intel mac"
+            ],
+            "keywords_fr": [
+                "quelles applications mac fonctionnent",
+                "mac intel"
+            ]
+        },
+        {
+            "id": "apps/macos-support#macos-doesnt-work",
+            "label": "Mac apps that don't work yet",
+            "label_fr": "Applications Mac qui ne fonctionnent pas encore",
+            "label_es": "Aplicaciones de Mac que aún no funcionan",
+            "label_de": "Mac-Apps, die noch nicht funktionieren",
+            "label_pt": "Aplicativos do Mac que ainda não funcionam",
+            "label_it": "App per Mac che non funzionano ancora",
+            "label_uk": "Програми для Mac, які ще не працюють",
+            "keywords": [
+                "photoshop",
+                "xcode",
+                "logic pro",
+                "garageband",
+                "apple silicon",
+                "app store"
+            ],
+            "keywords_fr": [
+                "photoshop",
+                "xcode",
+                "logic pro",
+                "garageband",
+                "apple silicon",
+                "app store"
+            ]
+        },
+        {
+            "id": "apps/macos-support#macos-remove",
+            "label": "Remove macOS Support",
+            "label_fr": "Supprimer la prise en charge de macOS",
+            "label_es": "Quitar la compatibilidad con macOS",
+            "label_de": "macOS-Unterstützung entfernen",
+            "label_pt": "Remover o suporte ao macOS",
+            "label_it": "Rimuovi il supporto macOS",
+            "label_uk": "Вилучити підтримку macOS",
+            "keywords": [
+                "uninstall macos support",
+                "remove darling",
+                "delete mac apps",
+                "buang macos"
+            ],
+            "keywords_fr": [
+                "désinstaller la prise en charge de macos",
+                "supprimer darling"
+            ]
         }
     ]
 }

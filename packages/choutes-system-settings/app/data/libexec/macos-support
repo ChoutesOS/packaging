@@ -1,0 +1,93 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Settings > Apps > macOS Support: installs or removes choutes-darling, which
+# runs Mac apps. Run as root through pkexec (org.choutes.settings.macossupport).
+#
+#   macos-support install     downloads it, then installs it
+#   macos-support remove      takes it away; each person's Mac apps stay in their
+#                             home folder (the page deletes them when asked)
+#
+# What it prints for the page: "step:download", "progress:DONE:TOTAL" (MB),
+# "step:setup", "step:remove", and "error:WHY" with WHY one of disk, download,
+# packages, canceled.
+# Closing its standard input during the download cancels the installation.
+set -u
+
+root=
+PACMAN=/usr/bin/pacman
+# the tests stand programs and a folder in for the computer (never under pkexec)
+if [ -z "${PKEXEC_UID:-}" ] && [ -n "${CHOUTES_ROOT:-}" ]; then
+    root=$CHOUTES_ROOT
+    PACMAN=pacman
+else
+    PATH=/usr/bin
+fi
+PACKAGE=choutes-darling
+LOG=$root/var/log/choutes-macos-support.log
+CACHE=$root/var/cache/pacman/pkg
+NEEDED_MB=3500
+
+fail() { echo "error:$1"; exit 1; }
+
+token() {
+    [ -n "$root" ] && return 0
+    # shellcheck source=/dev/null
+    . /usr/lib/choutes/pacman-token.sh && choutes_pacman_token
+}
+
+free_mb() { df -Pm "$1" | awk 'NR == 2 { print $4 }'; }
+# what has arrived in the download folder, finished or not
+arrived_mb() { du -sm "$CACHE" 2>/dev/null | awk '{ print $1 }'; }
+
+install -d "${LOG%/*}"
+: >"$LOG"
+rm -f "$LOG.canceled"
+
+case "${1:-}" in
+install)
+    echo "step:download"
+    [ "$(free_mb "$root/")" -ge "$NEEDED_MB" ] || fail disk
+    token || fail packages
+    sizes=$("$PACMAN" -Sp --needed --print-format '%s' "$PACKAGE" 2>>"$LOG") || fail download
+    # nothing to download when it is all here from an earlier time
+    total=$(awk '{ s += $1 } END { printf "%d", s / 1000000 }' <<<"$sizes")
+    [ "$(free_mb "$root/")" -ge $((NEEDED_MB + total)) ] || fail disk
+
+    before=$(arrived_mb)
+    exec 3<&0
+    "$PACMAN" -Sw --needed --noconfirm "$PACKAGE" </dev/null >>"$LOG" 2>&1 3<&- &
+    download=$!
+    { while read -r _; do :; done <&3; : >"$LOG.canceled"; kill "$download"; } 2>/dev/null &
+    canceler=$!
+    while kill -0 "$download" 2>/dev/null; do
+        done_mb=$(($(arrived_mb) - ${before:-0}))
+        [ "$done_mb" -gt "$total" ] && done_mb=$total
+        [ "$total" -gt 0 ] && [ "$done_mb" -ge 0 ] && echo "progress:$done_mb:$total"
+        sleep 1
+    done
+    wait "$download"
+    code=$?
+    kill "$canceler" 2>/dev/null
+    exec 3<&-
+    if [ -e "$LOG.canceled" ]; then
+        rm -f "$LOG.canceled"
+        fail canceled
+    fi
+    [ "$code" -eq 0 ] || fail download
+
+    echo "step:setup"
+    "$PACMAN" -S --needed --noconfirm "$PACKAGE" </dev/null >>"$LOG" 2>&1 || fail packages
+    exit 0
+    ;;
+remove)
+    echo "step:remove"
+    "$PACMAN" -Qq "$PACKAGE" >/dev/null 2>&1 || exit 0
+    token || fail packages
+    "$PACMAN" -Rs --noconfirm "$PACKAGE" </dev/null >>"$LOG" 2>&1 || fail packages
+    exit 0
+    ;;
+*)
+    echo "usage: macos-support install|remove" >&2
+    exit 2
+    ;;
+esac

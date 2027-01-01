@@ -1448,6 +1448,27 @@
                     "summary_uk": "Додаткові пакети, які можна додати або вилучити",
                     "type": "qml",
                     "component": "pages/apps/FeaturesPage.qml"
+                },
+                {
+                    "id": "apps/macos-support",
+                    "icon": "org.choutes.settings-macos-support",
+                    "icon_fallback": "computer",
+                    "name": "macOS Support",
+                    "name_fr": "Prise en charge de macOS",
+                    "name_es": "Compatibilidad con macOS",
+                    "name_de": "macOS-Unterstützung",
+                    "name_pt": "Suporte ao macOS",
+                    "name_it": "Supporto macOS",
+                    "name_uk": "Підтримка macOS",
+                    "summary": "Run Mac apps (experimental)",
+                    "summary_fr": "Lancer des applications Mac (expérimental)",
+                    "summary_es": "Ejecuta aplicaciones de Mac (experimental)",
+                    "summary_de": "Mac-Apps ausführen (experimentell)",
+                    "summary_pt": "Execute aplicativos do Mac (experimental)",
+                    "summary_it": "Esegui app per Mac (sperimentale)",
+                    "summary_uk": "Запуск програм для Mac (експериментально)",
+                    "type": "qml",
+                    "component": "pages/apps/MacosSupportPage.qml"
                 }
             ]
         },

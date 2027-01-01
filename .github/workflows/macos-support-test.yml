@@ -1,4 +1,5 @@
-# macOS Support: builds the choutes-darling package and tries Mac apps with it.
+# macOS Support: builds choutes-darling and Settings, runs the Settings tests, tries Mac apps
+# with the package, then does all of it on a whole test PC in QEMU.
 # Nothing is signed or published.
 name: macOS Support test
 
@@ -20,11 +21,17 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: built
+        with:
+          path: /tmp/pkg
+          key: choutes-darling-${{ hashFiles('packages/choutes-darling/**', 'scripts/macos-support-test/package.sh') }}
       - name: Build
+        if: steps.built.outputs.cache-hit != 'true'
         run: |
           mkdir -p /tmp/pkg
           docker run --rm -v "$PWD:/src:ro" -v /tmp/pkg:/out archlinux:latest \
-            bash /src/scripts/macos-support-test/package.sh /src /out --skipchecksums
+            bash /src/scripts/macos-support-test/package.sh /src /out
       - uses: actions/upload-artifact@v4
         with:
           name: choutes-darling
@@ -56,3 +63,98 @@ jobs:
           for f in /tmp/out/*.png; do
             convert "$f" -resize '1100x>' -quality 70 /tmp/s.jpg && echo "SHOT app-$(basename "$f" .png) $(base64 -w0 /tmp/s.jpg)"
           done
+
+  settings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container: archlinux:latest
+    steps:
+      - name: Build tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git python cmake extra-cmake-modules ninja \
+            qt6-base qt6-declarative qt6-multimedia qt6-multimedia-ffmpeg qt6-svg qt6-tools ffmpeg \
+            plasma-workspace kcoreaddons ki18n kcmutils kirigami kconfig kdbusaddons kio solid \
+            knotifications kwindowsystem networkmanager-qt bluez-qt libkscreen pulseaudio-qt \
+            packagekit-qt6 layer-shell-qt flatpak pam libxcrypt dbus noto-fonts inter-font \
+            papirus-icon-theme desktop-file-utils procps-ng imagemagick
+      - uses: actions/checkout@v4
+      - name: Build the package
+        run: |
+          useradd -m builder
+          chown -R builder: "${GITHUB_WORKSPACE}"
+          runuser -u builder -- bash -c "cd packages/choutes-system-settings && PKGDEST=/tmp/pkg makepkg --nodeps --force --noconfirm" > /tmp/build.log 2>&1 \
+            || { grep -nE 'error|Error' /tmp/build.log | head -40; tail -40 /tmp/build.log; exit 1; }
+          ls -l /tmp/pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: choutes-system-settings
+          path: /tmp/pkg/choutes-system-settings-[0-9]*.pkg.tar.zst
+          retention-days: 7
+      - name: Screenshots
+        run: |
+          pacman -U --noconfirm --nodeps --nodeps --overwrite '*' /tmp/pkg/choutes-system-settings-[0-9]*.pkg.tar.zst
+          mkdir -p /tmp/shots && chmod 777 /tmp/shots
+          for page in apps/macos-support apps; do
+            name=$(basename "$page")
+            runuser -u builder -- env QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LANGUAGE=en \
+              CHOUTES_SETTINGS_SHOT=/tmp/shots/$name.png CHOUTES_SETTINGS_SHOT_DELAY=6000 \
+              dbus-run-session -- timeout 60 choutes-settings --page "$page" || true
+          done
+          for f in /tmp/shots/*.png; do echo "SHOT settings-$(basename "$f" .png) $(base64 -w0 "$f")"; done
+          test -s /tmp/shots/macos-support.png
+      - name: Tests
+        run: |
+          app=packages/choutes-system-settings/app
+          runuser -u builder -- cmake -S "$app" -B /tmp/test-build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON > /tmp/cmake.log
+          runuser -u builder -- cmake --build /tmp/test-build -- -k 0 > /tmp/tests.log 2>&1 || { echo "::warning::some test programs did not build"; grep -n 'error:' /tmp/tests.log | head -20; }
+          cd /tmp/test-build
+          # the whole suite, for the log; what this branch changes must pass
+          runuser -u builder -- dbus-run-session -- ctest -j4 --output-on-failure > /tmp/all.log 2>&1 || { echo "::warning::some tests failed, see the log"; grep -A60 'tests passed' /tmp/all.log; }
+          runuser -u builder -- dbus-run-session -- ctest --output-on-failure -R 'macos|installedapps|search_index|layout|storage$|po_languages|root_terms'
+
+  pc:
+    needs: [package, settings]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/pkg
+          merge-multiple: true
+      - name: Room and tools
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 imagemagick >/dev/null
+          sudo chmod 666 /dev/kvm
+      - name: Mac apps to install
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/files && cd /tmp/files
+          page=https://get.videolan.org/vlc/last/macosx/
+          for cpu in intel64 arm64; do
+            curl -fsSL -o "vlc-$cpu.dmg" "$page$(curl -fsSL $page | grep -oE "vlc-[0-9.]+-$cpu\.dmg" | sort -u | tail -1)"
+          done
+          mv vlc-intel64.dmg vlc.dmg
+          curl -fsSL -o localsend.dmg "$(gh api repos/localsend/localsend/releases/latest --jq '[.assets[].browser_download_url | select(endswith(".dmg"))][0]')"
+          ls -l
+      - name: Disk of the test PC
+        run: |
+          docker run --rm --privileged -v "$PWD:/src:ro" -v /tmp/image:/out -v /tmp/pkg:/pkg:ro -v /tmp/files:/files:ro archlinux:latest \
+            bash /src/scripts/macos-support-test/make-image.sh /src /out /pkg /files
+          sudo chown -R "$USER" /tmp/image
+      - name: Run it
+        run: python3 scripts/macos-support-test/run-vm.py /tmp/image /tmp/shots
+      - name: Pictures
+        if: ${{ !cancelled() }}
+        run: |
+          for f in /tmp/shots/*.png; do
+            convert "$f" -resize '1100x>' -quality 75 /tmp/s.jpg && echo "SHOT pc-$(basename "$f" .png) $(base64 -w0 /tmp/s.jpg)"
+          done
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: macos-support-pictures
+          path: /tmp/shots
+          retention-days: 14

@@ -37,13 +37,13 @@ source=("${_name}-macho.tar.xz::${archives_from}${_name}-macho.tar.xz"
         "https://ffmpeg.org/releases/ffmpeg-${_ffmpeg}.tar.xz"
         'choutes-macos-open.desktop' 'COPYRIGHT' 'THIRD-PARTY-NOTICES.md' 'SOURCE')
 noextract=("${_name}-macho.tar.xz" "${_name}-host-x86_64.tar.xz")
-sha256sums=('SKIP'
-            'SKIP'
-            'SKIP'
-            'SKIP'
-            'SKIP'
-            'SKIP'
-            'SKIP')
+sha256sums=('8389cea7a63b18a249f7f3b57e357aa6c2190f2abee3828cb86d0e5a4fe629c7'
+            '2b3402ead0dc3d12dd3ed7bcd45d225de230476f2b3142f59bd76e900c46bfbf'
+            '8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac'
+            '4ed8828573754073b45009079fa9d6fa13ddb4b5b051e3df8b5f4de9ce40d7ff'
+            'a022949b6da1a3dde270c65711b7e8be301b7ac824fba323679fcd8d6b2c9082'
+            '7f4b299ec5ac737bdda92f4af419750161ce2d45a1f5349b81057d6bab1f210b'
+            '529d5589064317e099f071490651f9aa20075538ce6568092fd9cbeab5823974')
 
 build() {
   cd "ffmpeg-${_ffmpeg}"
@@ -60,9 +60,9 @@ package() {
     bsdtar -xf "${archive}" -C "${pkgdir}" --no-same-owner opt/darling
   done
   [[ -x "${pkgdir}/opt/darling/bin/darlingserver" ]]
-  # It runs in a user namespace of the person who opens the app and gets no rights of root
-  chmod 755 "${pkgdir}/opt/darling/bin/darling"
-  [[ -z "$(find "${pkgdir}" -perm /6000 -print -quit)" ]] || { error 'a program would run as another user'; return 1; }
+  # It runs in a user namespace of the person who opens the app and gets no rights of root.
+  # The Mac side marks programs such as sudo and login that way too: they keep none of it
+  find "${pkgdir}" -perm /6000 -exec chmod ug-s {} +
 
   make -C "ffmpeg-${_ffmpeg}" DESTDIR="${pkgdir}" install-libs
   rm -rf "${pkgdir}/opt/darling/lib/ffmpeg/pkgconfig"
