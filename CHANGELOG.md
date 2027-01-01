@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### ChoutesOS, 1 January 2027
+
+- `choutes-system-settings` 2027.01.01 (Stable): Settings > Updates shows Restart now only while a downloaded system update waits for the restart. After the restart has installed it, the page no longer asks for another restart. Updates that are not downloaded yet show Download and install. This version also brings the Settings tested in Beta since 26 December: own pages for Drivers, Restore points, Secure Boot and Kernel, the update check in the background every 6 hours with a notification, and the ChoutesOS themes and pointers only.
+
 ### ChoutesOS, 26 December 2026
 
 - `choutes-terminal` 1.0.0: Terminal, the ChoutesOS terminal, takes the place of Konsole. It has its own name, icon and look in the ChoutesOS colours, and opens with Ctrl+Alt+T and from Start. Its windows are see-through with blur, and they turn solid at once when the Rust-glass effect switch in Settings is off. About shows the version of Terminal. Konsole is replaced when the update installs, and its keyboard shortcut, taskbar and Start pins and the chosen default terminal move to Terminal by themselves. Terminal is based on Konsole 26.12.0 (GPL-2.0-or-later), and About keeps that credit.

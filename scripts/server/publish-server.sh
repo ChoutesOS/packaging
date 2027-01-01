@@ -9,6 +9,10 @@
 #                                         and add them to Beta
 #   publish-server.sh stable name ...     move the versions that Beta lists to Stable, as they were
 #                                         signed for Beta (nothing is rebuilt or signed again)
+#   publish-server.sh stable-build folder ...
+#                                         build the named package folders, sign them and add them
+#                                         to Stable only (Beta is not changed), for a fix that
+#                                         Stable gets under a new version while Beta waits
 #
 # DRY_RUN=1 (the default) does everything except the upload to R2.
 #
@@ -34,8 +38,11 @@ stem() { local b="${1%.pkg.tar.zst}"; echo "${b%-*}"; }   # name-version-release
 
 CHANNEL="${1:-}"
 shift || true
-[[ "${CHANNEL}" == beta || "${CHANNEL}" == stable ]] || die "usage: publish-server.sh beta|stable [names]"
-[[ "${CHANNEL}" == beta || $# -gt 0 ]] || die "name the packages whose Beta version moves to Stable"
+BUILD=0
+[[ "${CHANNEL}" != beta ]] || BUILD=1
+if [[ "${CHANNEL}" == stable-build ]]; then CHANNEL=stable; BUILD=1; fi
+[[ "${CHANNEL}" == beta || "${CHANNEL}" == stable ]] || die "usage: publish-server.sh beta|stable|stable-build [names]"
+[[ "${CHANNEL}" == beta || $# -gt 0 ]] || die "name the packages for Stable"
 for n in "$@"; do [[ "${n}" =~ ^[a-z0-9][a-z0-9.+_-]*$ ]] || die "not a package name: ${n}"; done
 for t in gpg rclone bsdtar podman flock sha256sum cmp; do
   command -v "${t}" >/dev/null || die "${t} is not installed on the runner"
@@ -117,8 +124,8 @@ fetch_db beta "${WORK}/beta"
 seed_files "${WORK}/stable"
 seed_files "${WORK}/beta"
 built=(); names=()
-if [[ "${CHANNEL}" == beta ]]; then
-  BASE="${WORK}/beta"
+if [[ "${BUILD}" == 1 ]]; then
+  BASE="${WORK}/${CHANNEL}"
 
   folders=("$@")
   if (( ${#folders[@]} == 0 )); then
@@ -137,7 +144,7 @@ if [[ "${CHANNEL}" == beta ]]; then
   echo "==> Building ${folders[*]}"
   podman run --rm --pull=newer \
     -v "${ROOT}:/src:ro" -v "${WORK}/out:/out" \
-    -v "${WORK}/stable:/db/stable:ro" -v "${BASE}:/db/beta:ro" \
+    -v "${WORK}/stable:/db/stable:ro" -v "${WORK}/beta:/db/beta:ro" \
     "${IMAGE}" bash /src/scripts/server/build-in-container.sh "${folders[@]}"
 
   echo "==> Checking the packages"
@@ -230,7 +237,7 @@ fi
 DEST="${BUCKET}/${DB_DIR[$CHANNEL]}"
 echo "==> Uploading to ${DEST}"
 # Packages first, then the database, its signatures last, so the database never lists a missing file.
-if [[ "${CHANNEL}" == beta ]]; then
+if [[ "${BUILD}" == 1 ]]; then
   for p in "${built[@]}"; do
     rclone copyto --immutable "${p}" "${BUCKET}/${POOL}/$(basename "${p}")"
     rclone copyto --immutable "${p}.sig" "${BUCKET}/${POOL}/$(basename "${p}").sig"
@@ -256,7 +263,7 @@ for p in "${built[@]}"; do
   b="$(basename "${p}")"
   grep -qxF "$(stem "${b}")/" <<<"${entries}" || die "the database on R2 has no ${b}"
   printf '%s\n' "${b}" >>"${check}/list"
-  [[ "${CHANNEL}" != beta ]] || printf '%s.sig\n' "${b}" >>"${check}/list"
+  [[ "${BUILD}" != 1 ]] || printf '%s.sig\n' "${b}" >>"${check}/list"
 done
 rclone check --one-way --files-from "${check}/list" "${WORK}/out" "${BUCKET}/${POOL}" \
   || die "package files on R2 differ from the ones built here"
