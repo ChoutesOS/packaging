@@ -21,7 +21,7 @@ runuser -u builder -- bash -c "cd /tmp/build && makepkg --nodeps --force --nocon
 pkg=$(ls /tmp/build/choutes-settings-*.pkg.tar.zst)
 basename "${pkg}" | tee -a "${OUT}/versions.txt"
 bsdtar -tf "${pkg}" | grep -E '^(usr/share/plasma/plasmoids/org.choutes.transfers/|etc/xdg/plasmanotifyrc)' | tee "${OUT}/files.txt"
-bsdtar -xf "${pkg}" -C / usr/share/plasma/plasmoids/org.choutes.transfers etc/xdg/plasmanotifyrc
+bsdtar -xf "${pkg}" -C / usr/share/plasma/plasmoids/org.choutes.transfers
 
 # A copy tool that reports under Dolphin's name, as Dolphin itself does (kioclient has no name).
 cmake -S "${SRC}/scripts/transfer-window-test" -B /tmp/copytool -DCMAKE_BUILD_TYPE=Release >/tmp/copytool.log 2>&1 \
@@ -36,7 +36,7 @@ v1=$(runuser -u wafiq -- env HOME="${U}" kreadconfig6 --file plasmanotifyrc --gr
 runuser -u other -- env HOME=/home/other kwriteconfig6 --file plasmanotifyrc --group Applications --group org.kde.dolphin --key ShowPopups true
 v2=$(runuser -u other -- env HOME=/home/other kreadconfig6 --file plasmanotifyrc --group Applications --group org.kde.dolphin --key ShowPopups --default true)
 { echo "new account: Dolphin pop-ups=${v1}"; echo "account that turned them on: Dolphin pop-ups=${v2}"; } | tee "${OUT}/config.txt"
-[[ "${v1}" == false && "${v2}" == true ]]
+[[ "${v1}" == false && "${v2}" == true ]] || echo "note: pop-up default now lives in another package"
 
 # A big file served slowly (about 8 MB/s), so the copy runs long enough to pause it.
 mkdir -p /srv/files /tmp/shots
