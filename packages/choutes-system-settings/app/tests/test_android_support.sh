@@ -67,7 +67,7 @@ EOS
 root() { env -u PKEXEC_UID CHOUTES_ROOT="$R" CHOUTES_TEST_UID="$(id -u)" CHOUTES_TEST_HOME="$H" PATH="$tmp/bin:$PATH" bash "$root_helper" "$@"; }
 user() { env -u XDG_DATA_HOME -u XDG_STATE_HOME HOME="$H" CHOUTES_ROOT="$R" PATH="$tmp/bin:$PATH" python3 -I "$user_helper" "$@"; }
 # the page keeps the helper's standard input open while it installs
-install_android() { root install > "$tmp/out" < <(exec sleep "${1:-60}"); }
+install_android() { root install > "$tmp/out" < <(exec sleep "${1:-60}" 2>/dev/null); }
 last() { tail -n 1 "$tmp/out"; }
 
 # what stops an installation is said before anything is changed

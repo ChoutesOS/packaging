@@ -33,6 +33,7 @@ pacman -r "${R}" -Q linux-choutes kwin systemd ufw
 
 echo "== Settings and its helpers"
 if [[ -n "${PKGS}" ]]; then
+  mkdir -p /tmp/none
   pacman -r "${R}" --cachedir /tmp/none -Udd --noconfirm --overwrite '*' "${PKGS}"/choutes-system-settings-[0-9]*.pkg.tar.zst | tail -2
 fi
 install -Dm755 -t "${R}/usr/libexec/choutes-settings/" "${APP}/data/libexec/android" "${APP}/data/libexec/android-support"
