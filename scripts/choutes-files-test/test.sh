@@ -60,18 +60,19 @@ fi 2>&1 | tee "${OUT}/vcs-check.txt"
 
 # ChoutesOS colours, icons and logo, from the packages users have.
 REL=https://packages.choutes.com/x86_64
-curl -fsSL --retry 3 -L "${REL}/choutes.db" -o /tmp/choutes.db
+UA="pacman/7.0.0 (Linux x86_64) libalpm/15.0.0"   # the mirror serves package managers
+curl -fsSL --retry 3 -L -A "${UA}" "${REL}/choutes.db" -o /tmp/choutes.db
 mkdir -p /tmp/db && bsdtar -xf /tmp/choutes.db -C /tmp/db
 for p in choutes-plasma-theme choutes-branding; do
   f=$(grep -A1 -x '%FILENAME%' /tmp/db/${p}-[0-9]*/desc | tail -1)
   echo "using ${f}" | tee -a "${OUT}/versions.txt"
-  curl -fsSL --retry 3 -L "${REL}/${f}" -o "/tmp/${f}"
+  curl -fsSL --retry 3 -L -A "${UA}" "${REL}/${f}" -o "/tmp/${f}"
   bsdtar -xf "/tmp/${f}" -C / usr/share/icons usr/share/color-schemes 2>/dev/null || bsdtar -xf "/tmp/${f}" -C / usr/share/icons
 done
 # The ChoutesOS window decoration (choutes-decoration), with the settings of this repository.
 f=$(grep -A1 -x '%FILENAME%' /tmp/db/choutes-decoration-[0-9]*/desc | tail -1)
 echo "using ${f}" | tee -a "${OUT}/versions.txt"
-curl -fsSL --retry 3 -L "${REL}/${f}" -o "/tmp/${f}"
+curl -fsSL --retry 3 -L -A "${UA}" "${REL}/${f}" -o "/tmp/${f}"
 bsdtar -xf "/tmp/${f}" -C / usr etc
 install -Dm644 "${SRC}/packages/choutes-decoration/klassyrc" /etc/xdg/klassy/klassyrc
 ls /usr/share/icons | tee "${OUT}/icon-themes.txt"
