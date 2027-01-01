@@ -145,37 +145,8 @@ Window {
         }
     }
 
-    component Button: Rectangle {
-        id: btn
-        property string label
-        property bool primary: false
-        property bool active: true
-        signal activated()
-        width: btnText.implicitWidth + 48
-        height: 38
-        radius: height / 2
-        opacity: active ? 1 : 0.45
-        transform: Scale {
-            origin.x: btn.width / 2; origin.y: btn.height / 2
-            xScale: tap.pressed ? 1.05 : 1; yScale: tap.pressed ? 0.9 : 1
-            Behavior on xScale { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.28 : 1; epsilon: 0.002 } }
-            Behavior on yScale { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.28 : 1; epsilon: 0.002 } }
-        }
-        color: primary ? (hover.hovered ? "#A475FA" : root.accent) : (hover.hovered ? root.cardHover : root.card)
-        border.width: 1
-        border.color: primary ? Qt.lighter(root.accent, 1.25) : root.line
-        Text {
-            id: btnText
-            anchors.centerIn: parent
-            text: btn.label
-            color: root.text
-            font.family: "Inter"
-            font.pixelSize: 15
-            font.weight: Font.DemiBold
-        }
-        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-        TapHandler { id: tap; enabled: btn.active; onTapped: btn.activated() }
-    }
+    // the buttons of every ChoutesOS app (ChoutesButton.qml, as in Software)
+    component Button: ChoutesButton {}
 
     // One pane of glass, split in two: a picture on the left, the step on the right.
     Rectangle {
@@ -211,7 +182,21 @@ Window {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             width: Math.round(parent.width * 0.42)
-            color: "#0AFFFFFF"
+            color: "transparent"
+            // the tint of the picture side, rounded on the left like the card (clip: true of the
+            // card cuts to its square box only, not to its corners)
+            Item {
+                anchors.fill: parent
+                anchors.margins: 1
+                anchors.rightMargin: 0
+                clip: true
+                Rectangle {
+                    width: parent.width + card.radius
+                    height: parent.height
+                    radius: Math.max(0, card.radius - 1)
+                    color: "#0AFFFFFF"
+                }
+            }
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: root.line }
 
             Item {
@@ -377,7 +362,7 @@ Window {
                         text: [qsTr("Welcome to the new ChoutesOS"),
                                qsTr("What do you want to do with this computer?"),
                                qsTr("Choose your look"),
-                               qsTr("Please wait, we are setting things up for you"),
+                               qsTr("Please wait, your computer is being set up"),
                                root.failed ? qsTr("Not everything could be set up") : qsTr("All set")][root.page]
                         color: root.text
                         font.family: "Inter Display"

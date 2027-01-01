@@ -44,7 +44,7 @@ Window {
             { label: qsTr("Kernel"), glyph: "kernel", target: kernelCard },
             { label: qsTr("Report a problem"), glyph: "help", target: reportCard },
             { label: qsTr("New in ChoutesOS"), glyph: "package", target: notesHeader },
-            { label: qsTr("Everything updated"), glyph: "layers", target: othersCard }
+            { label: qsTr("Everything updated"), glyph: "refresh", target: othersCard }
         ]
 
         Column {
@@ -248,7 +248,7 @@ Window {
                         spacing: 4
                         Text {
                             width: parent.width
-                            text: qsTr("Found a bug? We would love to hear about it.")
+                            text: qsTr("Found a bug? I would love to hear about it.")
                             color: theme.c.text
                             font.family: "Inter"
                             font.pixelSize: 15
@@ -257,7 +257,7 @@ Window {
                         }
                         Text {
                             width: parent.width
-                            text: qsTr("Every report helps us make ChoutesOS better. Please tell us on Discord or GitHub.")
+                            text: qsTr("Every report helps me make ChoutesOS better. Please tell me on Discord or GitHub.")
                             color: theme.c.textMuted
                             font.family: "Inter"
                             font.pixelSize: 13

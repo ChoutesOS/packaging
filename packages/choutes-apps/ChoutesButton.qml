@@ -1,8 +1,8 @@
 /*
-    Button of the ChoutesOS applications since 5.5.14: a capsule of rust-glass glass. The main
-    button is lit ChoutesOS purple, the others clear glass with a rim of light. Pressed, it
-    squashes like a drop and springs back; a light follows the pointer over it. "glyph" names
-    a ChoutesOS line icon (ChoutesGlyph.qml).
+    Button of the ChoutesOS applications, the same as Software's (software/ui/Button.qml): a
+    rounded rectangle with small corners. The main button is the accent colour with a lit top
+    edge, the others a quiet fill with a 1 px edge and a darker bottom line. "glyph" names a
+    ChoutesOS line icon (ChoutesGlyph.qml).
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 import QtQuick
@@ -19,48 +19,38 @@ Rectangle {
     property real ringValue: -1
     signal activated()
 
-    implicitWidth: Math.max(compact ? 64 : 92, row.implicitWidth + (compact ? 24 : 34))
-    implicitHeight: compact ? 30 : 36
+    implicitWidth: Math.max(compact ? 64 : 80, row.implicitWidth + (compact ? 24 : 32))
+    implicitHeight: compact ? 28 : 32
     width: implicitWidth
     height: implicitHeight
-    radius: theme.windows10 ? 0 : height / 2
+    radius: theme.windows10 ? 0 : 6
     opacity: active || ring ? 1 : 0.45
     color: btn.primary
            ? (area.pressed ? theme.c.accentPressed : area.containsMouse && btn.active ? theme.c.accentHover : theme.c.accent)
            : (area.pressed ? theme.c.btnPressed : area.containsMouse && btn.active ? theme.c.btnHover : theme.c.btnBg)
-    border.width: 1
-    border.color: btn.primary ? Qt.lighter(theme.c.accent, 1.25) : theme.c.btnBorder
-    // rust-glass: a drop pressed flat grows wider and lower, then springs back.
-    transform: Scale {
-        origin.x: btn.width / 2
-        origin.y: btn.height / 2
-        xScale: area.pressed ? 1.05 : 1
-        yScale: area.pressed ? 0.9 : 1
-        Behavior on xScale { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.28 : 1; epsilon: 0.002 } }
-        Behavior on yScale { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.28 : 1; epsilon: 0.002 } }
-    }
+    border.width: btn.primary ? 0 : 1
+    border.color: theme.c.btnBorder
 
     Behavior on color { ColorAnimation { duration: 167; easing.type: Easing.OutQuint } }
     Behavior on opacity { NumberAnimation { duration: 167 } }
 
-    // The lit glass of the main button: brighter at the top, as light falls from above.
-    Rectangle {
-        anchors.fill: parent
-        radius: btn.radius
-        visible: btn.primary
-        gradient: Gradient {
-            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.22) }
-            GradientStop { position: 0.55; color: Qt.rgba(1, 1, 1, 0.02) }
-            GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.08) }
+    // The elevation edge, as in Software: a lit top line on the main button, a darker
+    // bottom line on the others.
+    Item {
+        width: parent.width
+        height: 1
+        y: btn.primary ? 0 : parent.height - 1
+        clip: true
+        visible: btn.active && !area.pressed
+        Rectangle {
+            width: parent.width
+            height: Math.max(2, btn.radius * 2)
+            y: btn.primary ? 0 : 1 - height
+            radius: btn.radius
+            color: "transparent"
+            border.width: 1
+            border.color: btn.primary ? "#1fffffff" : Qt.rgba(0, 0, 0, 0.35)
         }
-    }
-
-    ChoutesSheen {
-        radius: btn.radius
-        hovered: area.containsMouse && btn.active
-        pointerX: area.mouseX
-        pointerY: area.mouseY
-        rim: true
     }
     Row {
         id: row
@@ -89,8 +79,8 @@ Rectangle {
             text: btn.label
             color: btn.primary ? theme.c.onAccent : theme.c.text
             font.family: "Inter"
-            font.pixelSize: btn.compact ? 12 : 13
-            font.weight: btn.primary ? Font.DemiBold : Font.Medium
+            font.pointSize: btn.compact ? 9 : 10
+            font.weight: Font.Normal
         }
     }
     MouseArea {

@@ -4468,14 +4468,17 @@ class Store:
         return sorted(found, key=lambda c: c["name"].lower())
 
 
+def sample_icon(name):
+    """The icon of the icon theme when one is installed, so the pictures of the check look real."""
+    found = [d + name + ".svg" for d in ("/usr/share/icons/Papirus/64x64/apps/", "/usr/share/icons/hicolor/scalable/apps/")
+             if os.path.isfile(d + name + ".svg")]
+    return "file://" + found[0] if found else ""
+
+
 def sample_catalog():
     """Applications for the package check (--selftest), without network or catalogues."""
     shot = "file:///usr/share/choutes/setup-background.jpg"
-    def icon(name):
-        # the icon of the icon theme when one is installed, so the pictures of the check look real
-        found = [d + name + ".svg" for d in ("/usr/share/icons/Papirus/64x64/apps/", "/usr/share/icons/hicolor/scalable/apps/")
-                 if os.path.isfile(d + name + ".svg")]
-        return "file://" + found[0] if found else ""
+    icon = sample_icon
     names = {"com.spotify.Client": "spotify", "com.obsproject.Studio": "com.obsproject.Studio",
              "com.heroicgameslauncher.hgl": "heroic", "net.lutris.Lutris": "lutris", "org.gimp.GIMP": "gimp",
              "org.libreoffice.LibreOffice": "libreoffice-main", "org.videolan.VLC": "vlc", "Steam": "steam",
@@ -8372,7 +8375,7 @@ def main():
                                      "blocker": "", "enroll_password": "fixed"}
                 backend._extraLoaded("secureBoot", json.dumps(backend._sbSample))
                 backend._appImageSample = [{"id": "krita", "name": "Krita", "summary": "Digital painting",
-                                            "icon": "", "path": str(Path.home() / "Applications/krita-5.2.AppImage"),
+                                            "icon": sample_icon("krita"), "path": str(Path.home() / "Applications/krita-5.2.AppImage"),
                                             "size": 312_000_000}]
                 backend.loadStore(sample=True)
                 backend.useState({"updates": SAMPLE_UPDATES, "checked_at": time.time()})
