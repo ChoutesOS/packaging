@@ -131,6 +131,7 @@ PageScaffold {
         case "lock_busy": return i18nc("@info", "Another package operation is still running. Try again in a moment.")
         case "rollback_unavailable": return i18nc("@info", "No pre-update restore point is available to roll back to.")
         case "rollback_failed": return i18nc("@info", "Couldn't prepare the system rollback. Your current system was not changed.")
+        case "check-stopped": return i18nc("@info", "The last check for updates stopped before it finished. Try again.")
         case "check-no-start":
         case "check-failed": return i18nc("@info", "We couldn't start checking for updates. Try again in a moment.")
         default: return i18nc("@info", "Something went wrong. We'll try again later.")

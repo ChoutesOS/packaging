@@ -196,8 +196,14 @@ public:
     // a press whose check never shows up in the state file gives up then
     static constexpr int CheckStartTimeout = 90000; // ms
     static constexpr int CheckPoll = 1000;          // ms, while a press waits
+    // A check that still says "checking" after this long, or whose helper is
+    // gone, stopped without a result (Settings closed at sign-out or shutdown
+    // cut it): the page shows the error with Try again instead of "checking".
+    static constexpr qint64 CheckStaleSeconds = 25 * 60;
+    static constexpr int CheckWatch = 30000;        // ms, while a check runs
     // for the tests
     void setCheckStartTimeout(int ms) { m_checkStartTimeout = ms; }
+    void setCheckStaleSeconds(qint64 s) { m_checkStaleSeconds = s; }
 
 Q_SIGNALS:
     void changed();
@@ -298,4 +304,9 @@ private:
     QTimer m_checkPoll;
     QTimer m_checkStart;
     int m_checkStartTimeout = CheckStartTimeout;
+    QTimer m_checkWatch;
+    qint64 m_checkStaleSeconds = CheckStaleSeconds;
+    qint64 m_checkPid = 0;
+    qint64 m_checkStarted = 0;  // seconds; 0 in a file from before this was written
+    bool checkIsStale() const;
 };
