@@ -12595,3 +12595,7 @@ msgstr "Sakk"
 
 msgid "Install the Mac app in this file"
 msgstr "A fájlban lévő Mac-alkalmazás telepítése"
+
+msgctxt "@info"
+msgid "An open Mac app can use more than 1 GB of memory. On a PC with little memory, open one at a time."
+msgstr "Egy megnyitott Mac-alkalmazás több mint 1 GB memóriát is használhat. Kevés memóriával rendelkező PC-n egyszerre csak egyet nyisson meg."

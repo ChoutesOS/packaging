@@ -12572,3 +12572,7 @@ msgstr "Schach"
 
 msgid "Install the Mac app in this file"
 msgstr "Die Mac-App in dieser Datei installieren"
+
+msgctxt "@info"
+msgid "An open Mac app can use more than 1 GB of memory. On a PC with little memory, open one at a time."
+msgstr "Eine geöffnete Mac-App kann mehr als 1 GB Arbeitsspeicher belegen. Öffnen Sie auf einem PC mit wenig Arbeitsspeicher immer nur eine."

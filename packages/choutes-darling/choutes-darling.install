@@ -1,5 +1,8 @@
 # Mac apps still open would go on with files that are being replaced or removed
 _close_mac_apps() {
+  pgrep -x darlingserver >/dev/null || return 0
+  # for Settings: these apps did not close by themselves
+  touch /run/choutes-darling.closed
   pkill -x darlingserver || return 0
   local i
   for i in 1 2 3 4 5 6 7 8 9 10; do

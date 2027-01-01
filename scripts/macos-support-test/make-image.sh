@@ -24,7 +24,7 @@ pacman -Syu --noconfirm --needed arch-install-scripts e2fsprogs >/dev/null
 
 mapfile -t deps < <(bash -c "source '${SRC}/packages/choutes-system-settings/PKGBUILD'; printf '%s\n' \"\${depends[@]}\"")
 packages=(base linux-choutes sudo polkit kwin xorg-xwayland plasma-integration breeze-icons noto-fonts mesa vulkan-swrast
-          pipewire-pulse wireplumber kdialog desktop-file-utils "${deps[@]}")
+          pipewire-pulse wireplumber kdialog desktop-file-utils choutes-plasma-theme "${deps[@]}")
 echo "== packages"
 pacstrap -c -G "${R}" "${packages[@]}" > /tmp/pacstrap.log 2>&1 || { tail -40 /tmp/pacstrap.log; exit 1; }
 cp -a /etc/pacman.conf /etc/pacman.d "${R}/etc/"
@@ -74,7 +74,6 @@ if [[ "$(tty)" == /dev/tty1 && ! -e /tmp/started ]]; then
 fi
 PROFILE
 install -d -o 1000 -g 1000 "${R}/home/tester/.config"
-printf '[Icons]\nTheme=breeze-dark\n[General]\nColorScheme=BreezeDark\n' > "${R}/home/tester/.config/kdeglobals"
 chown -R 1000:1000 "${R}/home/tester"
 
 cp "$(ls -d "${R}"/usr/lib/modules/*/vmlinuz | head -1)" "${OUT}/vmlinuz"

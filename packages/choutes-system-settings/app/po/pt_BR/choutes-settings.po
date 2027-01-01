@@ -12572,3 +12572,7 @@ msgstr "Xadrez"
 
 msgid "Install the Mac app in this file"
 msgstr "Instalar o aplicativo do Mac que está neste arquivo"
+
+msgctxt "@info"
+msgid "An open Mac app can use more than 1 GB of memory. On a PC with little memory, open one at a time."
+msgstr "Um app de Mac aberto pode usar mais de 1 GB de memória. Em um PC com pouca memória, abra um de cada vez."

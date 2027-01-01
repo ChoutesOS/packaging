@@ -222,7 +222,7 @@ PageScaffold {
     SectionHeader { text: i18nc("@title:group", "What to expect") }
     Expander {
         searchId: "macos-works"
-        iconName: "dialog-ok"
+        iconName: "org.choutes.settings-status-ok"
         title: i18nc("@title", "What works")
         description: i18nc("@info", "Small and simple apps, mostly")
         ExpanderRow {
@@ -233,10 +233,14 @@ PageScaffold {
             title: i18nc("@title", "Apps made for Intel Macs")
             description: i18nc("@info", "Files named Intel, x64 or Universal.")
         }
+        ExpanderRow {
+            title: i18nc("@title", "Memory")
+            description: i18nc("@info", "An open Mac app can use more than 1 GB of memory. On a PC with little memory, open one at a time.")
+        }
     }
     Expander {
         searchId: "macos-doesnt-work"
-        iconName: "dialog-cancel"
+        iconName: "org.choutes.settings-status-error"
         title: i18nc("@title", "What doesn't work yet")
         description: i18nc("@info", "Most big apps")
         ExpanderRow {

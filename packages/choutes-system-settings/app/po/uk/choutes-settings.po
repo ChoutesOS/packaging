@@ -12645,3 +12645,7 @@ msgstr "Шахи"
 
 msgid "Install the Mac app in this file"
 msgstr "Установити програму для Mac із цього файлу"
+
+msgctxt "@info"
+msgid "An open Mac app can use more than 1 GB of memory. On a PC with little memory, open one at a time."
+msgstr "Відкрита програма Mac може займати понад 1 ГБ пам'яті. Якщо на комп'ютері мало пам'яті, відкривайте їх по одній."

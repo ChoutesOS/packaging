@@ -27,7 +27,7 @@ sudo tail -5 /var/log/choutes-macos-support.log
 page_at; shot page-installed
 
 say "Chess"
-"$H/macos" demo & sleep 45; shot chess
+"$H/macos" demo > /tmp/chess1 & sleep 45; shot chess
 memory; "$H/macos" info
 check "Chess is open" pgrep -x darlingserver
 seconds "$H/macos" stop; sleep 2
@@ -61,10 +61,11 @@ seconds "$H/macos" remove "$(id_of LocalSend)"; check "LocalSend is deleted" [ !
 check "its menu entry is gone" bash -c '! grep -lq "^Name=LocalSend" ~/.local/share/applications/*.desktop'
 
 say "remove, with Chess open"
-"$H/macos" demo & sleep 20
+"$H/macos" demo > /tmp/chess2 & chess=$!; sleep 15
 du -sh ~/.darling /opt/darling
 seconds sudo "$H/macos-support" remove; check "macOS Support is removed" [ $? -eq 0 ]
 sudo tail -5 /var/log/choutes-macos-support.log
+wait $chess; cat /tmp/chess2; check "closing Chess that way is not called a crash" [ ! -s /tmp/chess2 ]
 sleep 2; check "nothing of it still runs" bash -c '! pgrep -x darlingserver'
 check "the package is gone" bash -c '! pacman -Qq choutes-darling 2>/dev/null && [ ! -e /opt/darling ]'
 "$H/macos" purge; check "the Mac files are deleted" [ ! -e ~/.darling ]

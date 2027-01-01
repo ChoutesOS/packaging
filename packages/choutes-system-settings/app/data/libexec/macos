@@ -41,6 +41,9 @@ MENU = DATA / "applications"
 ICONS = DATA / "choutes/macos-icons"
 LOG = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "choutes/macos-support.log"
 SELF = "/usr/libexec/choutes-settings/macos"
+# touched when the Mac apps are closed on purpose: by "stop", and by the package when it is
+# updated or removed
+CLOSED = (LOG.with_name("macos-support.closed"), Path(ROOT + "/run/choutes-darling.closed"))
 # where a Mac sees the files of this PC
 HOST = "/Volumes/SystemRoot"
 RUNS_HERE = {"x86_64", "x86_64h", "i386"}
@@ -345,6 +348,14 @@ def install(name):
             print("app:" + app["name"], flush=True)
 
 
+def closed_since(moment):
+    for mark in CLOSED:
+        with contextlib.suppress(OSError):
+            if mark.stat().st_mtime >= moment:
+                return True
+    return False
+
+
 def run(bundle):
     """Opens an app and waits for it: one that ends at once with an error did not work."""
     ready()
@@ -352,13 +363,13 @@ def run(bundle):
     program = facts.get("executable")
     if facts.get("error") or not program:
         raise Problem("file")
-    began = time.monotonic()
+    began, moment = time.monotonic(), time.time()
     with open(LOG, "ab") as log:
         log.write(("$ darling exec %s\n" % program).encode(errors="surrogateescape"))
         log.flush()
         code = subprocess.run([DARLING + "darling", "exec", program], env=environment(), stdin=subprocess.DEVNULL,
                               stdout=log, stderr=log, cwd=HOME, check=False).returncode
-    if code != 0 and time.monotonic() - began < 30:
+    if code != 0 and time.monotonic() - began < 30 and not closed_since(moment):
         raise Problem("crash")
 
 
@@ -426,6 +437,8 @@ def main(argv):
         sync()
     elif command == "stop" and not given:
         if running():
+            LOG.parent.mkdir(parents=True, exist_ok=True)
+            CLOSED[0].touch()
             darling("shutdown", limit=60)
     elif command in ("purge", "tidy") and not given:
         for app in entries():

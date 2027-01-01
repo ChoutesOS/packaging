@@ -12639,3 +12639,7 @@ msgstr "Шахматы"
 
 msgid "Install the Mac app in this file"
 msgstr "Установить приложение для Mac из этого файла"
+
+msgctxt "@info"
+msgid "An open Mac app can use more than 1 GB of memory. On a PC with little memory, open one at a time."
+msgstr "Открытое приложение Mac может занимать больше 1 ГБ памяти. Если на компьютере мало памяти, открывайте их по одному."

@@ -58,7 +58,9 @@ case "$1 ${2:-}" in
 "prefix detect") [ -d "$H/.darling" ] ;;
 "prefix create") mkdir -p "$H/.darling/Applications" "$H/.darling.workdir/work"; echo '{}' > "$H/.darling/.darling-prefix"; chmod 000 "$H/.darling.workdir/work" ;;
 "shutdown ") rm -f "$tmp/running" ;;
-"exec "*) touch "$tmp/running"; [ ! -e "$tmp/crash" ] ;;
+"exec "*) touch "$tmp/running"
+    [ -e "$tmp/stays" ] && while [ -e "$tmp/running" ]; do sleep 0.1; done
+    [ ! -e "$tmp/crash" ] ;;
 "shell /usr/bin/hdiutil")
     if [ "$3" = attach ]; then
         image=$(there "$4"); [ -d "$image.contents" ] || exit 1
@@ -154,7 +156,18 @@ check 'user info | grep -q "\"running\": true"' "an open app was not said"
 touch "$tmp/crash"; check '[ "$(user launch "$id")" = error:crash ]' "an app that closed at once was not said"
 check '[ ! -e "$tmp/notice" ]' "the page needs no notification"
 check '[ "$(LANGUAGE=en user menu "$id")" = error:crash ] && grep -qx "My App closed right away" "$tmp/notice"' "no notification for an app from the menu"
-rm "$tmp/crash"
+# closed on purpose, by the page or by removing the package: that is no crash
+rm -f "$tmp/notice" "$tmp/running"; touch "$tmp/stays"; mkdir -p "$R/run"
+closing() {
+    user menu "$id" > "$tmp/out" & local app=$!
+    for _ in $(seq 100); do [ -e "$tmp/running" ] && break; sleep 0.1; done
+    "$@"; wait "$app"
+}
+package_closes() { touch "$R/run/choutes-darling.closed"; rm "$tmp/running"; }
+closing user stop; check '[ ! -s "$tmp/out" ] && [ ! -e "$tmp/notice" ]' "an app closed by the page was said to have crashed"
+closing package_closes; check '[ ! -s "$tmp/out" ] && [ ! -e "$tmp/notice" ]' "an app closed by the removal was said to have crashed"
+rm "$tmp/stays"; sleep 0.1; check '[ "$(user launch "$id")" = error:crash ]' "a crash after that was not said"
+rm "$tmp/crash"; touch "$tmp/running"
 check '[ "$(user launch ../../x)" = error:missing ]' "a wrong app was opened"
 check 'user stop && [ ! -e "$tmp/running" ]' "the Mac apps were not closed"
 check 'user remove "$id" && [ ! -e "$H/.darling/Applications/My App.app" ] && [ ! -e "$entry" ]' "the app was not deleted"
