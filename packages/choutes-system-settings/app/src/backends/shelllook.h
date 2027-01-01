@@ -33,7 +33,8 @@ public:
     bool busy() const { return m_busy; }
     bool windows10() const { return false; }
 
-    // the lines of "taskbar-style --list" (id TAB name TAB description)
+    // the lines of "taskbar-style --list" (id TAB name TAB description), only the three styles
+    // of ChoutesOS (islands, horizon, bar)
     static QVariantList parseList(const QString &output);
     static bool isWindows10(const KSharedConfigPtr &) { return false; }
 

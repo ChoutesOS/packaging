@@ -9,6 +9,8 @@
 namespace {
 const QString tool = QStringLiteral("/usr/lib/choutes/taskbar-style");
 const QString taskbarGroup = QStringLiteral("Taskbar");
+// The three taskbar styles of ChoutesOS: Dynamic, Horizon and Mosaic
+const QStringList offered = {QStringLiteral("islands"), QStringLiteral("horizon"), QStringLiteral("bar")};
 }
 
 ShellLook::ShellLook(QObject *parent)
@@ -34,7 +36,7 @@ QVariantList ShellLook::parseList(const QString &output)
     const QStringList lines = output.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
     for (const QString &line : lines) {
         const QStringList f = line.split(QLatin1Char('\t'));
-        if (f.size() < 2 || f[0].trimmed().isEmpty())
+        if (f.size() < 2 || !offered.contains(f[0].trimmed()))
             continue;
         styles.append(QVariantMap{{QStringLiteral("value"), f[0].trimmed()},
                                   {QStringLiteral("text"), f[1].trimmed()},
@@ -46,9 +48,11 @@ QVariantList ShellLook::parseList(const QString &output)
 QString ShellLook::look() const
 {
     const QString style = m_config->group(taskbarGroup).readEntry("Style", QStringLiteral("islands"));
-    // the styles that were dropped became the full bar
+    // the styles that are gone: Classic and Classic Seven became Mosaic, Dock and Side Bar Dynamic
     if (style == QLatin1String("classic") || style == QLatin1String("seven"))
         return QStringLiteral("bar");
+    if (!offered.contains(style))
+        return QStringLiteral("islands");
     return style;
 }
 
