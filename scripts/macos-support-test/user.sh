@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The part of container.sh that runs as a plain user.
-export PATH="/opt/darling/bin:${PATH}" XDG_RUNTIME_DIR=/tmp/run DISPLAY=:7
+export PATH="/opt/darling/bin:${PATH}" XDG_RUNTIME_DIR=/tmp/run DISPLAY=:7 DARLING_ROOTLESS=1
 mkdir -p -m 700 "${XDG_RUNTIME_DIR}"; cd "${HOME}" || exit 1
 step() { # NAME SECONDS COMMAND...
   local name="$1" limit="$2" from=${SECONDS} code; shift 2
@@ -47,6 +47,8 @@ step open-LocalSend 60 darling open -a LocalSend; sleep 25; shot LocalSend
 step prefs 60 darling open -a "System Preferences"; sleep 10; shot Preferences
 curl -fsSL -o sound.mp3 https://raw.githubusercontent.com/mathiasbynens/small/master/mp3.mp3; ls -l sound.mp3
 step afinfo 60 darling shell afinfo "/Volumes/SystemRoot${HOME}/sound.mp3"
+step afconvert 60 darling shell afconvert -f WAVE -d LEI16 "/Volumes/SystemRoot${HOME}/sound.mp3" /tmp/out.wav
+step wav 30 darling shell sh -c 'ls -l /tmp/out.wav; file /tmp/out.wav'
 step usage 30 du -sh .darling; free -m
 step shutdown2 60 darling shutdown
 echo "== the prefix taken away"

@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=macOS Support
+Name[de]=macOS-Unterstützung
+Name[es]=Compatibilidad con macOS
+Name[fr]=Prise en charge de macOS
+Name[it]=Supporto macOS
+Name[ms]=Sokongan macOS
+Name[pt]=Suporte ao macOS
+Name[pt_BR]=Suporte ao macOS
+Name[ru]=Поддержка macOS
+Name[uk]=Підтримка macOS
+Comment=Install a Mac app
+Comment[ms]=Pasang aplikasi Mac
+Exec=/usr/libexec/choutes-settings/macos open %f
+TryExec=/usr/libexec/choutes-settings/macos
+Icon=org.choutes.settings-macos-support
+NoDisplay=true
+StartupNotify=true
+MimeType=application/x-apple-diskimage;application/x-xar;

@@ -1,4 +1,4 @@
-# macOS Support with Darling: what the newest build does on this system.
+# macOS Support: builds the choutes-darling package and tries Mac apps with it.
 # Nothing is signed or published.
 name: macOS Support test
 
@@ -15,28 +15,44 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  container:
+  package:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [root, rootless]
     steps:
       - uses: actions/checkout@v4
-      - name: Newest build
-        run: bash scripts/macos-support-test/fetch.sh /tmp/darling
+      - name: Build
+        run: |
+          mkdir -p /tmp/pkg
+          docker run --rm -v "$PWD:/src:ro" -v /tmp/pkg:/out archlinux:latest \
+            bash /src/scripts/macos-support-test/package.sh /src /out --skipchecksums
+      - uses: actions/upload-artifact@v4
+        with:
+          name: choutes-darling
+          path: /tmp/pkg/*.pkg.tar.zst
+          compression-level: 0
+          retention-days: 30
+
+  apps:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: choutes-darling
+          path: /tmp/pkg
       - name: Run it
         run: |
           mkdir -p /tmp/out /tmp/home
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-          docker run --rm --privileged -e MODE=${{ matrix.mode }} -v "$PWD:/src:ro" -v /tmp/darling:/darling:ro -v /tmp/out:/out -v /tmp/home:/home \
-            archlinux:latest bash /src/scripts/macos-support-test/container.sh /darling /out
+          docker run --rm --privileged -v "$PWD:/src:ro" -v /tmp/pkg:/pkg:ro -v /tmp/out:/out -v /tmp/home:/home \
+            archlinux:latest bash /src/scripts/macos-support-test/container.sh /pkg /out
       - name: Pictures
         if: ${{ !cancelled() }}
         run: |
           # small, in the log, for readers who cannot download the run's files
           sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick >/dev/null
           for f in /tmp/out/*.png; do
-            convert "$f" -resize '1100x>' -quality 70 /tmp/s.jpg && echo "SHOT ${{ matrix.mode }}-$(basename "$f" .png) $(base64 -w0 /tmp/s.jpg)"
+            convert "$f" -resize '1100x>' -quality 70 /tmp/s.jpg && echo "SHOT app-$(basename "$f" .png) $(base64 -w0 /tmp/s.jpg)"
           done

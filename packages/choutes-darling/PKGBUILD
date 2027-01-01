@@ -1,0 +1,75 @@
+# Maintainer: ChoutesOS <admin@choutes.com>
+#
+# choutes-darling: Darling (https://www.darlinghq.org), which runs Mac apps.
+# Settings > Apps > macOS Support installs it; nothing installs it by itself.
+#
+# The two archives are Darling's own builds of one commit. Building the Mac side
+# takes a computer most of a day, so it is not built again here. Darling keeps
+# its builds for a week: archives_from names another place that has them.
+#
+# The Mac side asks for FFmpeg 8 by name when a Mac app plays sound or video
+# through the system, and the system's FFmpeg is newer. The libraries built here
+# are only for that and never meet the system's own.
+pkgname=choutes-darling
+_day=20261231
+_commit=08f6a07d7a
+_ffmpeg=8.1.4
+pkgver=0.1.${_day}
+pkgrel=1
+pkgdesc='Runs Mac apps on ChoutesOS, with Darling (experimental)'
+arch=('x86_64')
+url='https://www.darlinghq.org'
+license=('GPL-3.0-or-later' 'LGPL-2.1-or-later' 'LicenseRef-third-party')
+depends=('glibc' 'libgcc' 'libstdc++' 'libatomic' 'python' 'bash' 'procps-ng' 'xdg-user-dirs' 'hicolor-icon-theme'
+         'libglvnd' 'glu' 'mesa' 'ocl-icd' 'vulkan-icd-loader' 'vulkan-driver' 'llvm21-libs'
+         'libx11' 'libxcursor' 'libxext' 'libxi' 'libxrandr' 'libxkbfile' 'libxkbcommon' 'wayland'
+         'cairo' 'fontconfig' 'freetype2' 'glib2' 'gdk-pixbuf2' 'librsvg' 'libpng' 'libjpeg-turbo' 'giflib' 'libtiff'
+         'libxml2' 'openssl' 'dbus' 'libpulse' 'libpipewire' 'fuse2')
+makedepends=('nasm')
+conflicts=('darling' 'darling-bin' 'darling-git')
+install=choutes-darling.install
+# The Mac files stay exactly as they were built, empty folders and archives included
+options=('!strip' '!debug' '!zipman' '!purge' '!lto' 'staticlibs' 'libtool' 'emptydirs')
+archives_from=${archives_from:-https://objectstorage.eu-frankfurt-1.oraclecloud.com/n/frkl6trjljgg/b/darlinghq/o/nightly%2F${_day}%2F}
+_name=darling-${_day}-${_commit}
+source=("${_name}-macho.tar.xz::${archives_from}${_name}-macho.tar.xz"
+        "${_name}-host-x86_64.tar.xz::${archives_from}${_name}-host-x86_64.tar.xz"
+        "https://ffmpeg.org/releases/ffmpeg-${_ffmpeg}.tar.xz"
+        'choutes-macos-open.desktop' 'COPYRIGHT' 'THIRD-PARTY-NOTICES.md' 'SOURCE')
+noextract=("${_name}-macho.tar.xz" "${_name}-host-x86_64.tar.xz")
+sha256sums=('SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP')
+
+build() {
+  cd "ffmpeg-${_ffmpeg}"
+  # libraries only, and no program, device, filter or network part
+  ./configure --prefix=/opt/darling --libdir=/opt/darling/lib/ffmpeg --shlibdir=/opt/darling/lib/ffmpeg \
+    --enable-shared --disable-static --disable-programs --disable-doc --disable-debug --disable-autodetect \
+    --disable-avdevice --disable-avfilter --disable-network
+  make
+}
+
+package() {
+  local archive
+  for archive in "${noextract[@]}"; do
+    bsdtar -xf "${archive}" -C "${pkgdir}" --no-same-owner opt/darling
+  done
+  [[ -x "${pkgdir}/opt/darling/bin/darlingserver" ]]
+  # It runs in a user namespace of the person who opens the app and gets no rights of root
+  chmod 755 "${pkgdir}/opt/darling/bin/darling"
+  [[ -z "$(find "${pkgdir}" -perm /6000 -print -quit)" ]] || { error 'a program would run as another user'; return 1; }
+
+  make -C "ffmpeg-${_ffmpeg}" DESTDIR="${pkgdir}" install-libs
+  rm -rf "${pkgdir}/opt/darling/lib/ffmpeg/pkgconfig"
+  install -dm755 "${pkgdir}/etc/ld.so.conf.d"
+  echo /opt/darling/lib/ffmpeg > "${pkgdir}/etc/ld.so.conf.d/choutes-darling.conf"
+
+  install -Dm644 choutes-macos-open.desktop -t "${pkgdir}/usr/share/applications"
+  install -Dm644 COPYRIGHT THIRD-PARTY-NOTICES.md SOURCE -t "${pkgdir}/usr/share/licenses/${pkgname}"
+  install -Dm644 "ffmpeg-${_ffmpeg}/COPYING.LGPLv2.1" "${pkgdir}/usr/share/licenses/${pkgname}/FFMPEG-LGPL-2.1"
+}
