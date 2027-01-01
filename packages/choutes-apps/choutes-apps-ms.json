@@ -148,7 +148,6 @@
  "Finishing the update…": "Menyelesaikan kemas kini…",
  "Fix Startup": "Baiki Permulaan",
  "Follow the system": "Ikut sistem",
- "For every ChoutesOS application: Software, Drivers, Cleaner, Welcome, and the others.": "Untuk setiap aplikasi ChoutesOS: Software, Pemacu, Pembersih, Welcome dan lain-lain.",
  "Format": "Format",
  "Found a bug? I would love to hear about it.": "Jumpa pepijat? Saya ingin sekali mendengarnya.",
  "Free": "Percuma",
@@ -505,5 +504,6 @@
  "Your review is public. It's sent to the Open Desktop Ratings Service, which other app stores show too, with the app's version and your language. Apart from the name above, ChoutesOS sends nothing that says who you are.": "Ulasan anda umum. Ia dihantar ke Open Desktop Ratings Service, yang turut dipaparkan oleh kedai apl lain, bersama versi apl dan bahasa anda. Selain nama di atas, ChoutesOS tidak menghantar apa-apa yang menunjukkan siapa anda.",
  "new: %1": "baharu: %1",
  "removed (%1)": "dibuang (%1)",
- "unknown": "tidak diketahui"
+ "unknown": "tidak diketahui",
+ "For every ChoutesOS application: Software, What's New and ChoutesOS Setup.": "Untuk setiap aplikasi ChoutesOS: Software, Apa Yang Baharu dan Persediaan ChoutesOS."
 }

@@ -46,7 +46,7 @@ import subprocess
 import time
 from pathlib import Path
 
-VERSION = "265"
+VERSION = "266"
 HOME = Path.home()
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", str(HOME / ".config")))
 DATA = Path(os.environ.get("XDG_DATA_HOME", str(HOME / ".local/share")))
@@ -563,6 +563,34 @@ def bin_name():
             log(f"{link.name}: the trash is called Bin")
 
 
+def welcome_gone():
+    """(5.5.19-8) Welcome is gone. What an account kept of it goes too: its own copy of the
+    autostart entry (or the one that turned it off), a copy of its menu entry, and a link to it
+    on the desktop. Only entries that start Welcome itself; ~/.config/choutes-welcomerc stays,
+    the other ChoutesOS apps keep their colours there."""
+    def welcome_entry(path):
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return False
+        # "choutes-welcome" with no --app (with --app it opens another app or a page of Settings)
+        return bool(re.search(r"(?m)^Exec=\S*choutes-welcome(\s+--(autostart|page\b[^\n]*))?\s*$", text)) \
+            or path.name == "choutes-welcome.desktop" and "Hidden=true" in text
+    desktop = HOME / "Desktop"
+    try:
+        found = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True, timeout=5).stdout.strip()
+        if found:
+            desktop = Path(found)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    candidates = [CONFIG / "autostart" / "choutes-welcome.desktop",
+                  HOME / ".local/share/applications/choutes-welcome.desktop"] + sorted(desktop.glob("*.desktop"))
+    for path in candidates:
+        if path.is_file() and not path.is_symlink() and welcome_entry(path):
+            path.unlink()
+            log(f"{path}: Welcome is gone")
+
+
 def black_scheme():
     """(Dec 2026) ChoutesOS Dark became black (#000000), the purple only for the selection and
     focus. An account on ChoutesOS Dark keeps the colours of the scheme in its own kdeglobals, so
@@ -627,7 +655,7 @@ def main():
     except OSError:
         pass
     for step in (horizon_off, projects, decoration, favourites, keep_look, discord_activity, gtk_buttons, fastfetch_shell,
-                 wallpapers, bin_name):
+                 wallpapers, bin_name, welcome_gone):
         try:
             step()
         except Exception as error:      # never stops the login
