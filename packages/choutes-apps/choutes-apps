@@ -1073,6 +1073,67 @@ def kde_setting(group, key):
     return ""
 
 
+# The words of the windows follow the language of the desktop (Settings > Region & Language);
+# English is the language they are written in. translations/<language>.json: English -> language.
+TRANSLATION = {}
+
+
+def ui_languages():
+    """The languages of the desktop, first choice first: ["ms_MY", "ms", "en_US", ...]."""
+    found = []
+    config = configparser.ConfigParser(interpolation=None)
+    try:
+        config.read(Path.home() / ".config/plasma-localerc", encoding="utf-8")
+    except (OSError, configparser.Error):
+        pass
+    for value in (config.get("Translations", "LANGUAGE", fallback=""), os.environ.get("LANGUAGE", ""),
+                  os.environ.get("LC_ALL", ""), os.environ.get("LC_MESSAGES", ""), os.environ.get("LANG", "")):
+        for item in value.split(":"):
+            code = item.split(".")[0].split("@")[0].strip()
+            if code and code not in ("C", "POSIX"):
+                found += [code, code.split("_")[0]]
+    return list(dict.fromkeys(found))
+
+
+def load_translation():
+    """The words for the first language of the desktop that has a translation; {} for English."""
+    for code in ui_languages():
+        if code.startswith("en"):
+            return {}
+        try:
+            words = json.loads((SHARE / "translations" / f"{code}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(words, dict):
+            return {str(k): str(v) for k, v in words.items() if v}
+    return {}
+
+
+def install_translation(app):
+    """qsTr() of the windows in the language of the desktop; returns the translator to keep."""
+    from PyQt6.QtCore import QTranslator
+
+    class Words(QTranslator):
+        def translate(self, context, source, disambiguation=None, n=-1):
+            return TRANSLATION.get(source) or ""
+
+        def isEmpty(self):
+            return not TRANSLATION
+
+    TRANSLATION.clear()
+    TRANSLATION.update(load_translation())
+    if not TRANSLATION:
+        return None
+    words = Words(app)
+    app.installTranslator(words)
+    return words
+
+
+def tr(text):
+    """A word of the Python side in the language of the desktop."""
+    return TRANSLATION.get(text, text)
+
+
 def system_info():
     """Version, kernel, desktop, processor, graphics, and memory, for Welcome and About."""
     info = os_release()
@@ -8179,6 +8240,7 @@ def main():
                                                    "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1}]}))
         qt_args += ["-platform", f"offscreen:configfile={screen}"]
     app = QGuiApplication(qt_args)
+    app._translator = install_translation(app)
     app.setApplicationName(f"choutes-{app_name}")
     # About shows it (Qt.application.version); the selftest has no pacman and shows none
     app.setApplicationVersion(app_version())

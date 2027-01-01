@@ -114,8 +114,9 @@ source=('choutes-apps'
         'ChoutesFrame.qml'
         'ChoutesNavPane.qml'
         'ChoutesWindowChrome.qml'
+        'choutes-apps-ms.json'
         'software_backend.py')
-sha256sums=('38ab167834c12a65437ff92c48cbe6cac7ae4a0666fe48f8f629f7d0d3e75417'
+sha256sums=('11af6cc61a11d9dc7ec2233409dbceca523f2333a081544c17263afb17c06544'
             '45abde0f5d0ec621296c464d64f4475e70bce4c934b418e054af7f751fe05ffe'
             '7114c14dc4fb0166307510600ede19ac3032fb442cefa4ecf55db94011bda368'
             '9ec8a43073408e3d0ca2b9dc41230f242a08e74f6d2b68a14d6858844c0ebaf1'
@@ -216,7 +217,8 @@ sha256sums=('38ab167834c12a65437ff92c48cbe6cac7ae4a0666fe48f8f629f7d0d3e75417'
             '150dcbe962b97c7f205caead4d416782e5570921db3fa14b07ffcd00c1e1b8dd'
             '853fcafb885ca7c474197f9f194c7b83171b9539e36daa17078a2766b5d82ff3'
             'c5dd832f5740d27f34f0553b279fb52509af244cc0b4be9ca770b19f1f40ee25'
-            'bc02781cce23c6adccb7f89084eee8aeb75824fa0790966af18e561c95793976')
+            '298f62403c00bdc1bb08acb1c59140ffe99be324cf44e53dbdcf0142ee345901'
+            '0811a1e6438a014345c936d6f0d128b374748a8de67c294e943822c585f44ab6')
 
 _share=usr/share/choutes/apps
 
@@ -250,6 +252,8 @@ package_choutes-app-base() {
   install -Dm644 mascot-presents.png "${pkgdir}/usr/share/choutes/apps/mascot/presents.png"
   install -Dm644 mascot-hello.png "${pkgdir}/usr/share/choutes/apps/mascot/hello.png"
   install -Dm644 ChoutesMascot.qml "${pkgdir}/usr/share/choutes/apps/ChoutesMascot.qml"
+  # the words of the windows in other languages (English -> language), read by choutes-apps
+  install -Dm644 choutes-apps-ms.json "${pkgdir}/usr/share/choutes/apps/translations/ms.json"
   install -Dm644 choutes-cleaner-low-priority.conf "${pkgdir}/usr/lib/systemd/system/choutes-cleaner.service.d/10-low-priority.conf"
   install -Dm644 choutes-restore-points.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-restore-points.svg"
   install -Dm644 choutes-restore-points.svg "${pkgdir}/usr/share/choutes/apps/choutes-restore-points.svg"

@@ -1711,10 +1711,13 @@ class Reviews(QObject):
 
 
 class Localized(QObject):
-    """i18n(), i18nc(), i18np() and i18ncp() for the pages: English words, %1 to %9 filled in."""
+    """i18n(), i18nc(), i18np() and i18ncp() for the pages: the words in the language of the desktop, %1 to %9 filled in."""
 
     @staticmethod
     def _fill(text, args):
+        # in the language of the desktop (TRANSLATION of choutes-apps), English without one
+        text = G.get("TRANSLATION", {}).get(text, text)
+
         def value(a):
             if isinstance(a, float) and a.is_integer():
                 return str(int(a))
