@@ -738,6 +738,12 @@ EOT
     "${pkgdir}/usr/share/konsole/Choutes.colorscheme"
   grep -qx 'Opacity=0.86' "${pkgdir}/usr/share/konsole/Choutes.colorscheme" && grep -qx 'Blur=true' "${pkgdir}/usr/share/konsole/Choutes.colorscheme" \
     || { echo "the Terminal colours are not rust-glass" >&2; return 1; }
+  # Jan 2027: Terminal is black (#000000) like the rest of ChoutesOS Dark; the text colours stay.
+  sed -i -e '/^\[Background\]/,/^\[/ s/^Color=.*/Color=0,0,0/' \
+    -e '/^\[BackgroundIntense\]/,/^\[/ s/^Color=.*/Color=13,13,13/' \
+    "${pkgdir}/usr/share/konsole/Choutes.colorscheme"
+  [[ "$(sed -n '/^\[Background\]/,/^\[/ s/^Color=//p' "${pkgdir}/usr/share/konsole/Choutes.colorscheme")" == "0,0,0" ]] \
+    || { echo "Terminal is not black" >&2; return 1; }
   sed -i -e 's/^Name=Choutes$/Name=ChoutesOS/' -e 's/^Comment=Choutes icon theme.*/Comment=ChoutesOS icon theme, based on Fluent with purple folders and ChoutesOS app icons/' \
     "${icons}/Choutes/index.theme"
   sed -i -e 's/^Name=Choutes Light$/Name=ChoutesOS Light/' -e 's/^Comment=Choutes light icon theme.*/Comment=ChoutesOS light icon theme, based on Fluent with purple folders and ChoutesOS app icons/' \

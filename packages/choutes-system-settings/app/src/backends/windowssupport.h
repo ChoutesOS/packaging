@@ -17,7 +17,7 @@ class WindowsSupport : public QObject
     QML_ELEMENT
     Q_PROPERTY(QVariantMap info READ info NOTIFY changed)
     Q_PROPERTY(bool loaded READ loaded NOTIFY changed)
-    // "prepare", "vcrun", "fonts", "dotnet", "reset" or "" when nothing runs
+    // "prepare", "vcrun", "fonts", "dotnet", "reset", "install", "remove" or "" when nothing runs
     Q_PROPERTY(QString busy READ busy NOTIFY changed)
     Q_PROPERTY(QString result READ result NOTIFY changed)
 
@@ -33,6 +33,10 @@ public:
     Q_INVOKABLE void prepare() { start(QStringLiteral("prepare"), {QStringLiteral("prepare")}); }
     Q_INVOKABLE void installParts(const QString &which) { start(which, {QStringLiteral("parts"), which}); }
     Q_INVOKABLE void reset() { start(QStringLiteral("reset"), {QStringLiteral("reset")}); }
+    // Wine itself, as root through pkexec (windows-support); removing it can also delete
+    // the Windows programs and files of this user (windows purge)
+    Q_INVOKABLE void install();
+    Q_INVOKABLE void remove(bool deleteFiles);
     // the file dialog of KDE, then the file opens as a program (Wine) or a game (Proton)
     Q_INVOKABLE void chooseFile(bool game);
     Q_INVOKABLE void openProgram(const QString &desktopFile);
@@ -41,12 +45,13 @@ public:
     Q_INVOKABLE void wineSettings();
 
     static QString helper();
+    static QString rootHelper();
 
 Q_SIGNALS:
     void changed();
 
 private:
-    void start(const QString &task, const QStringList &arguments);
+    void start(const QString &task, const QStringList &arguments, const QString &program = {}, const QStringList &then = {});
 
     QVariantMap m_info;
     bool m_loaded = false;

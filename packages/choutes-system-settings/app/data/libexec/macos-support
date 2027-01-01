@@ -14,13 +14,17 @@
 set -u
 
 root=
-PACMAN=/usr/bin/pacman
+# The package tools live in /usr/lib/choutes/pkg, off every PATH; systems that have not moved
+# them yet keep them in /usr/bin. Hooks that run during the change find them through PATH too.
+PKG=/usr/lib/choutes/pkg
+PACMAN=$PKG/pacman
+[ -x "$PACMAN" ] || PACMAN=/usr/bin/pacman
 # the tests stand programs and a folder in for the computer (never under pkexec)
 if [ -z "${PKEXEC_UID:-}" ] && [ -n "${CHOUTES_ROOT:-}" ]; then
     root=$CHOUTES_ROOT
     PACMAN=pacman
 else
-    PATH=/usr/bin
+    export PATH="$PKG:/usr/bin"
 fi
 PACKAGE=choutes-darling
 LOG=$root/var/log/choutes-macos-support.log

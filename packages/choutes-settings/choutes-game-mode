@@ -11,17 +11,36 @@ The mode is chosen in Welcome (~/.config/choutes/performance.conf, [Performance]
 Games are found without any setting in the game: Steam games (also with Proton), Windows
 games and programs (Wine, Proton, umu, Choutes Play, Lutris, Heroic), and Gamescope.
 Nothing leaves this computer: the service only looks at the programs of this user.
+
+Settings > Gaming > Game Mode (~/.config/choutes/game-mode.conf, one key=value per line):
+  enabled=   false: games get nothing in automatic mode
+  effects=   true: transparency and blur effects are off while a game runs
+  scheduler= true: the game scheduler (sched_ext, scx_lavd) runs while a game runs
+  power=     false: the power profile is left alone while a game runs
+  on= / off= game keys (steam:ID, app:ID, windows:SPACE) switched from their default
+The service lists every game it saw in ~/.local/state/choutes/game-mode/games and marks
+$XDG_RUNTIME_DIR/choutes-game-mode/active while Game Mode works for a game.
+Also installed as /usr/libexec/choutes-game-watch, the name Settings looks for.
 """
 import configparser
 import os
+import re
 import shutil
+import signal
 import subprocess
+import sys
 import time
 from pathlib import Path
 
 CONF = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "choutes" / "performance.conf"
 STATE = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "choutes-game-mode"
 MODES = ("everyday", "gaming", "automatic")
+HOME = Path.home()
+GM_CONF = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "choutes" / "game-mode.conf"
+GAMES = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local" / "state")) / "choutes" / "game-mode" / "games"
+WINDOWS_ROOT = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local" / "share")) / "choutes" / "windows"
+KEY_RE = re.compile(r"^(steam:[0-9]+|app:[A-Za-z0-9._-]+|windows:[a-z0-9][a-z0-9-]*)$")
+BLUR_EFFECTS = ("blur", "contrast")
 UID = os.getuid()
 SELF = os.getpid()
 LAUNCHERS = {"steam", "steamwebhelper", "steam-runtime", "pressure-vessel", "reaper", "srt-bwrap",
@@ -38,6 +57,95 @@ def mode():
         return "automatic"
     value = cp.get("Performance", "mode", fallback="automatic").strip().lower()
     return value if value in MODES else "automatic"
+
+
+def settings():
+    """Settings > Gaming > Game Mode; the defaults match the Settings page."""
+    conf = {"enabled": True, "effects": True, "scheduler": False, "power": True, "on": set(), "off": set()}
+    try:
+        lines = GM_CONF.read_text().splitlines()
+    except OSError:
+        return conf
+    for line in lines:
+        key, _, value = line.partition("=")
+        key, value = key.strip(), value.strip()
+        if key in ("on", "off"):
+            conf[key] = {k for k in value.split(",") if KEY_RE.match(k.strip())}
+        elif key in ("enabled", "effects", "scheduler", "power"):
+            conf[key] = value.lower() == "true"
+    return conf
+
+
+def game_on(key, conf):
+    # a program in a Windows space counts as a game only when switched on in Settings,
+    # as the Settings page shows it (no profile tool says otherwise)
+    default = not key.startswith("windows:")
+    return (default or key in conf["on"]) and key not in conf["off"]
+
+
+def steam_name(app):
+    for lib in (HOME / ".local/share/Steam/steamapps", HOME / ".steam/steam/steamapps",
+                HOME / ".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps"):
+        try:
+            text = (lib / f"appmanifest_{app}.acf").read_text(errors="replace")
+        except OSError:
+            continue
+        m = re.search(r'"name"\s+"([^"]*)"', text)
+        if m:
+            return m.group(1)
+    return ""
+
+
+def remember(key, name):
+    """Newest last, one line per game, as Settings reads it."""
+    try:
+        lines = GAMES.read_text().splitlines()
+    except OSError:
+        lines = []
+    keep = [l for l in lines if l.split("\t", 1)[0] != key]
+    old = next((l.split("\t", 1)[1] for l in lines if l.split("\t", 1)[0] == key and "\t" in l), "")
+    keep.append(f"{key}\t{(name or old).replace(chr(9), ' ').strip()}")
+    try:
+        GAMES.parent.mkdir(parents=True, exist_ok=True)
+        tmp = GAMES.with_suffix(".tmp")
+        tmp.write_text("\n".join(keep[-200:]) + "\n")
+        tmp.replace(GAMES)
+    except OSError:
+        pass
+
+
+def kwin_effects(unload):
+    """Turn the blur and transparency effects off; give back only those that were on."""
+    if not shutil.which("gdbus"):
+        return []
+    done = []
+    for effect in (unload if isinstance(unload, list) else BLUR_EFFECTS):
+        call = ["gdbus", "call", "--session", "--dest", "org.kde.KWin", "--object-path", "/Effects", "--method"]
+        try:
+            if isinstance(unload, list):
+                subprocess.run(call + ["org.kde.kwin.Effects.loadEffect", effect],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+                continue
+            out = subprocess.run(call + ["org.kde.kwin.Effects.isEffectLoaded", effect],
+                                 capture_output=True, text=True, timeout=10).stdout
+            if "true" in out:
+                subprocess.run(call + ["org.kde.kwin.Effects.unloadEffect", effect],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+                done.append(effect)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return done
+
+
+def scheduler(start):
+    """sched_ext game scheduler, only where the kernel and the tools have it."""
+    if not Path("/sys/kernel/sched_ext").exists() or not shutil.which("scxctl"):
+        return
+    args = ["scxctl", "start", "--sched", "lavd"] if start else ["scxctl", "stop"]
+    try:
+        subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        pass
 
 
 def power_profile(name):
@@ -70,13 +178,33 @@ def environ(pid):
     for item in raw.split(b"\0"):
         key, _, value = item.partition(b"=")
         if key in (b"SteamAppId", b"SteamGameId", b"STEAM_COMPAT_APP_ID", b"WINEPREFIX", b"UMU_ID",
-                   b"LUTRIS_GAME_UUID", b"HEROIC_APP_NAME", b"CHOUTES_PLAY_LOG", b"FAUGUS_LOG"):
+                   b"LUTRIS_GAME_UUID", b"HEROIC_APP_NAME", b"CHOUTES_PLAY_LOG", b"FAUGUS_LOG", b"FLATPAK_ID"):
             env[key.decode()] = value.decode(errors="replace")
     return env
 
 
+def game_key(env, comm):
+    """The key Settings knows the game by, and its name; ("", "") when it has none."""
+    app = env.get("SteamAppId") or env.get("SteamGameId") or env.get("STEAM_COMPAT_APP_ID") or ""
+    if app.isdigit() and app not in ("0", "769"):
+        return f"steam:{app}", steam_name(app)
+    prefix = env.get("WINEPREFIX", "")
+    if prefix:
+        try:
+            rel = Path(prefix).resolve().relative_to(WINDOWS_ROOT.resolve())
+            key = f"windows:{rel.parts[0]}" if rel.parts else ""
+            if KEY_RE.match(key):
+                return key, ""
+        except (ValueError, OSError):
+            pass
+    flatpak = env.get("FLATPAK_ID", "")
+    if flatpak and KEY_RE.match(f"app:{flatpak}"):
+        return f"app:{flatpak}", ""
+    return "", ""
+
+
 def games():
-    """Process IDs of the games that run now (one process for every game)."""
+    """The games that run now: process ID of the top process -> (key, name)."""
     found = {}
     for entry in os.scandir("/proc"):
         if not entry.name.isdigit():
@@ -95,6 +223,7 @@ def games():
             continue
         first = cmdline[0].decode(errors="replace").lower() if cmdline and cmdline[0] else ""
         is_game = False
+        env = {}
         if name == "gamescope" or name.startswith("gamescope"):
             is_game = True
         else:
@@ -107,48 +236,91 @@ def games():
                     or "HEROIC_APP_NAME" in env or "\\" in first or "/" in first):
                 is_game = True
         if is_game:
-            found[pid] = ppid
+            found[pid] = (ppid, env, name)
     # Only the top process of every game (its parent is not a game process).
-    return {pid for pid, ppid in found.items() if ppid not in found}
+    return {pid: game_key(env, name) for pid, (ppid, env, name) in found.items() if ppid not in found}
 
 
 def main():
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     STATE.mkdir(parents=True, exist_ok=True)
     current = None
     active = set()
+    seen = set()
     on = False
     idle_since = 0.0
-    while True:
-        wanted = mode()
-        if wanted != current:
-            current = wanted
-            power_profile("performance" if wanted == "gaming" else "balanced")
-            for pid in list(active):
-                gamemode("UnregisterGameByPID", pid)
-            active.clear()
-            on = False
-        if current in ("gaming", "automatic"):
-            running = games()
-            for pid in running - active:
+    effects_off = []
+    sched_on = False
+    power_on = False
+
+    def game_ended():
+        nonlocal effects_off, sched_on, power_on
+        if effects_off:
+            kwin_effects(effects_off)
+            effects_off = []
+        if sched_on:
+            scheduler(False)
+            sched_on = False
+        if power_on:
+            power_profile("balanced")
+            power_on = False
+
+    try:
+        while True:
+            wanted = mode()
+            conf = settings()
+            if wanted != current:
+                current = wanted
+                game_ended()
+                on = False
+                power_profile("performance" if wanted == "gaming" else "balanced")
+                for pid in list(active):
+                    gamemode("UnregisterGameByPID", pid)
+                active.clear()
+            running = {}
+            if current == "gaming" or (current == "automatic" and conf["enabled"]):
+                found = games()
+                for pid, (key, name) in found.items():
+                    if key and pid not in seen:
+                        remember(key, name)
+                    if not key or game_on(key, conf):
+                        running[pid] = key
+                seen = set(found)
+            for pid in set(running) - active:
                 gamemode("RegisterGameByPID", pid)
-            for pid in active - running:
+            for pid in active - set(running):
                 gamemode("UnregisterGameByPID", pid)
-            active = running
+            active = set(running)
             if current == "automatic":
-                if active and not on:
-                    on = True
-                    power_profile("performance")
-                    idle_since = 0.0      # no notification; GameMode works without telling
-                elif active:
+                if active:
                     idle_since = 0.0
+                    if not on:
+                        on = True
+                        if conf["power"]:
+                            power_profile("performance")
+                            power_on = True
+                        if conf["effects"]:
+                            effects_off = kwin_effects(None)
+                        if conf["scheduler"]:
+                            scheduler(True)
+                            sched_on = True
                 elif on:
                     idle_since = idle_since or time.monotonic()
                     if time.monotonic() - idle_since >= 15:
                         on = False
                         idle_since = 0.0
-                        power_profile("balanced")
-        (STATE / "mode").write_text(f"{current} {'game' if active else 'idle'}\n")
-        time.sleep(3)
+                        game_ended()
+            (STATE / "mode").write_text(f"{current} {'game' if active else 'idle'}\n")
+            flag = STATE / "active"
+            if active:
+                flag.touch()
+            elif flag.exists():
+                flag.unlink()
+            time.sleep(3)
+    finally:
+        # stopping the service gives back what it took
+        game_ended()
+        (STATE / "active").unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

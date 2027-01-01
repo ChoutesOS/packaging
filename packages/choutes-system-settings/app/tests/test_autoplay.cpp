@@ -19,6 +19,7 @@ private Q_SLOTS:
         QTemporaryDir dir;
         AutoPlaySettings s(dir.filePath(QStringLiteral("choutesshellrc")));
         QVERIFY(s.enabled());
+        QVERIFY(s.mount());
         QCOMPARE(s.removableDrive(), QStringLiteral("ask"));
         QCOMPARE(s.memoryCard(), QStringLiteral("ask"));
     }
@@ -45,6 +46,20 @@ private Q_SLOTS:
 
         s.setEnabled(true);
         QVERIFY(!KConfig(file, KConfig::SimpleConfig).group(QStringLiteral("AutoPlay")).hasKey("Enabled"));
+    }
+
+    void mountSwitch()
+    {
+        QTemporaryDir dir;
+        const QString file = dir.filePath(QStringLiteral("choutesshellrc"));
+        AutoPlaySettings s(file);
+        QSignalSpy changed(&s, &AutoPlaySettings::changed);
+        s.setMount(false);
+        s.setMount(false);
+        QCOMPARE(changed.count(), 1);
+        QCOMPARE(KConfig(file, KConfig::SimpleConfig).group(QStringLiteral("AutoPlay")).readEntry("Mount", true), false);
+        s.setMount(true);
+        QVERIFY(!KConfig(file, KConfig::SimpleConfig).group(QStringLiteral("AutoPlay")).hasKey("Mount"));
     }
 
     void oddValuesReadAsAsk()

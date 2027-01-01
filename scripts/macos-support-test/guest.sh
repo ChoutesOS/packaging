@@ -67,7 +67,7 @@ seconds sudo "$H/macos-support" remove; check "macOS Support is removed" [ $? -e
 sudo tail -5 /var/log/choutes-macos-support.log
 wait $chess; cat /tmp/chess2; check "closing Chess that way is not called a crash" [ ! -s /tmp/chess2 ]
 sleep 2; check "nothing of it still runs" bash -c '! pgrep -x darlingserver'
-check "the package is gone" bash -c '! pacman -Qq choutes-darling 2>/dev/null && [ ! -e /opt/darling ]'
+check "the package is gone" bash -c '! /usr/lib/choutes/pkg/pacman -Qq choutes-darling 2>/dev/null && [ ! -e /opt/darling ]'
 "$H/macos" purge; check "the Mac files are deleted" [ ! -e ~/.darling ]
 check "its working folder too" [ ! -e ~/.darling.workdir ]
 check "no menu entry stays" bash -c '[ -z "$(ls ~/.local/share/applications/choutes-macos-* 2>/dev/null)" ]'

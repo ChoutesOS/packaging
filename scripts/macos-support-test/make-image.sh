@@ -38,6 +38,8 @@ install -Dm644 -t "${R}/opt/test/repo/" "${PKGS}"/choutes-darling-[0-9]*.pkg.tar
 repo-add -q "${R}/opt/test/repo/macos-test.db.tar.gz" "${R}"/opt/test/repo/*.pkg.tar.zst
 sed -i 's|^\[choutes\]|[macos-test]\nSigLevel = Optional TrustAll\nServer = file:///opt/test/repo\n\n&|' "${R}/etc/pacman.conf"
 arch-chroot "${R}" pacman -Sy >/dev/null
+# the package tools, where ChoutesOS keeps them
+install -d "${R}/usr/lib/choutes/pkg"; mv "${R}"/usr/bin/pacman "${R}"/usr/bin/pacman-* "${R}/usr/lib/choutes/pkg/"
 install -Dm644 "${SRC}/packages/choutes-apps/choutes-pacman-token.sh" "${R}/usr/lib/choutes/pacman-token.sh"
 install -Dm644 "${SRC}/packages/choutes-release/os-release" "${R}/usr/share/choutes/os-release"
 
