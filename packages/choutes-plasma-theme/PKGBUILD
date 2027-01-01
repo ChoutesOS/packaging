@@ -69,7 +69,6 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'plasma-update-0.19.6.js'
         'plasma-update-0.21.1.js'
         'plasma-update-0.22.0.js'
-        'plasma-update-0.22.0-apps.js'
         'search-main.qml'
         "plasma-desktop-${_plasma}.tar.gz::https://github.com/KDE/plasma-desktop/archive/refs/tags/v${_plasma}.tar.gz"
         'choutes-menu-make'
@@ -178,21 +177,20 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'e3083e3a7d65c30402e6cb966994b90dd90756776649dc6690af7c7dbb28bc71'
             '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
-            '26e3f0d7ea019312b9bef5aff97b4a5bd9694dd4755fc778d59656e94c1d23e1'
+            '80d51156eb9ae4e29937ff95f1cf30a7214db598ab69f01b3750c6b725e0c1f7'
             'cf76caec103c28a160d74abfa3be79ad40507207de9316818fd39803c3059ba4'
             '654e1d24a25a0173d1d241b3fe311437d826dcd1b890c9eda5df64676ebf6943'
             '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
             '6fd3d8db61877944082bc312dd0fa814b64dd74d761bded3f202629a339bcb29'
             '744dc2e6a21291a3211775ebeae02eb0e276e61d749f06eb39795867aa0e911a'
-            '0b0156f28f038d20e1c283884d66fb2e47a971e2cb51681bef23f2bff76e0b60'
             '5978f898b1bcc40ce47b7223a12a42735b85618292a3b9f2eb8979b0fc84b2a2'
             '2f9f697bb669f16fd9c3d34d33f0ccdd32479297e893bc64a1a43b702ab0beba'
             'c07e3782b0ee6f18e797875c5034f8a45d67693e275d56a36f1af15bdfbbf86a'
             '9dc0c2ac0d75ffa51d68160b0285a0abeadd10ad26e5ce2b70e547b4c6010f0e'
             'b15aa81e0ea23584312be600b9a419f77dce82c9fc2a723086e3ac2a2aa23e7c'
-            'ebc0f393f32fa6cb93ede5ef075807fceae571eabd681a4e2608e95b544e2555'
+            '9a0d212b577b82b7f511af1ad5676b020634dcd4ac450c89fea460e981f60e8b'
             'ef6e1baae770ca255f937801de2ce5163b05acf15b68ee472878a91ad1479e41'
-            '4e0b861ee5207142902b269268f4097c7369e388387a5504eae302e97e48c986'
+            '47d1aa230d830173579dd654f602d80a17787e345d1e11ff73738ede9d3adb54'
             'dec43f4f501653121a67f462348f4c855b3b21d8033f859a5348771966b03afe'
             'a6f8d3364af1e751a18045b1a273d4d3c44bef211e4a034dcd062b3280855c7a'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
@@ -377,10 +375,6 @@ PY
   cat "${srcdir}/choutes-taskbar.js" "${srcdir}/plasma-update-0.22.0.js" \
     > "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.22.0.js"
   chmod 644 "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.22.0.js"
-  # 0.22.0: Plasma's task list on the taskbar becomes the ChoutesOS taskbar (choutes-shell).
-  cat "${srcdir}/choutes-taskbar.js" "${srcdir}/choutes-taskbar-styles.js" "${srcdir}/plasma-update-0.22.0-apps.js" \
-    > "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.22.0-apps.js"
-  chmod 644 "${pkgdir}/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/choutes-0.22.0-apps.js"
   # 0.22.0: a tray made while Plasma starts is not ready when the layout runs, so its network,
   # volume, battery, Bluetooth and brightness icons (in the quick settings) are taken out of the
   # running desktop just after Plasma starts (choutes-tray-tidy, a service of every user).

@@ -1,22 +1,21 @@
 # Maintainer: ChoutesOS <admin@choutes.com>
 # The ChoutesOS shell: the quick settings panel that opens from the taskbar's network, volume and
 # battery icons (Wi-Fi, Bluetooth, airplane mode, night light, do not disturb, volume, brightness and
-# the media playing, in one rust-glass panel), the ChoutesOS start menu, the apps of the taskbar
-# (pinned apps and open windows, with window previews and jump lists), and the clock of the
+# the media playing, in one rust-glass panel), the ChoutesOS start menu, and the clock of the
 # taskbar with the notifications: their own rust-glass pop-ups, kept on the screen above the clock,
 # and the list of past ones next to the calendar. The org.choutes.shell QML module is under them.
 # Adapted from open-source work by techoraye (GPL-3.0-or-later). The sources are in shell/.
 pkgname=choutes-shell
 pkgver=1.0.0
 pkgrel=1
-pkgdesc='Quick settings, start menu, taskbar apps, clock and notifications of the ChoutesOS desktop'
+pkgdesc='Quick settings, start menu, clock and notifications of the ChoutesOS desktop'
 arch=('x86_64')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
 depends=('choutes-ui' 'qt6-base' 'qt6-declarative' 'kconfig' 'kcoreaddons' 'kglobalaccel' 'kio'
          'kservice' 'kwindowsystem' 'kjobwidgets' 'kirigami' 'kitemmodels' 'bluez-qt'
          'plasma-activities' 'plasma-activities-stats' 'libplasma' 'plasma-workspace' 'plasma-nm' 'plasma-pa'
-         'powerdevil' 'kpipewire' 'gcc-libs' 'glibc')
+         'powerdevil' 'gcc-libs' 'glibc')
 makedepends=('cmake' 'extra-cmake-modules' 'ninja')
 
 prepare() {
@@ -39,7 +38,6 @@ package() {
   for f in usr/lib/qt6/qml/org/choutes/shell/qmldir \
            usr/share/plasma/plasmoids/org.choutes.quicksettings/metadata.json \
            usr/share/plasma/plasmoids/org.choutes.start/metadata.json \
-           usr/share/plasma/plasmoids/org.choutes.taskbar/metadata.json \
            usr/lib/qt6/plugins/plasma/applets/org.choutes.clock.so \
            etc/xdg/choutesshellrc; do
     test -e "${pkgdir}/${f}" || { echo "missing ${f}" >&2; return 1; }
