@@ -54,38 +54,40 @@ QtObject {
     // (solid, plain), as the "Rust-glass effect" switch of Settings sets
     // it for every ChoutesOS app (kdeglobals [ChoutesOS] TransparencyEffects)
     readonly property bool glass: choutes ? choutes.glass : true
+    // The Windows 10 look of Settings (choutesshellrc [Appearance] Look):
+    // square corners, flat lists, a full-height bar on the chosen place
+    readonly property bool windows10: choutes ? choutes.windows10 : false
     // The far end of the accent gradient (nav pill, toggles, focus glow):
-    // ChoutesOS magenta with rust-glass, the accent itself without
-    readonly property color accentGlowEnd: glass ? mix(accent, brandMagenta, 0.55) : accent
+    // the accent itself, as in Settings, so the purple stays a small accent
+    readonly property color accentGlowEnd: accent
     // the soft light around focused and primary things
-    readonly property color glow: Qt.alpha(accent, night ? 0.22 : 0.14)
+    readonly property color glow: Qt.alpha(accent, night ? 0.12 : 0.14)
 
     // --- surfaces ------------------------------------------------------
     // The window: bg.base, see-through over the blurred wallpaper when
-    // the window gets blur (90 % Night, 88 % Day), opaque otherwise.
-    readonly property color backdrop: night ? "#e6141318" : "#e0f5f4f7"
-    readonly property color backdropSolid: night ? "#141318" : "#f5f4f7"
-    // the tint over the picture behind the window with rust-glass
-    readonly property color glassTint: night ? "#8c0e0b16" : "#80f6f3fb"
+    // the window gets blur (95 % black at Night, 88 % Day), opaque otherwise.
+    readonly property color backdrop: night ? "#f2000000" : "#e0f6f3fb"
+    readonly property color backdropSolid: night ? "#000000" : "#f6f3fb"
     // nav pane and side areas
-    readonly property color paneSolid: night ? "#100f13" : "#eeedf1"
+    // the tint over the picture behind the window with rust-glass
+    readonly property color glassTint: night ? "#b3000000" : "#80f6f3fb"
+    readonly property color paneSolid: night ? "#000000" : "#efebf7"
     // the content area beside the nav pane (bg.layer)
     readonly property color layer: night ? "#08ffffff" : "#99ffffff"
-    // with rust-glass the page layer, the cards and the tiles are glass
-    // over the picture behind the window
-    readonly property color layerSolid: glass ? (night ? "#73141119" : "#a6fbfaff") : (night ? "#1b1a1f" : "#fbfbfc")
+    readonly property color layerSolid: night ? "#0d0d0d" : "#fbfbfc"
     // settings cards (bg.card, bg.card.hover; pressed one step back)
     readonly property color card: night ? "#0dffffff" : "#d9ffffff"
-    readonly property color cardSolid: glass ? (night ? "#a6221e2c" : "#c7ffffff") : (night ? "#212026" : "#ffffff")
+    readonly property color cardSolid: night ? "#141414" : "#ffffff"
     readonly property color cardHover: night ? "#14ffffff" : "#f7f7f9"
-    readonly property color cardSolidHover: glass ? (night ? "#c22a2536" : "#e6ffffff") : (night ? "#28272d" : "#f7f7f9")
+    readonly property color cardSolidHover: night ? "#1c1c1c" : "#f7f7f9"
     readonly property color cardPressed: night ? "#09ffffff" : "#f2f1f4"
-    readonly property color cardBorder: night ? "#33000000" : "#1217151c"
+    readonly property color cardBorder: windows10 ? (night ? "#33000000" : "#1217151c")
+                                         : (night ? "#1affffff" : Qt.alpha(accent, 0.14))
     // the 1 px lit top edge of a card, Night only (Day has its shadow)
     readonly property color cardTopEdge: night ? "#0fffffff" : "transparent"
     // popups, combo lists, dialogs: the highest solid layer
-    readonly property color flyout: night ? "#211f26" : "#ffffff"
-    readonly property color flyoutFooter: night ? "#1a191f" : "#f5f4f7"
+    readonly property color flyout: night ? "#161616" : "#ffffff"
+    readonly property color flyoutFooter: night ? "#0f0f0f" : "#f5f4f7"
     // behind a dialog
     readonly property color smoke: night ? "#66000000" : "#4c17151c"
 
@@ -93,8 +95,8 @@ QtObject {
     readonly property color control: night ? "#12ffffff" : "#d9ffffff"
     readonly property color controlHover: night ? "#1affffff" : "#f7f7f9"
     readonly property color controlPressed: night ? "#0affffff" : "#f2f1f4"
-    readonly property color controlDisabled: night ? "#1c1b20" : "#f2f1f4"
-    readonly property color inputActive: night ? "#100f13" : "#ffffff"
+    readonly property color controlDisabled: night ? "#141414" : "#f2f1f4"
+    readonly property color inputActive: night ? "#0a0a0a" : "#ffffff"
     readonly property color subtleHover: night ? "#0fffffff" : "#0a17151c"
     readonly property color subtlePressed: night ? "#0affffff" : "#0617151c"
     readonly property color subtleSelected: night ? "#17ffffff" : "#0f17151c"
@@ -125,6 +127,8 @@ QtObject {
     // --- brand, the same in both modes ----------------------------------
     readonly property color brandViolet: "#9660f8"
     readonly property color brandMagenta: "#c040ff"
+    // the tinted square behind a card's icon, as in Settings
+    readonly property color iconTile: Qt.alpha(accent, night ? 0.12 : 0.11)
 
     // --- type (Inter; the body is 10 pt, Segoe's 14 px optically) ----
     readonly property font caption: Qt.font({ family: "Inter", pointSize: 9, weight: Font.Normal })
@@ -243,7 +247,7 @@ QtObject {
     // reads on the window. The Qt style derives them the same way.
     function deriveAccent(accent, isNight) {
         accent = Qt.color(accent)
-        const base = Qt.color(isNight ? "#141318" : "#f5f4f7")
+        const base = Qt.color(isNight ? "#000000" : "#f5f4f7")
         const light = Qt.color("#ffffff"), dark = Qt.color("#17151c")
         const onAccent = contrast(light, accent) >= 4.5 ? light
                        : contrast(dark, accent) >= 4.5 ? dark

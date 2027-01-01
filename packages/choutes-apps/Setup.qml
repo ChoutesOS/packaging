@@ -257,11 +257,11 @@ Window {
                     width: parent.width
                     height: 220
                     radius: theme.windows10 ? 0 : 14
-                    color: root.look === "light" ? "#F9F9FB" : "#1B1A1F"
+                    color: root.look === "light" ? "#F9F9FB" : "#000000"
                     border.width: 1
                     border.color: root.line
                     Behavior on color { ColorAnimation { duration: 300 } }
-                    readonly property color panel: root.look === "light" ? "#FFFFFF" : "#232228"
+                    readonly property color panel: root.look === "light" ? "#FFFFFF" : "#161616"
                     Rectangle { x: 18; y: 18; width: parent.width * 0.45; height: 110; radius: 10; color: parent.panel }
                     Rectangle { x: parent.width * 0.45 + 30; y: 18; width: parent.width * 0.55 - 48; height: 110; radius: 10; color: parent.panel }
                     Rectangle { x: 18; y: 142; width: parent.width - 36; height: 14; radius: 7; color: root.accent; opacity: 0.85 }
@@ -521,7 +521,7 @@ Window {
                     width: parent.width
                     spacing: 10
                     Repeater {
-                        model: [{ id: "dark", title: qsTr("Dark"), line: qsTr("Easy on the eyes, the look of ChoutesOS."), bg: "#1B1A1F", panel: "#232228" },
+                        model: [{ id: "dark", title: qsTr("Dark"), line: qsTr("Easy on the eyes, the look of ChoutesOS."), bg: "#000000", panel: "#161616" },
                                 { id: "light", title: qsTr("Light"), line: qsTr("Bright and clear, for well-lit rooms."), bg: "#F9F9FB", panel: "#FFFFFF" }]
                         Rectangle {
                             id: lrow

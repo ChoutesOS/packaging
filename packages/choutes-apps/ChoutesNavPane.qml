@@ -112,7 +112,7 @@ Rectangle {
                 radius: theme.windows10 ? 0 : 1.5
                 gradient: Gradient {
                     GradientStop { position: 0; color: theme.c.accent }
-                    GradientStop { position: 1; color: theme.glass && !theme.windows10 ? Qt.tint(theme.c.accent, "#8cc040ff") : theme.c.accent }
+                    GradientStop { position: 1; color: theme.c.accent }
                 }
             }
         }

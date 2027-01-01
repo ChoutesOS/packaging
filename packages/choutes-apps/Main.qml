@@ -772,7 +772,7 @@ Window {
                     Row {
                         spacing: 12
                         Repeater {
-                            model: [{ id: "dark", label: qsTr("Dark"), bg: "#1B1A1F", fg: "#2D2C33" },
+                            model: [{ id: "dark", label: qsTr("Dark"), bg: "#000000", fg: "#1C1C1C" },
                                     { id: "light", label: qsTr("Light"), bg: "#F9F9FB", fg: "#FFFFFF" }]
                             Rectangle {
                                 id: modeCard

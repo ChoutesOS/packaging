@@ -16,8 +16,8 @@ Item {
     property bool light: false
     property bool hovered: false
     property bool raised: true           // shadow under the card
-    property color tint: light ? "#73FFFFFF" : "#8C141120"
-    property color flat: light ? "#B3FFFFFF" : "#C0110E1F"   // without effects
+    property color tint: light ? "#73FFFFFF" : "#8C000000"
+    property color flat: light ? "#B3FFFFFF" : "#C0000000"   // without effects
     property color line: light ? "#261E1B2A" : "#24FFFFFF"
     property color glow: "transparent"   // a coloured rim, for example red after a wrong password
     readonly property bool effects: GraphicsInfo.api !== GraphicsInfo.Software && frost !== null
