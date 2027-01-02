@@ -53,7 +53,7 @@ if [[ "${MODE}" == terminal ]]; then
 elif [[ "${MODE}" == choutesapps* ]]; then
   # Software, What's New and ChoutesOS Setup; What's New over the result of a sample update.
   APPS="software whatsnew setup"
-  pacman -S --noconfirm --needed flatpak >/dev/null 2>&1 && flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+  pacman -S --noconfirm --needed flatpak >/dev/null 2>&1 && { flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && flatpak update --appstream -y flathub >/dev/null; } || echo "no Flathub catalogue"
   install -d /var/lib/choutes/offline-update
   printf '%s' '{"state": "ok", "time": 1797915600, "text": "ChoutesOS is up to date.", "detail": "", "old": "linux-lts 6.18.63-2", "new": "linux-choutes 7.3.8-2,linux-lts 6.18.64-1", "changes": [{"name": "choutes-release", "old": "2026.12.05-2", "new": "2026.12.22-1"}, {"name": "choutes-store", "old": "5.4.8-1", "new": "5.5.19-8"}, {"name": "choutes-plasma-theme", "old": "0.19.0-1", "new": "0.19.4-2"}, {"name": "linux-choutes", "old": "", "new": "7.3.8-2"}, {"name": "mesa", "old": "1:26.2.7-1", "new": "1:26.2.8-1"}]}' > /var/lib/choutes/offline-update/result.json
 else

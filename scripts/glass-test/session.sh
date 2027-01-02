@@ -71,7 +71,7 @@ cmd() {
     software)    echo "choutes-store" ;;
     taskmanager) echo "choutes-task-manager" ;;
     cleaner)     echo "choutes-cleaner" ;;
-    whatsnew)    echo "choutes-store --app whatsnew" ;;
+    whatsnew)    echo "choutes-store --app whatsnew --once" ;;
     setup)       echo "choutes-store --app setup" ;;
   esac
 }
@@ -94,7 +94,7 @@ for app in "$@"; do
     if [[ -z "${wid}" ]]; then
       echo "FAIL  ${name}: no window"; tail -20 "${OUT}/${app}-${state}.log"; result=1; kill "${pid}" 2>/dev/null; continue
     fi
-    sleep 4
+    sleep 4; [[ "${app}" == software ]] && sleep 20   # the Flathub catalogue
     xdotool windowsize "${wid}" 1100 660 windowmove "${wid}" 90 70 windowactivate "${wid}" 2>/dev/null; sleep 2
     xdotool windowsize "${wid}" 1100 660 windowmove "${wid}" 90 70 2>/dev/null; sleep 5
     depth="$(xwininfo -id "${wid}" | awk '/Depth:/{print $2}')"
