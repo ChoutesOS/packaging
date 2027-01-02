@@ -153,8 +153,9 @@ void MacosSupport::chooseFile()
         start = QDir::homePath();
     dialog->start(QStringLiteral("kdialog"),
                   {QStringLiteral("--title"), i18nc("@title:window", "Choose a Mac app"), QStringLiteral("--getopenfilename"), start,
-                   QStringLiteral("*.dmg *.DMG *.pkg *.PKG *.zip *.ZIP *.tar *.tar.gz *.tgz *.tar.bz2 *.tbz *.tar.xz *.txz|%1\n*|%2")
-                       .arg(i18nc("@item file type", "Mac apps (*.dmg, *.pkg, *.zip)"), i18nc("@item file type", "All files"))});
+                   // the way Qt writes file types: kdialog hands them over like this
+                   QStringLiteral("%1 (*.dmg *.DMG *.pkg *.PKG *.zip *.ZIP *.tar *.tar.gz *.tgz *.tar.bz2 *.tbz *.tar.xz *.txz)|%2 (*)")
+                       .arg(i18nc("@item file type", "Mac apps"), i18nc("@item file type", "All files"))});
 }
 
 void MacosSupport::addFile(const QString &path)

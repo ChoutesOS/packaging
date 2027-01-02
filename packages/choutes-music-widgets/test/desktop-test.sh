@@ -7,7 +7,7 @@ OUT=${OUT:?}
 mkdir -p "$OUT"
 fail=0
 check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; fail=1; fi; }
-shot() { sleep "${2:-4}"; spectacle -b -n -f -o "$OUT/$1.png" &>> "$OUT/spectacle.log"; echo "picture: $1"; }
+shot() { sleep "${2:-4}"; import -window root "$OUT/$1.png" &>> "$OUT/spectacle.log"; echo "picture: $1"; }
 shell() {
     busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$1" 2>/dev/null \
         | sed -e 's/^s "//' -e 's/"$//'
@@ -26,11 +26,12 @@ sleep 1
 wireplumber &> "$OUT/wireplumber.log" &
 pipewire-pulse &> "$OUT/pipewire-pulse.log" &
 sleep 2
-# The desktop runs on Wayland, on a virtual screen of KWin.
-kwin_wayland --virtual --width 1920 --height 1080 --no-lockscreen --socket wayland-test &> "$OUT/kwin.log" &
-export WAYLAND_DISPLAY=wayland-test QT_QPA_PLATFORM=wayland
-sleep 5
-plasmashell --no-respawn &> "$OUT/plasmashell.log" &
+# The desktop runs on a virtual X screen: the runner has no GPU, and KWin's screenshot
+# needs one, so the pictures are taken from X without blur.
+export QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=xcb DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1
+Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp &> "$OUT/kwin.log" &
+sleep 3
+gdb -q -batch -ex "handle SIGPIPE SIGUSR1 SIGUSR2 SIGCHLD SIGTERM nostop noprint pass" -ex run -ex "bt 25" --args plasmashell --no-respawn &> "$OUT/plasmashell.log" &
 for ((i = 0; i < 90; i++)); do
     [[ "$(shell 'print(panels().length)')" =~ ^[1-9] ]] && break
     sleep 1

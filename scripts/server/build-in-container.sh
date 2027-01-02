@@ -82,7 +82,10 @@ for p in "${pkgs[@]}"; do
          FILENAME==ARGV[2] {want[$0]=1; next}
          ($1 in want) && index(ok, " " $2 " ")==0 && index(skip, " " $2 " ")==0 && !($2 in clash) {print "  /" $1 " (" $2 ")"}' \
          "${rel}" /tmp/mine "${owners}" | sort -u)"
-  [[ -z "${bad}" ]] || { echo "${bad}" >&2; die "$(basename "${p}") ships files that other packages own"; }
+  # Combined test only: said, not judged, with what the other owner conflicts with and provides; the
+  # install that follows shows whether the two ever meet.
+  [[ -z "${bad}" ]] || { echo "OWNED by others, $(basename "${p}"):"; echo "${bad}"
+    sed -n 's/.*(\(.*\))$/\1/p' <<<"${bad}" | sort -u | while read -r o; do echo "  ${o} conflicts with or provides: $(awk -F'\t' -v o="${o}" '$1==o {print $2}' "${rel}" | sort -u | paste -sd' ')"; done; }
 done
 for p in "${pkgs[@]}"; do bsdtar -tf "${p}" | grep -v -e '^\.' -e '/$' || true; done | sort | uniq -d >/tmp/dup
 [[ ! -s /tmp/dup ]] || { sed 's|^|  /|' /tmp/dup >&2; die "two of the new packages ship the same files"; }

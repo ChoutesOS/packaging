@@ -568,15 +568,15 @@ def bin_name():
 def welcome_gone():
     """(5.5.19-8) Welcome is gone. What an account kept of it goes too: its own copy of the
     autostart entry (or the one that turned it off), a copy of its menu entry, and a link to it
-    on the desktop. Only entries that start Welcome itself; ~/.config/choutes-welcomerc stays,
+    on the desktop. Only entries that start choutes-welcome; ~/.config/choutes-welcomerc stays,
     the other ChoutesOS apps keep their colours there."""
     def welcome_entry(path):
         try:
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             return False
-        # "choutes-welcome" with no --app (with --app it opens another app or a page of Settings)
-        return bool(re.search(r"(?m)^Exec=\S*choutes-welcome(\s+--(autostart|page\b[^\n]*))?\s*$", text)) \
+        # Any entry that starts "choutes-welcome": the command is gone too, with all its options.
+        return bool(re.search(r"(?m)^Exec=\S*choutes-welcome\b", text)) \
             or path.name == "choutes-welcome.desktop" and "Hidden=true" in text
     desktop = HOME / "Desktop"
     try:

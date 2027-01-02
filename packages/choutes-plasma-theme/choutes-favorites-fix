@@ -247,7 +247,7 @@ def window_decoration(config):
         return
     # The account's own values would win over /etc/xdg/kwinrc, so they are set here too.
     for key, value in (("library", "org.kde.klassy"), ("theme", "Klassy"), ("BorderSize", "None"),
-                       ("BorderSizeAuto", "false"), ("ButtonsOnLeft", "M"), ("ButtonsOnRight", "IAX")):
+                       ("BorderSizeAuto", "false"), ("ButtonsOnLeft", ""), ("ButtonsOnRight", "IAX")):
         ini_set(kwinrc, group, key, value)
 
 

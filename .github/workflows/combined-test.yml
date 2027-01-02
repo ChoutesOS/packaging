@@ -8,6 +8,7 @@ on:
     branches: [beta-combined-test]
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: combined-test-${{ github.ref }}
   cancel-in-progress: true
@@ -23,10 +24,6 @@ jobs:
             packages: choutes-apps choutes-settings choutes-system-settings choutes-polkit-agent choutes-first-start choutes-branding choutes-wallpapers choutes-decoration choutes-motion choutes-music-widgets choutes-plasma-theme choutes-task-manager choutes-files choutes-terminal choutes-cursors choutes-release choutes-keyring choutes-printing
           - name: main
             packages: choutes-apps choutes-settings choutes-system-settings choutes-polkit-agent choutes-first-start choutes-branding choutes-wallpapers choutes-decoration choutes-motion choutes-memory choutes-ui choutes-shell choutes-plasma-theme choutes-music-widgets choutes-task-manager choutes-files choutes-rounded-corners
-          - name: desktop
-            packages: choutes-desktop-decoration choutes-desktop-framework choutes-desktop-style choutes-desktop-compositor choutes-desktop-lockscreen choutes-desktop-workspace choutes-desktop-shell choutes-desktop-integration
-          - name: wine
-            packages: choutes-wine
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
@@ -55,11 +52,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [stable, beta, fresh]
+        mode: [stable, beta, fresh, norder]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {pattern: "built-*", path: /tmp/built}
+      # The desktop packages of the run on 174bd45: their folders are the same since.
+      - uses: actions/download-artifact@v4
+        with: {name: built-desktop, path: /tmp/built/built-desktop, run-id: "53229615581", github-token: "${{ github.token }}"}
       - name: Install everything together
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache

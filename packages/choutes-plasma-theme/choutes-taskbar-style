@@ -22,9 +22,9 @@ config="${XDG_CONFIG_HOME:-${HOME}/.config}"
 # id, name, description, accent colour, buttons on the left and on the right of the title bar,
 # Start menu
 styles=(
-  "islands|Dynamic|One glass island in the middle with Start, search, apps, tray and clock|#7C46F3|M|IAX|default"
-  "horizon|Horizon|A thin status line at the top and a dock of apps at the bottom|#6A2DEB|M|IAX|horizon"
-  "bar|Mosaic|Separate glass tiles: apps at the bottom, tray and clock in the top corner|#8B5CF6|M|IAX|tiles"
+  "islands|Dynamic|One glass island in the middle with Start, search, apps, tray and clock|#7C46F3||IAX|default"
+  "horizon|Horizon|A thin status line at the top and a dock of apps at the bottom|#6A2DEB||IAX|horizon"
+  "bar|Mosaic|Separate glass tiles: apps at the bottom, tray and clock in the top corner|#8B5CF6||IAX|tiles"
 )
 
 # The styles of earlier releases that are gone (classic, seven, dock, side) all get Dynamic.

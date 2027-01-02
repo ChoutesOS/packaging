@@ -22,20 +22,13 @@ PACMAN=pacman
 if [ -z "${PKEXEC_UID:-}" ] && [ -n "${CHOUTES_ROOT:-}" ]; then
     root=$CHOUTES_ROOT
 else
-    # the package tools of ChoutesOS are in a folder of their own
-    export PATH=/usr/lib/choutes/pkg:/usr/bin
+    export PATH=/usr/bin
 fi
 STATE=$root/var/lib/waydroid
 LOG=$root/var/log/choutes-android-support.log
 NEEDED_MB=5000
 
 fail() { echo "error:$1"; exit 1; }
-
-token() {
-    [ -n "$root" ] && return 0
-    # shellcheck source=/dev/null
-    . /usr/lib/choutes/pacman-token.sh && choutes_pacman_token
-}
 
 # Android's own network (waydroid0): it asks this PC for an address and for
 # names, and goes out to the internet. Nothing from outside comes in.
@@ -90,7 +83,6 @@ uninstall() {
         mountpoint -q "$STATE/rootfs" && fail busy
     fi
     if "$PACMAN" -Qq waydroid >/dev/null 2>&1; then
-        token || fail packages
         "$PACMAN" -Rs --noconfirm waydroid >>"$LOG" 2>&1 || fail packages
     fi
     firewall delete
@@ -127,7 +119,6 @@ install)
     [ "${free:-0}" -ge "$NEEDED_MB" ] || fail disk
 
     echo "step:packages"
-    token || fail packages
     "$PACMAN" -S --needed --noconfirm waydroid >>"$LOG" 2>&1 || fail packages
 
     # each Android app in a window of its own, from the first start

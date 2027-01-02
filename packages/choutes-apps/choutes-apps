@@ -4,8 +4,7 @@
 
 One program (/usr/lib/choutes/apps/choutes-apps, package choutes-app-base) runs each of
 them; every application is a package of its own with its window, launcher, and menu entry.
-Welcome is gone since 5.5.19-8: "choutes-welcome" (the old launcher name, kept for older
-shortcuts) opens Settings, and its autostart only puts Software into the background:
+Welcome is gone since 5.5.19-8, with its old launcher name and options.
   choutes-store --autostart               at login: Software in the background for this user, once
   choutes-store                           Software (package choutes-store): applications
                                             from Flathub and the AUR, and the updates of the system
@@ -17,10 +16,9 @@ shortcuts) opens Settings, and its autostart only puts Software into the backgro
                                             the system packages and the AUR once a week; a
                                             notification tells about waiting updates and about a new
                                             version of ChoutesOS, with "Update Now"
-  choutes-driver-manager                  Drivers (package choutes-driver-manager)
   choutes-apps --selftest DIR               draw every window to DIR without a display and fail on
                                             any QML warning (used when the packages are checked)
-The program also takes the options of the launchers directly (--app store, --app drivers, ...).
+The program also takes the options of the launcher directly (--app store, --app whatsnew, ...).
 """
 import argparse
 import configparser
@@ -40,9 +38,8 @@ SHARE = Path(os.environ.get("CHOUTES_APPS_DATA", os.environ.get("CHOUTES_WELCOME
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "choutes-welcomerc"
 STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state"))) / "choutes"
 CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "choutes-updates"
-# The pages of the old Welcome window; older shortcuts pass them (see LEGACY_PAGES).
-PAGES = ["welcome", "performance", "look", "system", "apps", "done"]
-PAGE_ALIASES = {"drivers": "system", "updates": "system", "gaming": "performance", "help": "done"}
+# The pages that Software opens on (--page).
+STORE_PAGES = ["updates", "installed", "appimages"]
 APPS_QML = {"store": "org/choutes/software/Software.qml",
             "whatsnew": "WhatsNew.qml", "setup": "Setup.qml"}
 # Drivers, Cleaner, Reset, Restore Points and Windows App Support are pages of Settings since
@@ -2432,8 +2429,6 @@ def open_store(install):
 
 
 # The system tools are pages of Settings (choutes-system-settings 2026.12.26-2 or later).
-# The pages of the old Welcome window and the pages of Settings that took them over.
-LEGACY_PAGES = {"performance": "system/performance", "look": "personalization/colors", "system": "system", "apps": "apps"}
 SETTINGS_PAGES = {"update": "updates", "drivers": "system/drivers", "cleaner": "system/storage",
                   "restore": "system/restore-points", "secureboot": "system/secure-boot",
                   "windows": "gaming/windows-programs", "reset": "system/recovery#reset-pc",
@@ -5260,9 +5255,8 @@ def root_session_class():
 
 def main():
     parser = argparse.ArgumentParser(description="ChoutesOS desktop tools")
-    # "welcome" and no --app: the old Welcome window, which is gone; Settings opens instead.
-    parser.add_argument("--app", choices=sorted(set(APPS_QML) | set(SETTINGS_PAGES) | {"welcome"}), default="welcome")
-    parser.add_argument("--page", choices=PAGES + list(PAGE_ALIASES), default="welcome")
+    parser.add_argument("--app", choices=sorted(set(APPS_QML) | {"update"}), default="store")
+    parser.add_argument("--page", choices=STORE_PAGES, default="")
     parser.add_argument("--autostart", action="store_true")
     parser.add_argument("--background", action="store_true")
     parser.add_argument("--weekly", action="store_true")
@@ -5281,20 +5275,6 @@ def main():
     if args.show and not re.fullmatch(r"(flathub|flatpark|ref|pkg|pacman|aur):[A-Za-z0-9._+-]{1,200}", args.show):
         args.show = ""
 
-    # Welcome is gone (5.5.19-8): its old launchers open Settings, on the page that took over.
-    if args.app == "welcome" and not args.autostart and not args.selftest:
-        page = LEGACY_PAGES.get(PAGE_ALIASES.get(args.page, args.page), "")
-        try:
-            subprocess.Popen(["systemsettings"] + (["--page", page] if page else []), start_new_session=True,
-                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        except OSError:
-            pass
-        return 0
-    # Drivers, Cleaner, Restore Points, Reset, Windows App Support are pages of Settings:
-    # their old launchers, shortcuts and notifications open those pages.
-    if args.app in SETTINGS_PAGES and args.app != "update":
-        open_settings_page(SETTINGS_PAGES[args.app])
-        return 0
     # Software Update is part of Software: its Updates page.
     if args.app == "update":
         args.app, args.page = "store", "updates"
@@ -6300,7 +6280,7 @@ def main():
             if not self._whatsNew:
                 data = whats_new(notes=state_notes()) or {"state": "ok", "highlights": [], "changes": []}
                 self._whatsNew = json.dumps(data)
-                missing = [h for h in data.get("highlights", []) if h.get("text") in ("Updated to a new version.", "Added to this computer.")]
+                missing = [h for h in data.get("highlights", []) if h.get("text") in (tr("Updated to a new version."), tr("Added to this computer."))]
                 if missing and self._app == "whatsnew":
                     def fetch():
                         notes = fetch_notes()
@@ -8278,7 +8258,7 @@ def main():
                            "--why=Installing updates", "--mode=block", *command]
             process.start(command[0], command[1:])
 
-    app_name = "store" if args.app == "welcome" else args.app   # the selftest without --app
+    app_name = args.app
     titles = {"drivers": "Drivers", "store": "Software",
               "cleaner": "Cleaner", "reset": "Reset System", "whatsnew": "What's New",
               "setup": "ChoutesOS Setup", "games": "Game Center",

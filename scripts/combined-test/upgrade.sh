@@ -5,7 +5,8 @@
 # stable, beta: a system with every package that the channel has now, updated with pacman -Syu
 # fresh: a new system with every package of the next Beta
 set -uo pipefail
-mode="$1"; old="$2"; new="$3"; T=/target; failed=0
+mode="$1"; order=first; [[ "${mode}" != norder ]] || { mode=stable; order=last; }   # norder: stable, with [choutes] after the other repositories
+old="$2"; new="$3"; T=/target; failed=0
 ok() { echo "ok    $1"; }
 bad() { echo "WRONG $1"; failed=1; }
 pacman-key --init >/dev/null 2>&1; pacman-key --populate >/dev/null 2>&1
@@ -24,9 +25,11 @@ bsdtar -tf /next/choutes.db.tar.gz | sed -n 's|^\([^/]*\)/$|\1|p' | sort > /tmp/
 echo "== What changes against ${mode}"; diff /tmp/live.txt /tmp/next.txt | grep '^[<>]'
 
 conf() {   # conf FILE now|next
-  { printf '[options]\nArchitecture = auto\nParallelDownloads = 8\nSigLevel = Required DatabaseOptional\nDisableSandbox\n[choutes]\n'
-    printf 'SigLevel = Never\nServer = file:///%s\n' "$2"
-    printf '[core]\nInclude = /etc/pacman.d/mirrorlist\n[extra]\nInclude = /etc/pacman.d/mirrorlist\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n'; } > "$1"
+  local own; own="$(printf '[choutes]\nSigLevel = Never\nServer = file:///%s' "$2")"
+  { printf '[options]\nArchitecture = auto\nParallelDownloads = 8\nSigLevel = Required DatabaseOptional\nDisableSandbox\n'
+    [[ "${order}" == last ]] || echo "${own}"
+    printf '[core]\nInclude = /etc/pacman.d/mirrorlist\n[extra]\nInclude = /etc/pacman.d/mirrorlist\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n'
+    [[ "${order}" != last ]] || echo "${own}"; } > "$1"
 }
 conf /tmp/now.conf now; conf /tmp/next.conf next
 P() { local c="$1"; shift; pacman --root "${T}" --dbpath "${T}/var/lib/pacman" --config "${c}" --cachedir /cache --gpgdir /etc/pacman.d/gnupg \

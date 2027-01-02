@@ -29,7 +29,7 @@ jobs:
             cava plasma-workspace plasma-desktop plasma5support plasma-pa libplasma kirigami kwin spectacle \
             qt6-base qt6-declarative qt6-5compat qt6-websockets python python-websockets kconfig \
             noto-fonts noto-fonts-cjk python-dbus python-gobject \
-            pipewire pipewire-pulse pipewire-audio wireplumber libpulse mesa libcap xorg-xwayland
+            pipewire pipewire-pulse pipewire-audio wireplumber libpulse mesa libcap xorg-server-xvfb gdb
 
       - name: Build the package
         run: |
@@ -52,7 +52,7 @@ jobs:
           su tester -c "XDG_RUNTIME_DIR=/tmp/xdg OUT=$PWD/out dbus-run-session -- bash $PWD/packages/choutes-music-widgets/test/desktop-test.sh" 2>&1 | tee out/test.log
           result=${PIPESTATUS[0]}
           for log in kwin plasmashell spectacle; do
-            echo "::group::${log}.log"; tail -n 80 "out/${log}.log" 2>/dev/null; echo "::endgroup::"
+            echo "::group::${log}.log"; tail -n 150 "out/${log}.log" 2>/dev/null; echo "::endgroup::"
           done
           # The pictures, small, in the log of the run (base64 JPEG between the markers).
           for png in out/*.png; do

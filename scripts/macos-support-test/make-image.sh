@@ -20,7 +20,7 @@ cat >> /etc/pacman.conf <<'CONF'
 [choutes]
 Server = https://packages.choutes.com/$arch
 CONF
-pacman -Syu --noconfirm --needed arch-install-scripts e2fsprogs >/dev/null
+pacman -Syu --noconfirm --needed arch-install-scripts e2fsprogs python >/dev/null
 
 mapfile -t deps < <(bash -c "source '${SRC}/packages/choutes-system-settings/PKGBUILD'; printf '%s\n' \"\${depends[@]}\"")
 packages=(base linux-choutes sudo polkit kwin xorg-xwayland plasma-integration breeze-icons noto-fonts mesa vulkan-swrast
@@ -36,6 +36,9 @@ mkdir -p /tmp/none
 # Settings takes its place, as on ChoutesOS
 pacman -r "${R}" -Q systemsettings >/dev/null 2>&1 && pacman -r "${R}" -Rdd --noconfirm systemsettings | tail -1
 pacman -r "${R}" --cachedir /tmp/none -Udd --noconfirm --overwrite '*' "${PKGS}"/choutes-system-settings-[0-9]*.pkg.tar.zst | tail -2
+pacman -r "${R}" --cachedir /tmp/none -Udd --noconfirm --overwrite '*' "${PKGS}"/choutes-plasma-theme-[0-9]*.pkg.tar.zst > /tmp/theme.log 2>&1 \
+  || { tail -40 /tmp/theme.log; exit 1; }
+tail -12 /tmp/theme.log
 install -Dm644 -t "${R}/opt/test/repo/" "${PKGS}"/choutes-darling-[0-9]*.pkg.tar.zst
 repo-add -q "${R}/opt/test/repo/macos-test.db.tar.gz" "${R}"/opt/test/repo/*.pkg.tar.zst
 sed -i 's|^\[choutes\]|[macos-test]\nSigLevel = Optional TrustAll\nServer = file:///opt/test/repo\n\n&|' "${R}/etc/pacman.conf"
@@ -44,6 +47,9 @@ arch-chroot "${R}" pacman -Sy >/dev/null
 install -d "${R}/usr/lib/choutes/pkg"; mv "${R}"/usr/bin/pacman "${R}"/usr/bin/pacman-* "${R}/usr/lib/choutes/pkg/"
 install -Dm644 "${SRC}/packages/choutes-apps/choutes-pacman-token.sh" "${R}/usr/lib/choutes/pacman-token.sh"
 install -Dm644 "${SRC}/packages/choutes-release/os-release" "${R}/usr/share/choutes/os-release"
+
+# colour and fine lines behind the windows, so the pictures show whether the glass blurs
+python3 "${SRC}/scripts/macos-support-test/wallpaper.py" > "${R}/opt/test/wallpaper.svg"
 
 echo "== the test user, its desktop and the network"
 systemd-machine-id-setup --root="${R}" >/dev/null 2>&1
@@ -85,6 +91,8 @@ START
 # nobody is there to wake the screen
 printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "${R}/home/tester/.config/kscreenlockerrc"
 printf '[AC][Display]\nDimDisplayWhenIdle=false\nTurnOffDisplayWhenIdle=false\n' > "${R}/home/tester/.config/powerdevilrc"
+# KWin leaves its blur out when the processor draws the desktop, unless it is asked for by name
+printf '[Plugins]\nblurEnabled=true\n' > "${R}/home/tester/.config/kwinrc"
 chown -R 1000:1000 "${R}/home/tester"
 
 cp "$(ls -d "${R}"/usr/lib/modules/*/vmlinuz | head -1)" "${OUT}/vmlinuz"

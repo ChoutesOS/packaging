@@ -178,7 +178,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'e3083e3a7d65c30402e6cb966994b90dd90756776649dc6690af7c7dbb28bc71'
             '11d626edb2b645002359719de41312bb8b8d1b09a3647fe1611389916db7e67b'
             '74dbc6ae0c7d4346d4bb42351caddae11079620c2ff2f57cdedf16699b00f7fc'
-            '543902a5d49bdcfcc6b7ec5216396c8354517db39716fd0eada26593908887f2'
+            '0dc88802c340fd2755738c2f206088c1072ef1766fa839b33ca14566a9a8893e'
             'cf76caec103c28a160d74abfa3be79ad40507207de9316818fd39803c3059ba4'
             '654e1d24a25a0173d1d241b3fe311437d826dcd1b890c9eda5df64676ebf6943'
             '9a9f56da5f0f906cdccc5692c5bde03a86206f7e56cb6c09b5b9925faff3405f'
@@ -192,7 +192,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '9a0d212b577b82b7f511af1ad5676b020634dcd4ac450c89fea460e981f60e8b'
             'ef6e1baae770ca255f937801de2ce5163b05acf15b68ee472878a91ad1479e41'
             '1deaf13b6cf317b95ec4da84a6018f5929f93e183bfd61e0d7148d6630f34661'
-            '89fe145fa320158d4160d0ef5a788c214230bc83fcfd5c7cb0989fedf44351b1'
+            '0517bb404a16d63d895bf4c46333e021e48c4d0256ca1a0f032fa8994fb2855b'
             'a6f8d3364af1e751a18045b1a273d4d3c44bef211e4a034dcd062b3280855c7a'
             'aa74b03937c58fbc927356131daa80f17e71cd5d82b30fbc17320ccd974dced9'
             '7833f754e3fbee9d4b42a0e60bcb28226eb86f6bc93e795562d1dfd8a45a727c'
@@ -209,7 +209,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '67ff652e1073d60df9ee274eac65c5a373ca068726202d3afe02fa15c5c57794'
             '35cd0d441ee37709ba64fede7b3b1c3b56c8de2db44d4361b5cb0294a5fd8324'
             '4d7dcc1e66a3b6ae4ca7279e87ab15ccb803b61537d09d924b270f635459b87a'
-            'bde30f0ead4d3eaf2633ff7c4dd4ba29d1ee630ac447069a2bc1669106eb8de6'
+            '913efaabe68e758063adae6e42c1843fb0fc45227cb9991e522421f885c415f6'
             'c934c4caa580be52d0f5c28134ce359df61f85f826a87f975b3fd02cb3690c15'
             'b590fe02a4f1ec034638177f7ba3c68533d37e275435323526247090eb335136'
             '46e5f14ba4125058cb29637bb3ff14528b9632e03bdedecd89787de63aa48c71'
@@ -219,7 +219,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'ce45fb458c2b54861ea4bd6ca5e0455702a46be3b301df69f647891000ba4dba'
             '7952ccb2a9d5a3313629ed9b1963054d792c37ee2ba090e413006ced2fdef7ec'
             '97442ba36302011ef5f9b6f046adaec650f2fd4dec8c6ae10f0c939161a64bc0'
-            '6266f84946583838ebfe6700d254d0dbc5d0071135c9fdf3ccc52d0f68244546'
+            'daaad207f20323f0e04c25a745733825397d8cbc42bbfec5411bc1bcc5231e3d'
             '0eddcfef0c169b9e39b4d37b91d0aeefd00659ea57481b0d3dfde97647afbec1'
             '693e9370115cceb9465e0a3ee9f7da9fc351978ccd1d0d76f3ea18433da27207'
             'b9edcb2ac35f71b9eb9e9139697430852af50c5b22feb37e49f7382440b60e35'
@@ -1036,14 +1036,17 @@ PY
   # /etc/xdg/kwinrc), in the global themes too; Klassy rounds all four corners itself, so the
   # Rounded Corners effect stays off.
   # install-overlay.sh (above) put the old Aurorae decoration in /etc/xdg/kwinrc; it becomes the
-  # ChoutesOS one: the application's icon and title on the left, minimise, maximise and close on
+  # ChoutesOS one: nothing on the left (no icon, no title), minimise, maximise and close on
   # the right, no border (the window edges still resize).
   sed -i -e 's/^library=org\.kde\.kwin\.aurorae$/library=org.kde.klassy/' \
          -e 's/^theme=__aurorae__svg__Choutes\(Dark\|Light\)$/theme=Klassy/' \
          -e 's/^BorderSize=Tiny$/BorderSize=None/' \
          -e 's/^kwin4_effect_shapecornersEnabled=true$/kwin4_effect_shapecornersEnabled=false/' \
          -e 's/^# The window decoration of Choutes\( Project\|OS\).*/# The window decoration of ChoutesOS (choutes-decoration, settings in \/etc\/xdg\/klassy\/klassyrc)./' \
-         -e '/^# its 1 pixel border and its buttons/d' "${pkgdir}/etc/xdg/kwinrc"
+         -e '/^# its 1 pixel border and its buttons/d' \
+         -e 's/^ButtonsOnLeft=.*/ButtonsOnLeft=/' "${pkgdir}/etc/xdg/kwinrc"
+  # 0.22.0: no app icon on the left of the title bar (and no title: choutes-decoration).
+  grep -qx 'ButtonsOnLeft=' "${pkgdir}/etc/xdg/kwinrc" || { echo "kwinrc still has a button on the left" >&2; return 1; }
   grep -qx 'BorderSize=None' "${pkgdir}/etc/xdg/kwinrc" && grep -qx 'ButtonsOnRight=IAX' "${pkgdir}/etc/xdg/kwinrc" \
     || { echo "kwinrc has not the buttons and borders of the ChoutesOS window decoration" >&2; return 1; }
   local _lnf

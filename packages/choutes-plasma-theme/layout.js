@@ -20,7 +20,7 @@ var left = choutesBar("center", "bottom");
 var middle = left;
 var right = left;
 try {
-    ConfigFile("choutesrc", "Taskbar").writeEntry("Layout", "2");   // choutes-tray-tidy: nothing to redo
+    ConfigFile("choutesrc", "Taskbar").writeEntry("Layout", "3");   // choutes-tray-tidy: nothing to redo
 } catch (error) {
     print("ChoutesOS: " + error);
 }

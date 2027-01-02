@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The disk of a test PC for Android Support: the Choutes Kernel, the firewall on, a plain
 # desktop session (KWin with the ChoutesOS theme, window decoration and glass) that runs guest.sh,
-# and Settings. PACKAGE_DIR holds choutes-system-settings, choutes-plasma-theme, choutes-settings
-# and choutes-pacman-token.sh. Run in a privileged archlinux container.
+# and Settings. PACKAGE_DIR holds choutes-system-settings and choutes-plasma-theme.
+# Run in a privileged archlinux container.
 # Usage: make-image.sh SOURCE_DIR OUT_DIR PACKAGE_DIR
 set -euo pipefail
 SRC="$1"; OUT="$2"; PKGS="$3"
@@ -39,10 +39,9 @@ echo "== ChoutesOS packages, without what they depend on"
 mkdir -p /tmp/none
 pacman -r "${R}" --cachedir /tmp/none -Sdd --noconfirm --noscriptlet choutes-decoration choutes-wallpapers | tail -2
 pacman -r "${R}" --cachedir /tmp/none -Udd --noconfirm --noscriptlet --overwrite '*' \
-  "${PKGS}"/choutes-{system-settings,plasma-theme,settings}-[0-9]*.pkg.tar.zst | tail -2
+  "${PKGS}"/choutes-{system-settings,plasma-theme}-[0-9]*.pkg.tar.zst | tail -2
 install -Dm755 -t "${R}/usr/libexec/choutes-settings/" "${APP}/data/libexec/android" "${APP}/data/libexec/android-support"
 install -Dm644 -t "${R}/usr/share/polkit-1/actions/" "${APP}/data/polkit/org.choutes.settings.androidsupport.policy"
-install -Dm644 "${PKGS}/choutes-pacman-token.sh" "${R}/usr/lib/choutes/pacman-token.sh"
 install -Dm644 "${SRC}/packages/choutes-release/os-release" "${R}/usr/share/choutes/os-release"
 
 echo "== the test user, its desktop and the network"
@@ -97,9 +96,9 @@ positionrule=2
 size=1280,800
 sizerule=2
 maximizehoriz=false
-maximizehorizrule=2
+maximizehorizrule=3
 maximizevert=false
-maximizevertrule=2
+maximizevertrule=3
 
 [General]
 count=1

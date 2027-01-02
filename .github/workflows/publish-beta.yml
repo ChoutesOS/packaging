@@ -8,6 +8,11 @@ on:
         required: false
         default: ""
         type: string
+      source:
+        description: "Branch whose package folders are built (empty: release1). It must already be merged into release1, and packages must be named"
+        required: false
+        default: ""
+        type: string
       dry_run:
         description: "Build and check only, upload nothing"
         required: true
@@ -31,6 +36,27 @@ jobs:
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Package folders from a merged branch
+        if: inputs.source != ''
+        env:
+          SOURCE: ${{ inputs.source }}
+          PACKAGES: ${{ inputs.packages }}
+        run: |
+          # for a fix built on an older base, such as the Settings that Stable has
+          [[ "${SOURCE}" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "error: not a branch name: ${SOURCE}"; exit 1; }
+          [[ -n "${PACKAGES}" ]] || { echo "error: name the package folders to build from ${SOURCE}"; exit 1; }
+          git fetch -q origin "refs/heads/${SOURCE}:refs/remotes/origin/${SOURCE}"
+          git merge-base --is-ancestor "origin/${SOURCE}" HEAD \
+            || { echo "error: ${SOURCE} is not merged into ${GITHUB_REF_NAME}"; exit 1; }
+          for n in ${PACKAGES}; do
+            [[ "${n}" =~ ^[a-z0-9][a-z0-9.+_-]*$ ]] || { echo "error: not a package folder: ${n}"; exit 1; }
+            rm -rf "packages/${n}"
+            git checkout "origin/${SOURCE}" -- "packages/${n}"
+            echo "packages/${n} from ${SOURCE} ($(git rev-parse --short "origin/${SOURCE}"))"
+          done
 
       - name: Tools, signing key and R2 access
         env:
