@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # ChoutesOS remove guard, run by pacman before packages are removed (00-choutes-guard-remove.hook;
-# packages that another package replaces too).
+# pacman -R, -Rs, -Rns, -Rdd, -Rc, paru -R, yay -R, and packages that another package replaces).
 # Like an atomic system, the parts of ChoutesOS stay: the removal stops, nothing is changed.
 #   - every ChoutesOS package (choutes-*), the guards included;
 #   - the parts that the system needs to start and to show its desktop (the list below);
@@ -11,10 +11,8 @@
 # chroot (the installer, a repair from the installation medium) is not checked.
 # Every stop is written to /var/log/choutes-warnings.log.
 set -u
-export PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
 LOG=/var/log/choutes-warnings.log
-# shellcheck source=choutes-text.sh
-. /usr/lib/choutes/choutes-text.sh
+DISCORD="https://discord.gg/nYdsKv7Fra"
 # The base of the system and of the ChoutesOS desktop.
 CORE=(base filesystem glibc bash coreutils systemd systemd-libs systemd-sysvcompat dbus dbus-broker
       util-linux shadow pam sudo polkit pacman archlinux-keyring linux-firmware mkinitcpio grub efibootmgr
@@ -85,7 +83,20 @@ fi
 (( ${#stopped[@]} )) || exit 0
 mapfile -t stopped < <(printf '%s\n' "${stopped[@]}" | sort -u)
 printf '%s remove-stopped: %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${stopped[*]:0:20}" >>"${LOG}" 2>/dev/null || true
-printf '\n  %s\n\n    %s\n\n  %s\n  %s\n\n' "$(t 'STOPPED: this would remove a part of ChoutesOS. Nothing was changed.')" "${stopped[*]:0:12}" \
-  "$(t 'Apps that you installed can be removed with %s, or in Software.' 'choutes remove NAME')" \
-  "$(t 'Help: %s' 'https://discord.gg/nYdsKv7Fra')"
+cat <<TEXT
+
+  STOPPED: this would remove a part of ChoutesOS. Nothing was changed.
+
+    ${stopped[*]:0:12}
+
+  ChoutesOS keeps its own parts, the desktop, and the last kernel, like an atomic
+  system, so that the computer always starts and stays supported. Removing them with
+  pacman, paru, or yay (also with -Rdd) is not possible.
+
+  Applications that you installed yourself can be removed in Software, or with:
+    choutes remove NAME
+  Printing and scanning: Usage Profile (Gaming removes them).
+  Questions? Ask on the ChoutesOS Discord server: ${DISCORD}
+
+TEXT
 exit 1

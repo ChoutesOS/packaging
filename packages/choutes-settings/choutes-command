@@ -1,44 +1,40 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# choutes: the only package command of ChoutesOS.
-# Updates go the tested way of Settings > Updates (the whole system together, installed at the next
-# restart, with a restore point); applications are installed and removed through the same helper as
-# Software, so the parts of ChoutesOS are never removed. ChoutesOS packages need no password;
-# packages from outside ChoutesOS do.
+# choutes: the ChoutesOS command for the terminal, in place of pacman for everyday work.
+# Updates go the tested way of Software (the whole system together, with a Btrfs snapshot before
+# and after); applications are installed and removed through the same helper as Software, so the
+# parts of ChoutesOS are never removed. Asks for the password when it is needed (pkexec).
 set -u
-export PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
-# shellcheck source=choutes-text.sh
-. "${CHOUTES_LIB:=/usr/lib/choutes}/choutes-text.sh"
-HELPER=${CHOUTES_LIB}/system-update
+export LC_ALL="${LC_ALL:-C.UTF-8}"
+HELPER=/usr/lib/choutes/system-update
 DISCORD="https://discord.gg/nYdsKv7Fra"
-bold=$'\e[1m'; purple=$'\e[38;2;150;96;248m'; red=$'\e[31m'; plain=$'\e[0m'
-[[ -t 1 ]] || { bold=""; purple=""; red=""; plain=""; }
-
-title() { printf '%s' "${bold}"; t "$@"; printf '%s' "${plain}"; }
-problem() { { printf '%s' "${red}"; t "$@"; printf '%s' "${plain}"; } >&2; }
-row() { printf '  %-28s %s\n' "$1" "$(t "$2")"; }
+bold=$'\e[1m'; purple=$'\e[38;2;150;96;248m'; green=$'\e[32m'; red=$'\e[31m'; dim=$'\e[2m'; plain=$'\e[0m'
+[[ -t 1 ]] || { bold=""; purple=""; green=""; red=""; dim=""; plain=""; }
 
 usage() {
-  echo "${purple}${bold}choutes${plain}: $(t 'the ChoutesOS command for apps and updates')"
-  echo
-  row 'choutes update' 'get every update (the system is updated at the next restart)'
-  row 'choutes check' 'only show which updates are waiting'
-  row 'choutes install NAME...' 'install apps'
-  row 'choutes remove NAME...' 'remove apps'
-  row 'choutes search WORD' 'find an app'
-  row 'choutes info NAME' 'details of an app'
-  row 'choutes list' 'the apps that you installed'
-  row 'choutes repair' 'repair updates and installations that do not work'
-  row 'choutes clean' 'free space: old downloads, unused parts, old logs'
-  row 'choutes kernel' 'the kernel in use and the installed kernels'
-  row 'choutes desktop on|off' 'start the desktop, or only the text console'
-  row 'choutes version' 'the version of ChoutesOS'
-  echo
-  row '-y, --yes' 'no questions (answer yes)'
-  echo
-  t 'NAME is a package name, or a Flathub ID such as %s.' org.gimp.GIMP
-  t 'The parts of ChoutesOS are protected and cannot be removed.'
-  t 'Help: %s' "${DISCORD}"
+  cat <<TEXT
+${purple}${bold}choutes${plain}: the ChoutesOS command
+
+  choutes update [-y]          get the updates: the system at the next restart, Flatpak apps now
+  choutes upgrade [-y]         the same as update
+  choutes check                only show which updates are waiting
+  choutes install NAME... [-y] install applications (Arch and ChoutesOS repositories, the AUR,
+                               or a Flathub ID such as org.gimp.GIMP)
+  choutes remove NAME... [-y]  remove applications (never a part of ChoutesOS)
+  choutes search WORD          search the repositories and Flathub
+  choutes info NAME            details of a package
+  choutes list                 the applications installed by you (packages and Flatpak)
+  choutes clean [-y]           free space: old package versions, unused Flatpak runtimes, old logs
+  choutes kernel               the kernel in use and the installed kernels
+  choutes desktop on|off       start KDE Plasma at every start, or only the text console
+  choutes version              the version of ChoutesOS
+  choutes help                 this text
+
+  -y, --yes                    no questions (answer yes)
+
+Updates and the parts of ChoutesOS are protected: pacman -Syu and removing a part of
+ChoutesOS are stopped. Software (application menu) does the same with a window.
+TEXT
 }
 
 yes=0
@@ -52,58 +48,54 @@ for a in "$@"; do
   esac
 done
 
-ask() {   # ask QUESTION [VALUE...]: yes unless the person says no (always yes with -y)
+ask() {   # ask QUESTION: yes unless the person says no (always yes with -y)
   (( yes )) && return 0
   [[ -t 0 ]] || return 0
-  local answer="" first
-  first="$(gettext -- y)"     # the letter for yes in this language
-  read -r -p "$(t "$@") [${first^^}/$(gettext -- n)] " answer || answer=""
-  [[ -z "${answer}" || "${answer,,}" == y* || "${answer,,}" == "${first}"* ]]
-}
-nothing() { t 'Nothing was changed.'; exit 0; }
-
-root() {   # root ARGS...: the helper of Software as root
-  if [[ "$(id -u)" == 0 ]]; then "${HELPER}" "$@"; else pkexec "${HELPER}" "$@"; fi
+  local answer=""
+  read -r -p "${1} [Y/n] " answer || answer=""
+  [[ -z "${answer}" || "${answer,,}" == y || "${answer,,}" == yes ]]
 }
 
-# The AUR, as this account; the password is asked for the installation. sudo starts the package
-# tools through pkg-tools, because they are not in the folders that it knows.
-aur() { paru --pacman "$(type -P pacman)" --sudoflags "${CHOUTES_LIB}/pkg-tools run" "$@"; }
+root() {   # root ARGS...: the helper of Software as root (asks for the password)
+  if [[ "$(id -u)" == 0 ]]; then
+    "${HELPER}" "$@"
+  else
+    pkexec "${HELPER}" "$@"
+  fi
+}
 
 flatpak_id() { [[ "$1" =~ ^[A-Za-z][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+){2,}$ ]]; }
-name_ok() { [[ "$1" =~ ^[a-z0-9@._+][a-z0-9@._+-]*$ ]]; }
-need() { (( ${#args[@]} )) || { echo "choutes $1" >&2; exit 2; }; }
-have() { command -v "$1" >/dev/null 2>&1; }
+name_ok() { [[ "$1" =~ ^[a-z0-9@._+-]+$ ]]; }
 
 pending=0     # updates that check_updates found (-1: not known)
 check_updates() {
   local n=0 list=""
   pending=0
-  title 'Checking for updates…'
-  if have checkupdates; then
+  echo "${bold}Checking for updates…${plain}"
+  if command -v checkupdates >/dev/null 2>&1; then
     list="$(checkupdates 2>/dev/null)"
     if [[ -n "${list}" ]]; then
       n="$(wc -l <<<"${list}")"
-      title 'System packages (%s):' "${n}"
+      echo "${bold}System packages (${n}):${plain}"
       sed 's/^/  /' <<<"${list}" | head -n 40
-      (( n > 40 )) && t '  … and %s more' "$(( n - 40 ))"
+      (( n > 40 )) && echo "  … and $(( n - 40 )) more"
       pending=$(( pending + n ))
     else
-      t 'System packages: up to date'
+      echo "System packages: up to date"
     fi
   else
-    t 'System packages: checked when the update starts'
+    echo "System packages: checked when the update starts"
     pending=-1
   fi
-  if have flatpak; then
+  if command -v flatpak >/dev/null 2>&1; then
     local fl
     fl="$(flatpak remote-ls --updates --columns=application 2>/dev/null | sed '/^$/d')"
     if [[ -n "${fl}" ]]; then
       (( pending >= 0 )) && pending=$(( pending + $(wc -l <<<"${fl}") ))
-      title 'Flatpak apps (%s):' "$(wc -l <<<"${fl}")"
+      echo "${bold}Flatpak applications ($(wc -l <<<"${fl}")):${plain}"
       sed 's/^/  /' <<<"${fl}" | head -n 20
     else
-      t 'Flatpak apps: up to date'
+      echo "Flatpak applications: up to date"
     fi
   fi
 }
@@ -111,7 +103,7 @@ check_updates() {
 case "${cmd}" in
   update|upgrade|up|full-upgrade|dist-upgrade)
     if [[ "$(id -u)" == 0 ]]; then
-      problem 'Run choutes %s as yourself (without sudo).' "${cmd}"
+      echo "Run choutes ${cmd} as yourself (without sudo)."
       exit 1
     fi
     if (( ! yes )); then
@@ -121,111 +113,101 @@ case "${cmd}" in
       # package that replaces an installed one, a new part of ChoutesOS, the kernel) and says
       # "ChoutesOS is up to date." when nothing is new.
       if (( pending != 0 )); then
-        ask 'Get every update now? The system update is installed when the computer restarts.' || nothing
+        ask "Get every update now? The system update is installed when the computer restarts." \
+          || { echo "Nothing was changed."; exit 0; }
       fi
     fi
-    # With -y there is no question about the restart either: the update waits for it.
-    (( ! yes )) || exec choutes-update </dev/null
     exec choutes-update
     ;;
   check|status)
     check_updates
     ;;
   install|in|add)
-    need 'install NAME...'
+    (( ${#args[@]} )) || { echo "choutes install NAME..."; exit 2; }
     for n in "${args[@]}"; do
       if grep -qxF -- "${n}" /usr/share/choutes/blocked-packages 2>/dev/null; then
-        problem '%s cannot be installed. ChoutesOS has its own Files, Software, and choutes.' "${n}"
+        echo "${red}${n} cannot be installed.${plain} ChoutesOS has its own Files, Software, and choutes."
         exit 1
       fi
       if flatpak_id "${n}"; then
-        ask 'Install %s from Flathub?' "${n}" || continue
-        flatpak install --system --noninteractive -y flathub "${n}" || { problem '%s could not be installed.' "${n}"; exit 1; }
+        ask "Install ${n} from Flathub?" || continue
+        flatpak install --system --noninteractive -y flathub "${n}" || { echo "${red}${n} could not be installed.${plain}"; exit 1; }
         continue
       fi
-      name_ok "${n}" || { problem '%s is not a package name.' "${n}"; exit 2; }
+      name_ok "${n}" || { echo "${n}: not a package name."; exit 2; }
       if pacman -Qq -- "${n}" >/dev/null 2>&1; then
-        t '%s is already installed.' "${n}"
+        echo "${n} is already installed."
         continue
       fi
       if ! pacman -Si -- "${n}" >/dev/null 2>&1; then
         # Not in the repositories: the AUR, built here. A package from outside ChoutesOS, so the
         # password is asked.
-        if have paru && aur -Si --aur -- "${n}" >/dev/null 2>&1; then
-          if [[ "$(id -u)" == 0 ]]; then
-            problem 'Run choutes %s as yourself (without sudo).' "${cmd}"
-            exit 1
-          fi
-          t '%s comes from the AUR: people outside ChoutesOS made it.' "${n}"
-          ask 'Build and install %s?' "${n}" || continue
-          # choutes has asked its question, and this name is the one that the person wrote.
-          aur -S --needed --aur --noconfirm --skipreview --removemake -- "${n}" || { problem '%s could not be installed.' "${n}"; exit 1; }
+        if [[ -x /usr/bin/paru ]] && CHOUTES_SOFTWARE=1 /usr/bin/paru -Si --aur -- "${n}" >/dev/null 2>&1; then
+          echo "${n} comes from the AUR, not from ChoutesOS: people outside ChoutesOS made it."
+          ask "Build and install ${n}?" || continue
+          CHOUTES_SOFTWARE=1 /usr/bin/paru -S --needed --aur --skipreview --removemake -- "${n}" \
+            || { echo "${red}${n} could not be installed.${plain}"; exit 1; }
           continue
         fi
-        problem '%s was not found.' "${n}"
-        if have flatpak; then
+        echo "${n} is not in the repositories or the AUR."
+        if command -v flatpak >/dev/null 2>&1; then
           hits="$(flatpak search --columns=application,name -- "${n}" 2>/dev/null | head -n 5)"
-          [[ -n "${hits}" ]] && { t 'On Flathub:'; sed 's/^/  /' <<<"${hits}"; t 'Install one with: %s' 'choutes install ID'; }
+          [[ -n "${hits}" ]] && { echo "On Flathub:"; sed 's/^/  /' <<<"${hits}"; echo "Install one with: choutes install ID"; }
         fi
         exit 1
       fi
-      ask 'Install %s?' "${n}" || continue
+      ask "Install ${n}?" || continue
       root install "${n}" || exit 1
     done
     ;;
   remove|rm|uninstall)
-    need 'remove NAME...'
+    (( ${#args[@]} )) || { echo "choutes remove NAME..."; exit 2; }
     pkgs=()
     for n in "${args[@]}"; do
       if flatpak_id "${n}"; then
-        flatpak info "${n}" >/dev/null 2>&1 || { problem '%s is not installed.' "${n}"; exit 1; }
-        ask 'Remove %s? Your files stay.' "${n}" || continue
+        flatpak info "${n}" >/dev/null 2>&1 || { echo "${n} is not installed."; exit 1; }
+        ask "Remove ${n} (your files in ~/.var stay)?" || continue
         flatpak uninstall --noninteractive -y "${n}" || exit 1
         continue
       fi
-      name_ok "${n}" || { problem '%s is not a package name.' "${n}"; exit 2; }
+      name_ok "${n}" || { echo "${n}: not a package name."; exit 2; }
       pkgs+=("${n}")
     done
     if (( ${#pkgs[@]} )); then
-      ask 'Remove %s? Your files stay.' "${pkgs[*]}" || nothing
+      ask "Remove ${pkgs[*]}?" || { echo "Nothing was changed."; exit 0; }
       root remove "${pkgs[@]}" || exit 1
     fi
     ;;
   search|find|se)
-    need 'search WORD'
-    title 'ChoutesOS packages:'
+    (( ${#args[@]} )) || { echo "choutes search WORD"; exit 2; }
+    echo "${bold}Repositories:${plain}"
     pacman -Ss -- "${args[@]}" 2>/dev/null | head -n 60 || true
-    if have flatpak; then
+    if command -v flatpak >/dev/null 2>&1; then
       echo
-      title 'Flathub:'
-      flatpak search --columns=application,name,description -- "${args[*]}" 2>/dev/null | head -n 20 || true
+      echo "${bold}Flathub:${plain}"
+      flatpak search --columns=application,name,description -- "${args[@]}" 2>/dev/null | head -n 20 || true
     fi
     ;;
   info|show)
-    need 'info NAME'
+    (( ${#args[@]} )) || { echo "choutes info NAME"; exit 2; }
     for n in "${args[@]}"; do
-      pacman -Qi -- "${n}" 2>/dev/null || pacman -Si -- "${n}" 2>/dev/null || flatpak info "${n}" 2>/dev/null \
-        || { problem '%s was not found.' "${n}"; exit 1; }
+      pacman -Qi -- "${n}" 2>/dev/null || pacman -Si -- "${n}" 2>/dev/null || flatpak info "${n}" 2>/dev/null || echo "${n}: not found."
     done
     ;;
   list|ls)
-    title 'Packages that you installed:'
+    echo "${bold}Packages installed by you:${plain}"
     # Not the parts of ChoutesOS: the packages of the image, the ChoutesOS packages, the kernel,
-    # and the desktop.
+    # and KDE Plasma.
     pacman -Qqe 2>/dev/null | grep -vxF -f /usr/share/choutes/system-packages 2>/dev/null \
       | grep -vxF -f <(pacman -Qqg plasma 2>/dev/null; echo plasma-meta) \
       | grep -vE '^(choutes-.*|linux-choutes(-headers)?|base|base-devel|linux-firmware(-.*)?)$' | sed 's/^/  /'
-    if have flatpak; then
-      title 'Flatpak apps:'
+    if command -v flatpak >/dev/null 2>&1; then
+      echo "${bold}Flatpak applications:${plain}"
       flatpak list --app --columns=application,name 2>/dev/null | sed 's/^/  /'
     fi
     ;;
-  repair|fix)
-    ask 'Repair the lists, the signing keys, and the packages of ChoutesOS now? Your files and apps stay.' || nothing
-    root repair
-    ;;
   clean|clear|autoremove)
-    ask 'Free space now (old downloads, unused parts, old logs)?' || nothing
+    ask "Free space now (old package versions, unused Flatpak runtimes, old logs)?" || { echo "Nothing was changed."; exit 0; }
     if [[ "$(id -u)" == 0 ]]; then
       /usr/lib/choutes/cleaner clean package-cache flatpak-unused logs
     else
@@ -233,30 +215,30 @@ case "${cmd}" in
     fi
     ;;
   kernel|kernels)
-    t 'In use: %s' "$(uname -r)"
+    echo "In use: $(uname -r)"
     for f in /usr/lib/modules/*/pkgbase; do
-      [[ -r "${f}" ]] && t 'Installed: %s' "$(<"${f}") ($(basename "$(dirname "${f}")"))"
+      [[ -r "${f}" ]] && echo "Installed: $(<"${f}") ($(basename "$(dirname "${f}")"))"
     done
     ;;
   desktop)
-    # The ChoutesOS desktop: on at every start, or only the text console.
+    # The desktop of ChoutesOS (KDE Plasma): on at every start, or only the text console.
     want="${args[0]:-status}"
     if [[ "${want}" == status ]]; then
-      if systemctl is-enabled --quiet sddm.service 2>/dev/null; then t 'The desktop starts with the computer.'
-      else t 'Only the text console starts with the computer.'; fi
+      if systemctl is-enabled --quiet sddm.service 2>/dev/null; then echo "KDE Plasma starts at every start (choutes desktop off: only the text console)."
+      else echo "Only the text console starts (choutes desktop on: KDE Plasma)."; fi
       exit 0
     fi
-    [[ "${want}" == on || "${want}" == off ]] || { echo "choutes desktop on|off|status" >&2; exit 2; }
+    [[ "${want}" == on || "${want}" == off ]] || { echo "choutes desktop on|off|status"; exit 2; }
     if [[ "$(id -u)" != 0 ]]; then
       exec pkexec /usr/bin/choutes desktop "${want}"
     fi
     if [[ "${want}" == on ]]; then
       systemctl enable sddm.service && systemctl set-default graphical.target || exit 1
-      t 'The desktop starts with the computer.'
+      echo "KDE Plasma starts at every start. Starting it now…"
       systemctl start sddm.service
     else
       systemctl disable sddm.service && systemctl set-default multi-user.target || exit 1
-      t 'Only the text console starts with the computer.'
+      echo "Only the text console starts from the next start (KDE Plasma stays installed)."
     fi
     ;;
   version|--version|-V)
@@ -267,7 +249,9 @@ case "${cmd}" in
     usage
     ;;
   *)
-    problem 'choutes has no command %s. All commands: %s' "${cmd}" 'choutes help'
+    echo "choutes: unknown command: ${cmd}"
+    echo
+    usage
     exit 2
     ;;
 esac

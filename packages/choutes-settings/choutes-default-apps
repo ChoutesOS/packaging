@@ -42,7 +42,7 @@ KEPT = []
 # of the package that replaces it).
 RETIRED_FLATPAKS = [("io.missioncenter.MissionCenter", "/usr/bin/choutes-task-manager")]
 DONE = Path("/var/lib/choutes/default-apps.done")
-ENV = {"PATH": "/usr/lib/choutes/pkg:/usr/bin:/usr/sbin", "LC_ALL": "C", "LANG": "C"}
+ENV = {"PATH": "/usr/bin:/usr/sbin", "LC_ALL": "C", "LANG": "C"}
 FLATHUB = "https://dl.flathub.org/repo/flathub.flatpakrepo"
 
 

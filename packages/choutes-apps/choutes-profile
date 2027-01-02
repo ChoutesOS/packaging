@@ -16,7 +16,6 @@
 # computer (every account) and is kept in /var/lib/choutes/profile.
 set -u
 export LC_ALL=C.UTF-8
-export PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
 STATE=/var/lib/choutes/profile
 GAMING_PKGS=(steam gamemode lib32-gamemode mangohud lib32-mangohud gamescope tritron-launcher)
 GAMING_APPS=(com.vysp3r.ProtonPlus org.prismlauncher.PrismLauncher org.vinegarhq.Sober

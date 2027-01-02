@@ -12502,10 +12502,6 @@ msgid "macOS Support"
 msgstr "macOS-támogatás"
 
 msgctxt "@info"
-msgid "Checking…"
-msgstr "Ellenőrzés…"
-
-msgctxt "@info"
 msgid "Setting up…"
 msgstr "Beállítás…"
 
@@ -12644,10 +12640,6 @@ msgstr "Az alkalmazás telepítése… Ez eltarthat egy ideig."
 msgctxt "@info"
 msgid "Opening the file…"
 msgstr "A fájl megnyitása…"
-
-msgctxt "@action:button"
-msgid "Choose file"
-msgstr "Fájl kiválasztása"
 
 msgctxt "@info"
 msgid "Made for Apple silicon only, so it can't run here"

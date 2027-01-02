@@ -1,17 +1,13 @@
 # Maintainer: ChoutesOS <admin@choutes.com>
 pkgname=choutes-settings
 pkgver=0.19.0
-pkgrel=44
-pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, the choutes command, guards against dangerous commands, the firewall turned on, and the file transfer window'
+pkgrel=43
+pkgdesc='ChoutesOS system settings: kernel and gaming tuning, zram, I/O scheduler, ntsync, defaults, Fastfetch, Helium first start, diagnostics, update helper, guards against dangerous commands, the firewall turned on, and the file transfer window'
 arch=('any')
 url='https://choutes.com'
 license=('GPL-3.0-or-later')
-makedepends=('gettext')
-# Earlier name of this package; computers that have it get this one instead. The versions are the
-# last ones that look for the package tools in /usr/bin (see choutes-pkg-tools).
-conflicts=('choutesos-settings' 'choutes-app-base<5.5.19-9' 'choutes-system-settings<2027.01.01-3'
-           'choutes-polkit-agent<1.0.0-3' 'choutes-first-start<5.0.0-4' 'choutes-branding<5.3.0-2'
-           'choutes-wallpapers<5.2.0-3')
+# Earlier name of this package; computers that have it get this one instead.
+conflicts=('choutesos-settings')
 replaces=('choutesos-settings')
 backup=('var/lib/flatpak/overrides/global')
 # imagemagick and chafa: the picture of the ChoutesOS logo in fastfetch.
@@ -37,6 +33,7 @@ source=('60-choutes-xdg.conf'
         'transfers-SpeedGraph.qml'
         'transfers-GlyphButton.qml'
         'transfers-util.js'
+        'choutes-diag'
         'choutes-flathub.service'
         'choutes-grub-quiet'
         'choutes-grub-quiet.hook'
@@ -51,6 +48,8 @@ source=('60-choutes-xdg.conf'
         'choutes-pacman-guard'
         'choutes-guard-update.hook'
         'choutes-guard-desktop.hook'
+        'choutes-pacman-command'
+        'choutes-aur-command'
         'fastfetch-config.jsonc'
         'fastfetch-tty.jsonc'
         'fastfetch-logo.png'
@@ -103,22 +102,7 @@ source=('60-choutes-xdg.conf'
         'choutes-kwin-color-depth'
         'choutes-grub-quiet-kernels.hook'
         'choutes-command-guard'
-        'choutes-user-tasks.conf'
-        'choutes-pkg-tools'
-        'choutes-pkg-tools.hook'
-        'choutes-pkg-tools.service'
-        'choutes-pkg-tools.conf'
-        'choutes-keys.hook'
-        'choutes-text.sh'
-        'choutes-text.de.po'
-        'choutes-text.es.po'
-        'choutes-text.fr.po'
-        'choutes-text.hu.po'
-        'choutes-text.it.po'
-        'choutes-text.ms.po'
-        'choutes-text.pt_BR.po'
-        'choutes-text.ru.po'
-        'choutes-text.uk.po')
+        'choutes-user-tasks.conf')
 sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '04101f05ea2dbc16120270b8ac1f0b223d62119ffb466c9f54ce87ce6c0d4a71'
             '61b751bff145b9a4ded80ec59f562273597c041c220c45167a7a146edfdce497'
@@ -134,6 +118,7 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             '63161995bf7c5362f018eab3354449dfdc6b065f51597d986ebe6dd71e9fe03f'
             'f89e95496ba19ddc806354b3a536d1d688201679d8460b2085fd468d1d9a5815'
             'faea400b23d454594701ad10c938adbee03f3d67fc5ab8da7ebf4752c0d18a49'
+            '6863279a3338735ef08bbf7cda20a6baab132ed17e1793cf973205814f5c6445'
             '47cfd2dae0a985b36588c5d5dc1c6738b92fcbbf84cd25608f54f122ff080844'
             '71f8c2a6fc0e5877a969cc3364b2b38bc1448eb587026c2c771d9655b16c318c'
             'aaf2951dd35aaa1adb2cb9822856fec9cbc17c72c20c7b3f9b35aaa81d5b8e48'
@@ -141,15 +126,17 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             'f1ae107b757378acd7f61ea695542ddc7de491bf098a80ec426b7da59240ca7c'
             '39997cb82fef4d831ca657162110a911fceb3e1f57031c3dc82d791f79bf4c73'
             '3a7ddbf7e979b3b3250fe6e4a5d825814cd530505df9b7a56da631881cf7f2a3'
-            '196b543c773d25907fdedefb38057365360977ea0d7fc00d72ac0a487e2db174'
+            '34e61acda74a581aa3160218fffa91b7526ffb724d5efe9a7fa006c176875442'
             'aed96e8728ab0eda3a913c411f17db72ddfcdf0f85391fc605d985b4f01950ee'
-            '849e78e26c6c0c4182367295f37565d41bd59aef13e118d844f37056ed5932c6'
+            'bd90100a880acaa7e092b0a137b4d52c2063aaae60d1152c49e77fcd68d8c4d3'
             'ba6e119f96d7a389480868ba2e1ada9be246643a122f18cd5c239f83b0b8ebb2'
-            'fedc2a23df95dafa138daa7e6c6167015c9534a33f03f460ed0c679668567187'
+            '1af3a3bcb6861f921379f1ce09d9debd071ac4bfc18f31ca686c1400d40cb259'
             '4b94ecc2617bdaf60efd8224d59b5672f655931d4f91c67ae9ac424ccac0bff4'
             'a902561dc652ca48a271c6e4b6342b6b7bc84d057990871af77ce305dd51fbc2'
-            'a86d640a58ba85a54d4de5d34b3247fd1e26597f9ee8e1e789218c867baca15b'
-            '77bd1077b7ad7f939b13095fb39586e3feb630c84ceb82095b633bd097aabc81'
+            'a9a383394c2520c8ef6c10465a3c7b479ecbf7f239eabe7094f2cb8a9bcf6932'
+            'ed55225490c20cd83a736edd30c6a8d593228621cb6700dd487eebe7a092fe05'
+            'b40926c01c561a92dd703c562cabda768fe22ba8a1cf35c82a8135ad54d5ab7b'
+            'eabdc55aabd7d8a7e7d457c7acfd9c456507393095af26b7b453163912fcf44b'
             '7f835d0dc4abe19de1f8e0ca1bbc01f6e5f3bfa902fba00a7c4cd7d0e0189381'
             'baa0a97fec247509a508ee907107c048eb9895fd5ed4819a464dc73bb5b41bba'
             'd38025a0ec814c40cd74aff886b424ed34f71ea29752a8611cc109c126a3e16a'
@@ -165,10 +152,10 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             'a3b1a3aad38276149edee750f4e8a982e015dfe5174b0c91aa8f6e36f88fa192'
             '9090ed60cb94c6b562a9143d46fac62924058b57fa8abfead26f50dbb6ff7e5a'
             '0131fc460a9d50d5b9d1b1efeaf1a7acfbf60788331d424236e5370ce2126671'
-            '15dc755f82b40dfcb06f607f990ba4d7717aca7de21b7539c39be6f9898df878'
+            '07931d75a3f7ff62c169206a4298a390a22b0dff1ed82e5c0c9d296d867fbccd'
             'd16131e5caa2b08d0875f38216cb7830c789b69fd44b5be3d0fee6d710dac638'
             '0a5692006d4f917ce26a520ea0769c3c8f7525f978323ccbdef040a13fc33e3f'
-            '5e9154ed663c6202f605308f0ce8471c1f8bdc0010f59f4d63f3b9bc93796dee'
+            '3b7c52ac607904410cba99f6850bb9f3a3206750733dfecaaa20c196765cc996'
             'da6d0592c942609b6693aac583631d60a5f64b5a6562b1cc0c858cbb55aa869f'
             'ea95ffe09ea5ff6b51ddfe3c3feff2611aceb60d498ce054e3fd03249c381a52'
             '22a5dc31f47f9e4923ab9355117f754757843893d1ee14d6c3525f67ebe2192c'
@@ -191,31 +178,16 @@ sha256sums=('e97d323d48db0e5e4249f3df60c20191f4fb05286765ac7277c2d2034d106550'
             'e8113eeb263a26500301b144c29ef16de5a69cadbc4bf7559924430020d3ece7'
             '30681acdea8808209c12d1eafa27b472cdefe15db0f0330db18670aaa8e68793'
             '5d72201b43debb12a89cc2e4b6c6d3bd5fec889da10fa90c083b55d1a9a4961b'
-            '480c7aa86545f1214922ef8a46f266187d0aa032778610daba97111a4c9c9553'
+            '4888894719982de03a811392b9f85441aeb833338bc3cb5833c7d7e02e32eccd'
             '51371fbca2494a9e890ea6f8d84060b9c49854a7cf06ff6fb6a1066fb783eb6c'
-            'c9095fc65687b87ad45e88d7dd4eee1a77843d5c8c9c3bb283768b08a438cb2b'
+            'aaa1793f8c810bf9a7f2512a637630ea92d39ac9fd18eaecf292df6bbaebf59a'
             '6f6e4fb0710301d6f43e06e5525d0d750bc5f3fb4367cdf525cb7d5cb8ab9135'
             '80ebb7d5fb56d53130bcd7471d2e6806ebc1e6bc10d5702a4f8147faf2519f9f'
             '93bf8c58233e0e68f717b162c698f3cd983da450df48daf3a36dd97969b299f4'
             'd4957512f66af951c35312aae412a9e6564ee2310f398a8f42182f9836d0bfc3'
             '41d287ac264a6fdf75b4e64cff19e7a0e3252e72bd666a2390697f24042fef31'
-            'b023fd3c8cd6639b1c79e912d6d81108cb9d6c09e2003037133e2ca83ea76937'
-            '859c09ab5897193e9246850bad12049356c0f3215581224ebd2e95b1f6e05a7f'
-            'b26051d5fdfce7ff32c1e75c2156bf1c29bf5899c10be050812b5aa6d833741e'
-            'fb9bd7b1d1c82507215d708a7f3b0c3c6af31ecb8f9fc82bb7a87e012856742f'
-            '534426862673d6475c26f9b59984589c1c2d28e5612043b314a0fc393e1d05a4'
-            'c4e75d8695aacecfe470ee0f6ebf1aef0a45f474ec8cb7c3d5391531a6b6a754'
-            'cc7c520018ee190d58a2edb96611850ce26c62484517399fc41e9ea1a08e7870'
-            'f74c0af93a89e9ef5a79ec7095ee5f31451a62d3ec9c3e3cc8a0b6803c86c475'
-            'fa4d3dddea46d4d4786e0865fcaebf96cd4c08bbf6d81732d105a8538d03868b'
-            '4baa42e79a500b6710b0b7738dae6f5a4e5eff97b8eb00502e6a7de25b1c9239'
-            '8be6b1ce6b3357edb7013c926b93f517fa7412dcc0a5184ae5b50193cef82872'
-            '684bdbd8dbd5e16310f291e09b5b6546d9b3b52f30c6dbd167ca99a462f6923d'
-            '7bdc342463372ed73b5277e5404334cc344e551db6fc1b784981cf1189a03dee'
-            '4494117051cef2457eb1fe5822ec86b40be3a80f745fbcfb87be50e48d59e226'
-            'ec397308fc185d847e80a742b472dbffdf86f7468c2463e89d90fcc60bc3066c'
-            '3c33cdb7bedccf5bd5a77de8e8a7a5aa8371746fa7861c13d7432dd75f22bef7'
-            '16825351cc88cdbfa8938a0811e8cfbed30262b0925fcb68d16f373dea3201af')
+            '1e179a1e8897d99fde501df11ea7200b4f353d591320fa832f698f62b5e8581c'
+            '859c09ab5897193e9246850bad12049356c0f3215581224ebd2e95b1f6e05a7f')
 
 package() {
   install -Dm644 org.choutes.helium-newtab.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.helium-newtab.policy"
@@ -279,36 +251,26 @@ package() {
   install -Dm644 choutes-setup-preview.service "${pkgdir}/usr/lib/systemd/user/choutes-setup-preview.service"
   install -d "${pkgdir}/usr/lib/systemd/user/default.target.wants"
   ln -s ../choutes-setup-preview.path "${pkgdir}/usr/lib/systemd/user/default.target.wants/choutes-setup-preview.path"
+  install -Dm755 choutes-diag "${pkgdir}/usr/bin/choutes-diag"
   install -Dm755 choutes-update "${pkgdir}/usr/bin/choutes-update"
   install -Dm644 choutes-update.desktop "${pkgdir}/usr/share/applications/choutes-update.desktop"
-  # Guard of the package tools: updates only from Settings, choutes, and the installer; no other
-  # desktop environment.
+  # pacman guard: updates only from Software and installer; no other desktop
+  # environment. Installing new applications with pacman stays possible.
   install -Dm755 choutes-pacman-guard "${pkgdir}/usr/lib/choutes/pacman-guard"
   install -Dm644 choutes-guard-update.hook "${pkgdir}/usr/share/libalpm/hooks/00-choutes-guard-update.hook"
   install -Dm644 choutes-guard-desktop.hook "${pkgdir}/usr/share/libalpm/hooks/00-choutes-guard-desktop.hook"
-  # The package tools are in /usr/lib/choutes/pkg, on nobody's PATH: in a terminal there is only
-  # the choutes command. The service moves them at every start, the hook after an update of them.
-  install -Dm755 choutes-pkg-tools "${pkgdir}/usr/lib/choutes/pkg-tools"
-  install -Dm644 choutes-pkg-tools.hook "${pkgdir}/usr/share/libalpm/hooks/00-choutes-pkg-tools.hook"
-  install -Dm644 choutes-keys.hook "${pkgdir}/usr/share/libalpm/hooks/01-choutes-keys.hook"
-  install -Dm644 choutes-pkg-tools.service "${pkgdir}/usr/lib/systemd/system/choutes-pkg-tools.service"
-  install -d "${pkgdir}/usr/lib/systemd/system/sysinit.target.wants"
-  ln -s ../choutes-pkg-tools.service "${pkgdir}/usr/lib/systemd/system/sysinit.target.wants/choutes-pkg-tools.service"
-  # Services of other packages that use the tools by name.
-  local service
-  for service in packagekit archlinux-keyring-wkd-sync; do
-    install -Dm644 choutes-pkg-tools.conf "${pkgdir}/usr/lib/systemd/system/${service}.service.d/50-choutes-pkg-tools.conf"
+  # "pacman" in a terminal (also with sudo, paru, and yay): system updates and fresh package
+  # lists are stopped before anything is downloaded; everything else goes to /usr/bin/pacman.
+  install -Dm755 choutes-pacman-command "${pkgdir}/usr/local/bin/pacman"
+  # paru, yay, and the other AUR helpers in a terminal: apps are installed with choutes (or
+  # Software); questions about packages still work, and Software runs paru itself.
+  install -Dm755 choutes-aur-command "${pkgdir}/usr/lib/choutes/aur-command"
+  local helper
+  for helper in paru yay pikaur trizen aura pakku pacaur aurman yaourt; do
+    ln -s ../../lib/choutes/aur-command "${pkgdir}/usr/local/bin/${helper}"
   done
-  # The text of the choutes command and of the helpers in the language of the system.
-  install -Dm644 choutes-text.sh "${pkgdir}/usr/lib/choutes/choutes-text.sh"
-  local po lang
-  for po in choutes-text.*.po; do
-    lang="${po#choutes-text.}"; lang="${lang%.po}"
-    install -d "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES"
-    msgfmt --check-format -o "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES/choutes.mo" "${po}"
-  done
-  # ChoutesOS packages come first in /etc/pacman.conf, so that a ChoutesOS package (plasma-setup) is
-  # never replaced by another package with the same name.
+  # ChoutesOS packages come before the Arch packages in /etc/pacman.conf, so that a ChoutesOS
+  # package (plasma-setup) is never replaced by an Arch package with the same name.
   install -Dm755 choutes-repo-priority "${pkgdir}/usr/lib/choutes/repo-priority"
   install -Dm644 choutes-repo-priority.hook "${pkgdir}/usr/share/libalpm/hooks/choutes-repo-priority.hook"
   # Settings and state of the earlier package names (choutesos) move to the current ones:
@@ -375,7 +337,6 @@ package() {
   # and dd, mkfs, wipefs, shred, or partition tools on a disk in use are stopped before they
   # change anything (also with sudo); everything else goes to the real command in /usr/bin.
   install -Dm755 "${srcdir}/choutes-command-guard" "${pkgdir}/usr/lib/choutes/command-guard"
-  install -d "${pkgdir}/usr/local/bin"
   local cmd
   for cmd in rm mv chmod chown chgrp dd shred wipefs blkdiscard mkfs mkfs.ext2 mkfs.ext3 mkfs.ext4 \
              mkfs.btrfs mkfs.fat mkfs.vfat mkfs.msdos mkfs.exfat mkfs.ntfs mkfs.xfs mkfs.f2fs mkswap \

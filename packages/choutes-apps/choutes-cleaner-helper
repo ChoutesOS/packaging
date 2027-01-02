@@ -30,7 +30,7 @@ from pathlib import Path
 STATE = Path("/var/lib/choutes/cleaner")
 CACHE = Path("/var/cache/pacman/pkg")
 LOCK = Path("/var/lib/pacman/db.lck")
-ENV = {"PATH": "/usr/lib/choutes/pkg:/usr/bin:/usr/sbin", "LC_ALL": "C", "LANG": "C"}
+ENV = {"PATH": "/usr/bin:/usr/sbin", "LC_ALL": "C", "LANG": "C"}
 NAME = re.compile(r"^[a-z0-9@._+-]+$")
 
 
@@ -73,7 +73,7 @@ def wait_for_pacman():
 
 
 def clean_package_cache():
-    if not shutil.which("paccache", path=ENV["PATH"]):
+    if not shutil.which("paccache"):
         return 0, "paccache is missing"
     if not wait_for_pacman():
         return 0, "another package task is running"

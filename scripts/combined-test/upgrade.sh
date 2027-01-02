@@ -83,10 +83,8 @@ lost=0; while read -r f; do
   [[ -f "${T}/${f}" && ! -L "${T}/${f}" ]] && head -c4 "${T}/${f}" | grep -q ELF || continue
   l="$(LC_ALL=C chroot "${T}" ldd "/${f}" 2>&1 | grep -E 'not found|undefined symbol')"; [[ -z "${l}" ]] || { echo "      /${f}: ${l}" | head -4; lost=1; }
 done <<<"${bsd}"; (( lost )) && bad "every library is found" || ok "every library is found"
-# The package tools have the place and the links that this version gives them.
-chroot "${T}" /usr/lib/choutes/pkg-tools relocate >/tmp/rel 2>&1 && ok "the package tools move" || { bad "the package tools move"; cat /tmp/rel; }
-chroot "${T}" /usr/bin/bash -c 'command -v pacman' && bad "pacman is not a command" || ok "pacman is not a command"
-chroot "${T}" /usr/bin/bash -c 'choutes --version || choutes help' 2>&1 | head -4
+# How the package manager answers in a terminal: shown, not judged, because that work is being redone.
+chroot "${T}" /usr/bin/bash -c 'command -v pacman; pacman --version | head -3' 2>&1 | head -6
 echo "== Files that the update kept beside the new ones"; find "${T}/etc" -name '*.pacnew' -o -name '*.pacsave' | sed "s|^${T}||"
 # A system whose owner had the earlier launcher gets the new one with the update.
 if grep -q 'echo tritron-launcher' "${T}/usr/lib/choutes/system-update"; then

@@ -12513,10 +12513,6 @@ msgid "macOS Support"
 msgstr "Prise en charge de macOS"
 
 msgctxt "@info"
-msgid "Checking…"
-msgstr "Vérification…"
-
-msgctxt "@info"
 msgid "Setting up…"
 msgstr "Configuration…"
 
@@ -12655,10 +12651,6 @@ msgstr "Installation de l'application… Cela peut prendre un moment."
 msgctxt "@info"
 msgid "Opening the file…"
 msgstr "Ouverture du fichier…"
-
-msgctxt "@action:button"
-msgid "Choose file"
-msgstr "Choisir un fichier"
 
 msgctxt "@info"
 msgid "Made for Apple silicon only, so it can't run here"

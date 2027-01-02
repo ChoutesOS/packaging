@@ -1,63 +1,72 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# choutes-update: the ChoutesOS update in a terminal (choutes update starts it), the same as
-# Settings > Updates: the system (with the ChoutesOS kernel) is downloaded now and installed at the
-# next restart, with "Updating ChoutesOS" on the boot screen; the Flatpak apps are updated at once.
-# No password is asked. From the application menu (no terminal) it opens the Updates page.
+# choutes-update: the ChoutesOS update in a terminal, the same as Settings > Updates: the system
+# (with the ChoutesOS kernel) is downloaded now and installed at the next restart, with
+# "Updating ChoutesOS" on the boot screen; the Flatpak apps are updated at once.
+# pacman -Syu stays locked: this is the supported way in a terminal. No password is asked.
+# From the application menu (no terminal) it opens the Updates page of Software.
 set -u
+# Started from the application menu (no terminal): the Updates page of Software, as before.
 if [[ ! -t 0 || ! -t 1 ]] && [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]] && command -v choutes-welcome >/dev/null; then
   exec choutes-welcome --app update
 fi
-# shellcheck source=choutes-text.sh
-. "${CHOUTES_LIB:=/usr/lib/choutes}/choutes-text.sh"
 if [[ "$(id -u)" == 0 ]]; then
-  t 'Run choutes %s as yourself (without sudo).' update
+  echo "Run choutes-update as yourself (without sudo)."
   exit 1
 fi
 case "${1:-}" in
-  -h|--help) exec choutes help ;;
+  -h|--help)
+    echo "Usage: choutes-update"
+    echo "Updates ChoutesOS: the system and the kernel are installed at the next restart, the Flatpak apps at once."
+    echo "AUR packages are updated in Software (Updates)."
+    exit 0 ;;
 esac
 bold=$'\e[1m'; purple=$'\e[38;2;150;96;248m'; green=$'\e[32m'; red=$'\e[31m'; plain=$'\e[0m'
 [[ -t 1 ]] || { bold=""; purple=""; green=""; red=""; plain=""; }
-say() { printf '%s' "$1"; t "${@:2}"; printf '%s' "${plain}"; }
-say "${purple}${bold}" 'ChoutesOS update'
+echo "${purple}${bold}ChoutesOS update${plain}"
 echo
-say "${bold}" '1/2 System'
-pkexec "${CHOUTES_LIB}/system-update" offline-prepare system --only-if-new
+# The system update is installed at the next restart, with "Updating ChoutesOS" on the boot
+# screen, as from Settings > Updates: here it is only downloaded. Flatpak apps update at once.
+echo "${bold}1/2 System${plain}"
+pkexec /usr/lib/choutes/system-update offline-prepare system --only-if-new
 case $? in
   0)
-    if pkexec "${CHOUTES_LIB}/system-update" offline-arm; then
+    if pkexec /usr/lib/choutes/system-update offline-arm; then
       ready=1
     else
-      say "${red}" 'The update could not be prepared for the restart. Run %s, then try again.' 'choutes repair'
+      echo "${red}The update could not be prepared for the restart.${plain} Run choutes update again."
       exit 1
     fi ;;
   3) ready=0 ;;
   *)
     echo
-    say "${red}" 'The system update did not finish. Nothing was changed. Run %s, then try again.' 'choutes repair'
-    t 'Help: %s' 'https://discord.gg/nYdsKv7Fra'
+    echo "${red}The system update did not finish.${plain} Nothing was changed: run choutes update again,"
+    echo "or send the lines above on the ChoutesOS Discord server: https://discord.gg/nYdsKv7Fra"
     exit 1 ;;
 esac
 echo
-say "${bold}" '2/2 Flatpak apps'
+echo "${bold}2/2 Flatpak apps${plain}"
+apps=0
 if command -v flatpak >/dev/null 2>&1; then
   if [[ -n "$(flatpak remote-ls --updates --columns=application 2>/dev/null | sed '/^$/d')" ]]; then
-    flatpak update -y --noninteractive || t 'Some Flatpak apps were not updated; Software tries again.'
+    apps=1
+    flatpak update -y --noninteractive || echo "Some Flatpak apps were not updated; Software tries again."
   else
-    t 'Flatpak apps: up to date'
+    echo "Flatpak apps: up to date"
   fi
 fi
 echo
 if (( ready )); then
-  say "${green}${bold}" 'The update is ready. ChoutesOS installs it when the computer restarts.'
+  echo "${green}${bold}The update is ready.${plain} ChoutesOS installs it when the computer restarts."
   if [[ -t 0 ]]; then
-    yes_letter="$(gettext -- y)"
-    read -r -p "$(t 'Restart now?') [${yes_letter}/$(gettext -- n | tr '[:lower:]' '[:upper:]')] " answer || answer=""
-    if [[ "${answer,,}" == y* || ( -n "${answer}" && "${answer,,}" == "${yes_letter}"* ) ]]; then
-      exec pkexec "${CHOUTES_LIB}/system-update" offline-now
+    read -r -p "Restart now? [y/N] " answer
+    if [[ "${answer,,}" == y || "${answer,,}" == yes ]]; then
+      exec pkexec /usr/lib/choutes/system-update offline-now
     fi
+    echo "It is installed at the next restart or start."
   fi
+elif (( apps )); then
+  echo "${green}${bold}Done.${plain} Your apps are up to date, and ChoutesOS is up to date."
 else
-  say "${green}${bold}" 'ChoutesOS is up to date.'
+  echo "${green}${bold}ChoutesOS is up to date.${plain}"
 fi

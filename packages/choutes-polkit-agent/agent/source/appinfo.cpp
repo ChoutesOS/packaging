@@ -218,15 +218,15 @@ QString publisherOfFile(const QString &path)
 
     QString package;
     for (const QString &p : std::as_const(candidates)) {
-        package = packageFromOwner(run(QStringLiteral("env"), {QStringLiteral("PATH=/usr/lib/choutes/pkg:/usr/bin"), QStringLiteral("pacman"), QStringLiteral("-Qqo"), p}, 3000));
+        package = packageFromOwner(run(QStringLiteral("pacman"), {QStringLiteral("-Qqo"), p}, 3000));
         if (!package.isEmpty())
             break;
     }
     if (package.isEmpty())
         return QString();
 
-    const QString local = run(QStringLiteral("env"), {QStringLiteral("PATH=/usr/lib/choutes/pkg:/usr/bin"), QStringLiteral("pacman"), QStringLiteral("-Qi"), package}, 3000);
-    const QString sync = run(QStringLiteral("env"), {QStringLiteral("PATH=/usr/lib/choutes/pkg:/usr/bin"), QStringLiteral("pacman"), QStringLiteral("-Si"), package}, 4000);
+    const QString local = run(QStringLiteral("pacman"), {QStringLiteral("-Qi"), package}, 3000);
+    const QString sync = run(QStringLiteral("pacman"), {QStringLiteral("-Si"), package}, 4000);
     return publisherFor(package, infoField(sync, QStringLiteral("Repository")), infoField(local, QStringLiteral("Packager")));
 }
 

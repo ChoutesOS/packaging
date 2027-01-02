@@ -14,7 +14,7 @@ _splash() {
   done
   # Leftovers of the boot screens of ChoutesOS (v1 to v6: the boot sound and the firmware logo) that
   # no package owns any more.
-  local f PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
+  local f
   for f in /usr/lib/initcpio/install/choutesos-sound /usr/lib/initcpio/hooks/choutesos-sound \
            /etc/pacman.d/hooks/60-choutesos-firmware-logo.hook /usr/local/bin/choutesos-firmware-logo; do
     [ -e "${f}" ] || continue

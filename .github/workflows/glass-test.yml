@@ -1,0 +1,27 @@
+name: Rust-glass pictures
+on:
+  push:
+    branches: [rust-glass-dark, rust-glass-apps-next]
+permissions:
+  contents: read
+jobs:
+  glass:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [terminal, apps]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, then pictures with rust-glass on and off
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/glass-test/test.sh /src /out ${{ matrix.mode }} > run.log 2>&1 || { tail -150 run.log; exit 1; }
+          tail -100 run.log
+      - name: Print the pictures into the log
+        if: always()
+        run: |
+          sudo chown -R "$(id -u)" out || true
+          cd out
+          cat windows.txt compositor.txt 2>/dev/null || true
+          echo "=== PICTURES BEGIN"; tar -czf - *.png | base64 -w0; echo; echo "=== PICTURES END"

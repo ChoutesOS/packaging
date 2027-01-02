@@ -11477,7 +11477,6 @@ msgstr "VPN aus dieser Konfigurationsdatei hinzufügen"
 msgid "file"
 msgstr "Datei"
 
-
 msgctxt "@label a developer tool"
 msgid "Git"
 msgstr "Git"
@@ -12479,10 +12478,6 @@ msgid "macOS Support"
 msgstr "macOS-Unterstützung"
 
 msgctxt "@info"
-msgid "Checking…"
-msgstr "Wird geprüft…"
-
-msgctxt "@info"
 msgid "Setting up…"
 msgstr "Wird eingerichtet…"
 
@@ -12621,10 +12616,6 @@ msgstr "Die App wird installiert… Das kann eine Weile dauern."
 msgctxt "@info"
 msgid "Opening the file…"
 msgstr "Die Datei wird geöffnet…"
-
-msgctxt "@action:button"
-msgid "Choose file"
-msgstr "Datei auswählen"
 
 msgctxt "@info"
 msgid "Made for Apple silicon only, so it can't run here"

@@ -23,7 +23,7 @@
     { "type": "os", "key": "System", "format": "{pretty-name} {arch}" },
     { "type": "kernel", "key": "Kernel", "format": "{release}" },
     { "type": "uptime", "key": "Uptime" },
-    { "type": "packages", "key": "Packages", "format": "{all}" },
+    { "type": "packages", "key": "Packages" },
     { "type": "shell", "key": "Shell" },
     { "type": "terminal", "key": "Terminal" },
     { "type": "break" },

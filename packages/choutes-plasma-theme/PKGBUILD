@@ -134,9 +134,9 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-app-icons.py'
         'choutes-user-trash.svg'
         'choutes-user-trash-full.svg'
-        'choutes-official-icons.py'
         'choutes-sounds-fix'
         'choutes-sounds.sh'
+        'choutes-official-icons.py'
         'choutes-system-sounds.conf')
 sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '9e97e11e572ed24700ad47779405c19c89c9447e52538553a5c9fdaab5c1b27e'
@@ -249,9 +249,9 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '2fdec6990344c1c24b6f99a2f900c1bf149170b3aaacf45e1781279b52bede02'
             'da63780b2ab335ec75f189a4088fd4e50cf1eda865d47cd44a471e4a1be9a8f1'
             '1915371be6a0183b8cca939a3343a5817dd5f3a9a43c51ed256354a0fe158b2f'
-            '8322e08903a87349586558aae4adfb3652374a604705c5bf3404bb04ee4af1c4'
             '374686407ba95cbb6b583dabcba8309c1580365f2b5fe0678990036269ab3689'
             '1a03dce67b2fc947a8ed13178ec03c083fa072b65eb024befef57707684ea693'
+            '8322e08903a87349586558aae4adfb3652374a604705c5bf3404bb04ee4af1c4'
             'e4bd96b5632395431a3c99d445299330cf859b9d0324f15ef7a6475981b0922f')
 
 package() {
@@ -822,8 +822,13 @@ EOT
     group ~ /^\[Colors:(Window|View|Header|Complementary)\]/ { sub(/^BackgroundNormal=.*/, "BackgroundNormal=0,0,0"); sub(/^BackgroundAlternate=.*/, "BackgroundAlternate=13,13,13") }
     group == "[Colors:Button]" { sub(/^BackgroundNormal=.*/, "BackgroundNormal=28,28,28"); sub(/^BackgroundAlternate=.*/, "BackgroundAlternate=36,36,36") }
     group == "[Colors:Tooltip]" { sub(/^BackgroundNormal=.*/, "BackgroundNormal=22,22,22"); sub(/^BackgroundAlternate=.*/, "BackgroundAlternate=28,28,28") }
-    group == "[WM]" { sub(/^activeBackground=.*/, "activeBackground=0,0,0"); sub(/^inactiveBackground=.*/, "inactiveBackground=0,0,0") }
+    group == "[WM]" { sub(/^activeBackground=.*/, "activeBackground=0,0,0,219"); sub(/^inactiveBackground=.*/, "inactiveBackground=0,0,0,219") }
+    group ~ /^\[Colors:Header\]/ { sub(/^BackgroundNormal=.*/, "BackgroundNormal=0,0,0,219") }
     { print }' "${_dark_scheme}" > "${_dark_scheme}.new" && mv "${_dark_scheme}.new" "${_dark_scheme}"
+  # Jan 2027: rust-glass in black: the title bars and tool bars are 86 % black (alpha 219), so the
+  # blurred desktop shows through them; user-fixes turns them solid while rust-glass is off.
+  [[ "$(sed -n '/^\[WM\]/,/^\[/ s/^activeBackground=//p' "${_dark_scheme}")" == "0,0,0,219" ]] \
+    || { echo "the ChoutesOS Dark title bars are not rust-glass" >&2; return 1; }
   [[ "$(sed -n '/^\[Colors:Window\]/,/^\[/ s/^BackgroundNormal=//p' "${_dark_scheme}")" == "0,0,0" ]] \
     || { echo "ChoutesOS Dark is not black" >&2; return 1; }
   sed -i -e 's/^Name=Choutes$/Name=ChoutesOS/' -e 's/^Description=Choutes$/Description=ChoutesOS/' \

@@ -12,7 +12,7 @@ polkit.addRule(function(action, subject) {
     }
     if (action.id === "org.choutes.system-update") {
         var cmd = action.lookup("command_line") || "";
-        if (/^\/usr\/lib\/choutes\/system-update (install|remove|repair|flatpakref|keyring|offline-cancel|offline-arm|offline-now|choutes|all|cli|offline-prepare (system|drivers))( |$)/.test(cmd)) {
+        if (/^\/usr\/lib\/choutes\/system-update (install|remove|flatpakref|keyring|offline-cancel|offline-arm|offline-now|choutes|all|cli|offline-prepare (system|drivers))( |$)/.test(cmd)) {
             return polkit.Result.YES;
         }
     }

@@ -11544,7 +11544,6 @@ msgstr "Додати VPN із цього файлу конфігурації"
 msgid "file"
 msgstr "файл"
 
-
 msgctxt "@label a developer tool"
 msgid "Git"
 msgstr "Git"
@@ -11707,7 +11706,6 @@ msgstr "Показувати дату"
 msgctxt "@title"
 msgid "Show the media card"
 msgstr "Показувати картку медіа"
-
 
 msgctxt "@info"
 msgid "Another kind of VPN? Use <a href=\"more\">More VPN options</a>."
@@ -12552,10 +12550,6 @@ msgid "macOS Support"
 msgstr "Підтримка macOS"
 
 msgctxt "@info"
-msgid "Checking…"
-msgstr "Перевірка…"
-
-msgctxt "@info"
 msgid "Setting up…"
 msgstr "Налаштування…"
 
@@ -12694,10 +12688,6 @@ msgstr "Установлення програми… Це може триват�
 msgctxt "@info"
 msgid "Opening the file…"
 msgstr "Відкриття файлу…"
-
-msgctxt "@action:button"
-msgid "Choose file"
-msgstr "Вибрати файл"
 
 msgctxt "@info"
 msgid "Made for Apple silicon only, so it can't run here"

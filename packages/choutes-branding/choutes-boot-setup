@@ -11,7 +11,6 @@
 #   - /etc/mkinitcpio.conf.d/choutes-gpu.conf: the driver of every graphics card of this computer
 #     (amdgpu, radeon, i915, xe, nouveau) loaded first, so the boot screen has the full resolution.
 set -u
-export PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
 CONF=/etc/mkinitcpio.conf
 GPU=/etc/mkinitcpio.conf.d/choutes-gpu.conf
 force=0; [[ "${1:-}" == --force ]] && force=1

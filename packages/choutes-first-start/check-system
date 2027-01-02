@@ -2,13 +2,10 @@
 # Checks the files of every installed package once after the first start (with the boot splash),
 # then restarts the computer into the desktop.
 set -u
-export PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
 msg() { plymouth display-message --text="$1" >/dev/null 2>&1 || true; echo "$1"; }
 log=/var/log/choutes-check-system.log
 msg "Checking system files…"
-# The package tools are in /usr/lib/choutes/pkg, not where their packages put them.
-pacman -Qkq 2>&1 | grep -vE '^(warning: )?(pacman|pacman-contrib|paru|paru-bin):? /usr/bin/' > "${log}"
-if [[ ! -s "${log}" ]]; then
+if pacman -Qkq > "${log}" 2>&1; then
   msg "System files are complete"
 else
   msg "Some system files are missing; see ${log}"

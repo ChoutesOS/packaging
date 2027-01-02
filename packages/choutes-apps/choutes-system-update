@@ -18,8 +18,6 @@
 #   system-update cli                  choutes-update in a terminal: "all", then the Choutes Kernel
 #   system-update kernel status|plan|switch TARGET
 #                                      the Choutes Kernel (/usr/lib/choutes/kernel)
-#   system-update repair               choutes repair: the lock, the signing keys, the package
-#                                      lists, and packages with missing files
 #   system-update offline-prepare system|none
 #   system-update offline-prepare system --only-if-new
 #                                      the same; exit 3 (nothing prepared) when nothing is new
@@ -52,17 +50,8 @@
 # pacman runs with the key of the ChoutesOS pacman guard (/usr/lib/choutes/pacman-guard),
 # so that the updates of Software are allowed.
 set -u
-system_language="$(sed -n 's/^LANG=//p' /etc/locale.conf 2>/dev/null | tr -d \")"
 export LC_ALL=C.UTF-8
-export PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
 
-# A person reads the output in a terminal: in the language of the system. Software reads it in
-# English through a pipe.
-if [[ -t 1 && -r /usr/lib/choutes/choutes-text.sh ]]; then
-  # shellcheck source=/dev/null
-  . /usr/lib/choutes/choutes-text.sh
-  echo() { LC_ALL="${system_language}" system_text "$*"; }
-fi
 fail() { echo "$*"; exit 1; }
 restore_point() {
   [[ "${SNAP_PAC_SKIP:-}" == y ]] && return 0
@@ -135,7 +124,7 @@ keyring_in_memory() {   # the keyring is still made in memory at every start
 persist_keyring() {
   keyring_in_memory || return 0
   local tmp d old ok=1 unit
-  echo "Keeping the signing keys of ChoutesOS on the disk (once)…"
+  echo "Keeping the keyring of pacman on the disk (once)…"
   tmp="$(mktemp -d)"
   mount --bind / "${tmp}" || { rmdir "${tmp}"; echo "The keyring could not be reached on the disk."; return 1; }
   d="${tmp}/etc/pacman.d/gnupg"
@@ -159,7 +148,7 @@ persist_keyring() {
   umount "${tmp}" 2>/dev/null || umount -l "${tmp}"
   rmdir "${tmp}" 2>/dev/null
   if (( ok != 0 )); then
-    echo "The signing keys of ChoutesOS could not be made on the disk; nothing else was changed."
+    echo "The keyring of pacman could not be made on the disk; nothing else was changed."
     return 1
   fi
   install -d -m 755 /var/lib/choutes/live-units
@@ -168,7 +157,7 @@ persist_keyring() {
     [[ -e "${unit}" || -L "${unit}" ]] && mv -f "${unit}" /var/lib/choutes/live-units/
   done
   systemctl daemon-reload >/dev/null 2>&1
-  echo "The signing keys of ChoutesOS are kept on the disk from the next start on."
+  echo "The keyring of pacman is kept on the disk from the next start on."
   return 0
 }
 
@@ -177,7 +166,7 @@ pacman_keyring() {
   [[ -d "${g}" ]] || return 0
   persist_keyring || return 1
   keyring_classic && return 0
-  echo "Repairing the signing keys of ChoutesOS (once)…"
+  echo "Repairing the keyring of pacman (once)…"
   tmp="$(mktemp -d)"
   backup="/var/lib/choutes/pacman-gnupg-before-$(date +%Y%m%d-%H%M%S)"
   install -d -m 755 /var/lib/choutes
@@ -186,7 +175,7 @@ pacman_keyring() {
   gpg --homedir "${g}" --batch --export-ownertrust > "${tmp}/trust" 2>/dev/null
   if [[ ! -s "${tmp}/keys" || ! -s "${tmp}/trust" ]]; then
     rm -rf "${tmp}" "${backup}"
-    echo "The signing keys of ChoutesOS could not be read; nothing was changed."
+    echo "The keys of pacman could not be read; nothing was changed."
     return 1
   fi
   gpgconf --homedir "${g}" --kill all >/dev/null 2>&1
@@ -203,7 +192,7 @@ pacman_keyring() {
   gpgconf --homedir "${g}" --kill all >/dev/null 2>&1
   rm -rf "${tmp}"
   if keyring_classic && pacman -Syy --noconfirm >/dev/null 2>&1; then
-    echo "The signing keys of ChoutesOS are repaired; the old ones are kept in ${backup}."
+    echo "The keyring of pacman is repaired; the old one is kept in ${backup}."
     return 0
   fi
   echo "The keyring could not be repaired; the old one is back."
@@ -247,7 +236,7 @@ pacman_lock() {
   local lock=/var/lib/pacman/db.lck i
   for i in $(seq 1 60); do
     [[ -e "${lock}" ]] || return 0
-    if ! pgrep -x pacman >/dev/null && ! pgrep -x packagekitd >/dev/null && ! pgrep -f '^/usr/(bin|lib/choutes/pkg)/pacman' >/dev/null; then
+    if ! pgrep -x pacman >/dev/null && ! pgrep -x packagekitd >/dev/null && ! pgrep -f '^/usr/bin/pacman' >/dev/null; then
       echo "Removing a lock left by an installation that was stopped."
       rm -f "${lock}"
       return 0
@@ -407,10 +396,10 @@ case "${mode}" in
   keyring)
     choutes_pacman_token
     if pacman_keyring; then
-      echo "Done. The signing keys of ChoutesOS also work before login."
+      echo "Done. The keyring of pacman also works before login."
       exit 0
     fi
-    fail "The signing keys could not be repaired."
+    fail "The keyring of pacman could not be repaired."
     ;;
   offline-cancel)
     rm -f "${STAGING}"
@@ -484,7 +473,7 @@ case "${mode}" in
         gate_text
         pacman -S --needed --noconfirm -- "$1" || fail "${1} needs newer system packages. Try again after the next system update."
       else
-        pacman -Su --needed --noconfirm -- "$1" || fail "${1} could not be installed. Send a screenshot on the ChoutesOS Discord server to get help."
+        pacman -Su --needed --noconfirm -- "$1" || fail "${1} could not be installed. Send a screenshot on the ChoutesOS Discord server, and we will help."
       fi
     fi
     echo "Done. ${1} is installed."
@@ -531,42 +520,6 @@ case "${mode}" in
     ;;
 esac
 
-# repair (choutes repair): what stops updates and installations. The lock is already gone
-# (pacman_lock). Nothing is updated here: a package is only installed again in its own version.
-if [[ "${mode}" == repair ]]; then
-  ok=1
-  echo "Checking the signing keys…"
-  pacman_keyring || true
-  { pacman-key --list-keys >/dev/null 2>&1 || pacman-key --init >/dev/null 2>&1; } \
-    && pacman-key --populate >/dev/null 2>&1 || { ok=0; echo "The signing keys could not be repaired."; }
-  echo "Connecting to the package repositories…"
-  rm -f /var/lib/pacman/sync/*.part /var/cache/pacman/pkg/*.part
-  refresh_lists
-  echo "Checking the files of every installed package…"
-  # The package tools are in /usr/lib/choutes/pkg, not where their packages put them.
-  mapfile -t broken < <(pacman -Qkq 2>/dev/null | grep -vE '^(pacman|pacman-contrib|paru|paru-bin) /usr/bin/' | cut -d' ' -f1 | sort -u)
-  again=()
-  for p in "${broken[@]}"; do
-    if [[ "$(pacman -Q -- "${p}" | cut -d' ' -f2)" == "$(pacman -Sp --print-format %v -- "${p}" 2>/dev/null | tail -n 1)" ]]; then
-      again+=("${p}")
-    else
-      echo "Files of ${p} are missing; the next update brings them back."
-    fi
-  done
-  if (( ${#again[@]} )); then
-    echo "Installing again: ${again[*]}"
-    pacman -S --noconfirm -- "${again[@]}" || ok=0
-  fi
-  pacman -Dk >/dev/null 2>&1 || { pacman -Dk 2>&1 | head -n 10; ok=0; }
-  if command -v flatpak >/dev/null 2>&1; then
-    echo "Checking the Flatpak apps…"
-    flatpak repair --system >/dev/null 2>&1 || ok=0
-  fi
-  (( ok )) || fail "Not everything could be repaired. Send the lines above on the ChoutesOS Discord server."
-  echo "Done. ChoutesOS is repaired."
-  exit 0
-fi
-
 # Before the package lists: a keyring that pacman can also use before login.
 pacman_keyring || true
 echo "Connecting to the package repositories…"
@@ -581,7 +534,7 @@ case "${mode}" in
     # The update is installed before login: without a classic keyring pacman cannot read the
     # package lists there, so the computer would restart for nothing.
     { keyring_classic && ! keyring_in_memory; } \
-      || fail "The signing keys cannot be read before login, so the update cannot be installed at a restart. Run choutes repair, then try again."
+      || fail "The keyring of pacman cannot be used before login, so the update cannot be installed at a restart. Send the log on the ChoutesOS Discord server."
     rm -rf "${OFFLINE}"
     install -d -m 755 "${OFFLINE}" "${OFFLINE}/aur"
     if [[ "${1:-}" == drivers ]]; then
@@ -667,12 +620,12 @@ case "${mode}" in
       mapfile -t ours < <(choutes_pending)
       if (( ${#ours[@]} > 0 )); then
         echo "Installing the ChoutesOS updates…"
-        pacman -S --needed --noconfirm --ask 4 -- "${ours[@]}" || fail "The update failed. Send a screenshot on the ChoutesOS Discord server to get help."
+        pacman -S --needed --noconfirm --ask 4 -- "${ours[@]}" || fail "The update failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
       fi
       done_text="Done. The ChoutesOS packages are up to date; the system updates follow with KDE Plasma ${gate_version}."
     else
       echo "Installing the ChoutesOS system update…"
-      pacman -Su --noconfirm || fail "The update failed. Send a screenshot on the ChoutesOS Discord server to get help."
+      pacman -Su --noconfirm || fail "The update failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
       added_packages
       # Pack 264: only the chosen ChoutesOS kernel stays (and the kernels the user added).
       [[ -x /usr/lib/choutes/kernel ]] && /usr/lib/choutes/kernel tidy || true
@@ -685,7 +638,7 @@ case "${mode}" in
       pacman -Sl choutes 2>/dev/null | awk '{print $2}' | grep -qx -- "${p}" || fail "Not a ChoutesOS package: ${p}"
     done
     echo "Installing the ChoutesOS updates…"
-    pacman -S --needed --noconfirm -- "$@" || fail "The update failed. Send a screenshot on the ChoutesOS Discord server to get help."
+    pacman -S --needed --noconfirm -- "$@" || fail "The update failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
     done_text="Done. The ChoutesOS updates are installed."
     ;;
   arch)
@@ -693,7 +646,7 @@ case "${mode}" in
     ignore=()
     for p in "$@"; do ignore+=(--ignore "${p}"); done
     echo "Installing the Arch updates…"
-    pacman -Su --noconfirm "${ignore[@]}" || fail "The update failed. Send a screenshot on the ChoutesOS Discord server to get help."
+    pacman -Su --noconfirm "${ignore[@]}" || fail "The update failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
     done_text="Done. The Arch updates are installed."
     ;;
   *)

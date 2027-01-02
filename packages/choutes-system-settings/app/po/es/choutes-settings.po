@@ -11477,7 +11477,6 @@ msgstr "Agregar la VPN desde este archivo de configuración"
 msgid "file"
 msgstr "archivo"
 
-
 msgctxt "@label a developer tool"
 msgid "Git"
 msgstr "Git"
@@ -12479,10 +12478,6 @@ msgid "macOS Support"
 msgstr "Compatibilidad con macOS"
 
 msgctxt "@info"
-msgid "Checking…"
-msgstr "Comprobando…"
-
-msgctxt "@info"
 msgid "Setting up…"
 msgstr "Configurando…"
 
@@ -12621,10 +12616,6 @@ msgstr "Instalando la aplicación… Esto puede tardar un rato."
 msgctxt "@info"
 msgid "Opening the file…"
 msgstr "Abriendo el archivo…"
-
-msgctxt "@action:button"
-msgid "Choose file"
-msgstr "Elegir archivo"
 
 msgctxt "@info"
 msgid "Made for Apple silicon only, so it can't run here"

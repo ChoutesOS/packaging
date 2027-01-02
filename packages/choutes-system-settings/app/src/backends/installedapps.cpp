@@ -124,7 +124,7 @@ QList<InstalledApp> packageApps()
     // `pacman -Qo` names the package of each entry ("PATH is owned by NAME VERSION")
     QHash<QString, QString> owners;
     static const QRegularExpression ownedBy(QStringLiteral("^(/.+) is owned by (\\S+) \\S+$"));
-    const QStringList ownerLines = run(QStringLiteral("env"), QStringList{QStringLiteral("LC_ALL=C"), QStringLiteral("PATH=/usr/lib/choutes/pkg:/usr/bin"), QStringLiteral("pacman"), QStringLiteral("-Qo")} + paths).split(QLatin1Char('\n'));
+    const QStringList ownerLines = run(QStringLiteral("env"), QStringList{QStringLiteral("LC_ALL=C"), QStringLiteral("pacman"), QStringLiteral("-Qo")} + paths).split(QLatin1Char('\n'));
     for (const QString &line : ownerLines) {
         const QRegularExpressionMatch m = ownedBy.match(line.trimmed());
         if (m.hasMatch())
@@ -145,7 +145,7 @@ QList<InstalledApp> packageApps()
     QHash<QString, Info> info;
     if (!packages.isEmpty()) {
         QString name;
-        const QString all = run(QStringLiteral("env"), QStringList{QStringLiteral("LC_ALL=C"), QStringLiteral("PATH=/usr/lib/choutes/pkg:/usr/bin"), QStringLiteral("pacman"), QStringLiteral("-Qi")} + packages);
+        const QString all = run(QStringLiteral("env"), QStringList{QStringLiteral("LC_ALL=C"), QStringLiteral("pacman"), QStringLiteral("-Qi")} + packages);
         for (const QString &line : all.split(QLatin1Char('\n'))) {
             const qsizetype colon = line.indexOf(QLatin1Char(':'));
             if (colon < 0)

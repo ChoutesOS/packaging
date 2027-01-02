@@ -20,7 +20,7 @@ jobs:
       matrix:
         include:
           - name: old
-            packages: choutes-apps choutes-settings choutes-system-settings choutes-polkit-agent choutes-first-start choutes-branding choutes-wallpapers choutes-decoration choutes-motion choutes-music-widgets choutes-plasma-theme choutes-task-manager choutes-files choutes-terminal choutes-cursors choutes-release choutes-keyring choutes-printing plasma-setup shim-signed
+            packages: choutes-apps choutes-settings choutes-system-settings choutes-polkit-agent choutes-first-start choutes-branding choutes-wallpapers choutes-decoration choutes-motion choutes-music-widgets choutes-plasma-theme choutes-task-manager choutes-files choutes-terminal choutes-cursors choutes-release choutes-keyring choutes-printing
           - name: main
             packages: choutes-apps choutes-settings choutes-system-settings choutes-polkit-agent choutes-first-start choutes-branding choutes-wallpapers choutes-decoration choutes-motion choutes-memory choutes-ui choutes-shell choutes-plasma-theme choutes-music-widgets choutes-task-manager choutes-files choutes-rounded-corners
           - name: desktop

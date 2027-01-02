@@ -10,7 +10,6 @@
 #       offline-arm, and the boot splash shows the installation at the restart
 set -u
 export LC_ALL=C.UTF-8
-export PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
 
 ALLOWED=(amd-ucode intel-ucode broadcom-wl-dkms linux-headers linux-lts-headers linux-zen-headers hplip
          mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon vulkan-intel lib32-vulkan-intel
@@ -152,11 +151,11 @@ if (( ${#install[@]} > 0 )); then
   if (( held )); then
     echo "Installing ${install[*]}…"
     pacman -S --needed --noconfirm -- "${install[@]}" \
-      || fail "The installation failed. Send a screenshot on the ChoutesOS Discord server to get help."
+      || fail "The installation failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
   else
     echo "Installing ${install[*]} and the latest updates…"
     pacman -Su --needed --noconfirm -- "${install[@]}" \
-      || fail "The installation failed. Send a screenshot on the ChoutesOS Discord server to get help."
+      || fail "The installation failed. Send a screenshot on the ChoutesOS Discord server, and we will help."
   fi
   remake_images
   echo "Done. Installed: ${install[*]}"

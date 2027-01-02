@@ -12,7 +12,6 @@
 #   - the folder has no kernel image (vmlinuz) in it.
 # Otherwise nothing is removed. The kernels themselves, GRUB, and the boot images are not touched.
 set -u
-export PATH="/usr/lib/choutes/pkg:${PATH}"     # the package tools (see pkg-tools)
 modules=/usr/lib/modules
 running="$(uname -r)"
 [[ -d "${modules}/${running}" ]] || { echo "kernel-cleanup: the running kernel ${running} has no modules folder; nothing removed"; exit 0; }

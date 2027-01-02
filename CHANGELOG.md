@@ -6,16 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### ChoutesOS, next Beta
-
-- `choutes-settings` 0.19.0-44: choutes is the only package command of ChoutesOS. `pacman`, `makepkg`, `paru` and the other package tools are really gone from the terminal, also with sudo: the terminal answers "command not found". Updates, installing, removing and the signing keys work as before, because ChoutesOS keeps the tools in its own folder. choutes has a new command, `choutes repair`, that repairs the package lists, the signing keys and damaged packages, and it speaks the language of the system. The old `choutes-diag` command is removed. Scripts of your own that call `pacman` must use choutes.
-- `choutes-apps` 5.5.19-9: Software, updates at the restart, drivers, the kernel, Reset and Cleaner use the package tools in their new place. `choutes repair` repairs what stops updates and installations.
-- `choutes-system-settings` 2027.01.01-3: Settings finds the installed apps and the kernel with the package tools in their new place.
-- `choutes-polkit-agent` 1.0.0-3: The password window finds the publisher of an app with the package tools in their new place.
-- `choutes-first-start` 5.0.0-4: The check at the first start knows the new place of the package tools.
-- `choutes-branding` 5.3.0-2: The boot setup uses the package tools in their new place.
-- `choutes-wallpapers` 5.2.0-3: The wallpaper list uses the package tools in their new place.
-
 ### ChoutesOS, 1 January 2027
 
 - `choutes-system-settings` 2027.01.01 (Stable): Settings > Updates shows Restart now only while a downloaded system update waits for the restart. After the restart has installed it, the page no longer asks for another restart. Updates that are not downloaded yet show Download and install. This version also brings the Settings tested in Beta since 26 December: own pages for Drivers, Restore points, Secure Boot and Kernel, the update check in the background every 6 hours with a notification, and the ChoutesOS themes and pointers only.

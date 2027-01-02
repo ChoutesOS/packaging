@@ -12546,10 +12546,6 @@ msgid "macOS Support"
 msgstr "Поддержка macOS"
 
 msgctxt "@info"
-msgid "Checking…"
-msgstr "Проверка…"
-
-msgctxt "@info"
 msgid "Setting up…"
 msgstr "Настройка…"
 
@@ -12688,10 +12684,6 @@ msgstr "Установка приложения… Это может занят�
 msgctxt "@info"
 msgid "Opening the file…"
 msgstr "Открытие файла…"
-
-msgctxt "@action:button"
-msgid "Choose file"
-msgstr "Выбрать файл"
 
 msgctxt "@info"
 msgid "Made for Apple silicon only, so it can't run here"
