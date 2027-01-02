@@ -26,9 +26,9 @@ done
 sleep 5
 # 0.22.0: the three taskbar styles have new layouts (none keeps Start and the apps on the left).
 # Each account takes the new layout of its own style once; its accent colour stays as it is.
-if [ "$(kreadconfig6 --file choutesrc --group Taskbar --key Layout 2>/dev/null)" != 2 ] \
+if [ "$(kreadconfig6 --file choutesrc --group Taskbar --key Layout 2>/dev/null)" != 3 ] \
     && [ -x /usr/lib/choutes/taskbar-style ]; then
-  kwriteconfig6 --file choutesrc --group Taskbar --key Layout 2
+  kwriteconfig6 --file choutesrc --group Taskbar --key Layout 3
   CHOUTES_KEEP_ACCENT=1 exec /usr/lib/choutes/taskbar-style "$(/usr/lib/choutes/taskbar-style --current)"
 fi
 exec dbus-send --session --type=method_call --dest=org.kde.plasmashell /PlasmaShell \
