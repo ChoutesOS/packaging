@@ -1,7 +1,7 @@
 name: Rust-glass pictures
 on:
   push:
-    branches: [rust-glass-dark, rust-glass-apps-next]
+    branches: [apps-next-glass-pictures]
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [terminal, apps]
+        mode: [choutesapps, choutesapps-ms]
     steps:
       - uses: actions/checkout@v4
       - name: Build, then pictures with rust-glass on and off

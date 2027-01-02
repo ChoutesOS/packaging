@@ -71,6 +71,8 @@ cmd() {
     software)    echo "choutes-store" ;;
     taskmanager) echo "choutes-task-manager" ;;
     cleaner)     echo "choutes-cleaner" ;;
+    whatsnew)    echo "choutes-store --app whatsnew" ;;
+    setup)       echo "choutes-store --app setup" ;;
   esac
 }
 visible() { xdotool search --onlyvisible --name '.' 2>/dev/null | sort; }

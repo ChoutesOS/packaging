@@ -50,6 +50,12 @@ if [[ "${MODE}" == terminal ]]; then
     usr/lib/choutes/fastfetch-greeting || true
   pacman -Udd --noconfirm ${P}/choutes-terminal/choutes-terminal-1*.pkg.tar.zst >/dev/null
   APPS="terminal"
+elif [[ "${MODE}" == choutesapps* ]]; then
+  # Software, What's New and ChoutesOS Setup; What's New over the result of a sample update.
+  APPS="software whatsnew setup"
+  pacman -S --noconfirm --needed flatpak >/dev/null 2>&1 && flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+  install -d /var/lib/choutes/offline-update
+  printf '%s' '{"state": "ok", "time": 1797915600, "text": "ChoutesOS is up to date.", "detail": "", "old": "linux-lts 6.18.63-2", "new": "linux-choutes 7.3.8-2,linux-lts 6.18.64-1", "changes": [{"name": "choutes-release", "old": "2026.12.05-2", "new": "2026.12.22-1"}, {"name": "choutes-store", "old": "5.4.8-1", "new": "5.5.19-8"}, {"name": "choutes-plasma-theme", "old": "0.19.0-1", "new": "0.19.4-2"}, {"name": "linux-choutes", "old": "", "new": "7.3.8-2"}, {"name": "mesa", "old": "1:26.2.7-1", "new": "1:26.2.8-1"}]}' > /var/lib/choutes/offline-update/result.json
 else
   build choutes-system-settings
   build choutes-task-manager
@@ -77,7 +83,8 @@ Xvfb :99 -screen 0 1280x800x24 +extension GLX +extension COMPOSITE >/dev/null 2>
 sleep 2
 useradd -m -s /bin/bash wafiq
 mkdir -p /tmp/xdg-wafiq && chown wafiq: /tmp/xdg-wafiq && chmod 700 /tmp/xdg-wafiq
-runuser -u wafiq -- env HOME=/home/wafiq DISPLAY=:99 XDG_RUNTIME_DIR=/tmp/xdg-wafiq LANG=C.UTF-8 \
+GLASS_LANGUAGE=""; [[ "${MODE}" == *-ms ]] && GLASS_LANGUAGE=ms
+runuser -u wafiq -- env HOME=/home/wafiq DISPLAY=:99 XDG_RUNTIME_DIR=/tmp/xdg-wafiq LANG=C.UTF-8 LANGUAGE="${GLASS_LANGUAGE}" \
   QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORM=xcb dbus-run-session bash "${SRC}/scripts/glass-test/session.sh" "${OUT}" ${APPS} || fail "session"
 chmod -R a+rX "${OUT}"
 exit "${result}"
