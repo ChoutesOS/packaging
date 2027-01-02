@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rust-glass in ChoutesOS Dark (Jan 2027): builds the windows from this checkout, then takes
 # pictures over a detailed, colourful wallpaper in a session with a compositor that blurs
-# (KWin when it can composite on this Xvfb, otherwise picom), with rust-glass on and off.
+# (KWin on Wayland in a window of this Xvfb, otherwise picom), with rust-glass on and off.
 # Usage: test.sh SOURCE_DIR OUT_DIR terminal|apps
 set -euo pipefail
 SRC="$1"; OUT="$2"; MODE="$3"
@@ -25,8 +25,8 @@ pacman -Syu --noconfirm --needed base-devel git python gtk-update-icon-cache qt6
   xorg-server-xvfb imagemagick xdotool xorg-xprop xorg-xwininfo picom feh dbus mesa noto-fonts \
   ttf-jetbrains-mono plasma-integration breeze qt6-tools kconfig python-pyqt6 qt6-svg qt6-5compat kirigami \
   fastfetch chafa >/dev/null
-pacman -S --noconfirm --needed kwin-x11 2>&1 | tail -3 || true
-command -v kwin_x11 || echo "no kwin_x11 in the archive: $(pacman -Ss '^kwin' | grep -o '^[^ ]*' | paste -sd' ')"
+pacman -S --noconfirm --needed kwin xorg-xwayland qt6-wayland 2>&1 | tail -2 || true
+command -v kwin_wayland || echo "no kwin_wayland"
 pacman -S --noconfirm --needed choutes-decoration >/dev/null 2>&1 && ok "ChoutesOS decoration (Klassy) installed" || fail "no choutes-decoration"
 
 useradd -m builder
@@ -36,7 +36,7 @@ build() {   # build PKG: its needs that the archive has, then makepkg
   local deps d have=()
   deps="$(bash -c "source ${P}/$1/PKGBUILD; printf '%s\n' \"\${depends[@]}\" \"\${makedepends[@]}\"" | sed 's/[<>=].*//')"
   for d in ${deps}; do pacman -Si "$d" >/dev/null 2>&1 && have+=("$d"); done
-  ((${#have[@]})) && pacman -S --noconfirm --needed "${have[@]}" >/dev/null
+  ((${#have[@]})) && { pacman -S --noconfirm --needed "${have[@]}" >/dev/null || echo "note: some needs of $1 not installed"; }
   runuser -u builder -- bash -c "cd ${P}/$1 && makepkg --nodeps --force --noconfirm" >"/tmp/build-$1.log" 2>&1 \
     && ok "$1 builds" || { tail -60 "/tmp/build-$1.log"; fail "$1 does not build"; return 1; }
 }
