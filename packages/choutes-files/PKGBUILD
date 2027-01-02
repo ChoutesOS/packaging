@@ -22,7 +22,7 @@ license=('GPL-2.0-or-later' 'GPL-3.0-or-later' 'LGPL-2.0-or-later')
 depends=('baloo' 'baloo-widgets' 'brotli' 'bzip2' 'gcc-libs' 'glibc' 'kbookmarks' 'kcmutils'
          'kcodecs' 'kcolorscheme' 'kcompletion' 'kconfig' 'kcoreaddons' 'kcrash' 'kdbusaddons'
          'kfilemetadata' 'kguiaddons' 'ki18n' 'kiconthemes' 'kio' 'kio-extras' 'kirigami' 'knewstuff'
-         'knotifications' 'kparts' 'kservice' 'ktextwidgets' 'kuserfeedback' 'kwallet' 'kwidgetsaddons'
+         'knotifications' 'kparts' 'kservice' 'ktextwidgets' 'kwallet' 'kwidgetsaddons'
          'kwindowsystem' 'lz4' 'openssl' 'packagekit-qt6' 'plasma-integration' 'qt6-base'
          'qt6-declarative' 'qt6-multimedia' 'solid' 'xdg-desktop-portal' 'xdg-desktop-portal-kde' 'xz'
          'zlib' 'zstd')
@@ -111,6 +111,7 @@ build() {
   PKG_CONFIG_SYSROOT_DIR="${stage}" PKG_CONFIG_PATH="${stage}/usr/lib/pkgconfig" \
   cmake -S files -B build-files -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=None \
     -DBUILD_TESTING=OFF -DCMAKE_PREFIX_PATH="${stage}/usr" \
+    -DCMAKE_DISABLE_FIND_PACKAGE_KF6UserFeedback=ON \
     -DCMAKE_CXX_FLAGS="${CXXFLAGS} -I${stage}/usr/include" \
     -DCMAKE_EXE_LINKER_FLAGS="${LDFLAGS} -L${stage}/usr/lib" \
     -DCMAKE_SHARED_LINKER_FLAGS="${LDFLAGS} -L${stage}/usr/lib -Wl,-rpath-link,${stage}/usr/lib" \
