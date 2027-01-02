@@ -10,8 +10,7 @@ shot() { sleep "${2:-2}"; echo "@@SHOT $1"; sleep 2; }
 memory() { free -m | awk 'NR == 2 { print "memory used: " $3 " MB" }'; }
 # X Y, 0..1 of the Settings window, which a KWin rule keeps at 160,100 and 1280x800 of 1600x1000
 click() { awk -v x="$1" -v y="$2" 'BEGIN { printf "@@CLICK %.4f %.4f\n", (160 + x * 1280) / 1600, (100 + y * 800) / 1000 }'; }
-# the package tools are off everybody's PATH
-waydroid_package() { PATH=/usr/lib/choutes/pkg:$PATH pacman -Qq waydroid >/dev/null 2>&1; }
+waydroid_package() { pacman -Qq waydroid >/dev/null 2>&1; }
 no_waydroid_package() { ! waydroid_package; }
 seconds() { local from=$SECONDS; "$@"; local code=$?; echo "took $((SECONDS - from)) s, exit $code: $*"; return "$code"; }
 
@@ -24,8 +23,6 @@ sudo ufw status verbose
 memory; df -h / | tail -1
 shot desktop
 cat /tmp/wallpaper.log
-check "pacman is not found in a terminal" bash -lc '! command -v pacman && ! sudo sh -c "command -v pacman"'
-check "the package tools are in their place" [ -x /usr/lib/choutes/pkg/pacman ]
 # opens the page of Settings; each step opens it anew, so its buttons are where they are expected
 settings=
 open_page() {
