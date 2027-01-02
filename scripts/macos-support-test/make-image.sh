@@ -91,6 +91,8 @@ START
 # nobody is there to wake the screen
 printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "${R}/home/tester/.config/kscreenlockerrc"
 printf '[AC][Display]\nDimDisplayWhenIdle=false\nTurnOffDisplayWhenIdle=false\n' > "${R}/home/tester/.config/powerdevilrc"
+# KWin leaves its blur out when the processor draws the desktop, unless it is asked for by name
+printf '[Plugins]\nblurEnabled=true\n' > "${R}/home/tester/.config/kwinrc"
 chown -R 1000:1000 "${R}/home/tester"
 
 cp "$(ls -d "${R}"/usr/lib/modules/*/vmlinuz | head -1)" "${OUT}/vmlinuz"

@@ -12630,8 +12630,8 @@ msgid "Choose a Mac app"
 msgstr "Выберите приложение для Mac"
 
 msgctxt "@item file type"
-msgid "Mac apps (*.dmg, *.pkg, *.zip)"
-msgstr "Приложения для Mac (*.dmg, *.pkg, *.zip)"
+msgid "Mac apps"
+msgstr "Приложения для Mac"
 
 msgctxt "@item file type"
 msgid "All files"

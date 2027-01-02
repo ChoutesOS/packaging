@@ -36,6 +36,7 @@ say "the PC"
 uname -r; df -h / | tail -1; memory
 sysctl user.max_user_namespaces kernel.unprivileged_userns_clone 2>&1
 "$H/macos" info; check "this PC can run Darling" bash -c "$H/macos info | grep -q '\"problem\": \"\"'"
+echo "blur: $(gdbus call --session --dest org.kde.KWin --object-path /Effects --method org.kde.kwin.Effects.isEffectLoaded blur 2>&1)"
 page_at; shot page-before
 
 say "install, with the button of the page"
@@ -78,7 +79,9 @@ shot page-app-added 3
 page_at; click .776 .454; shot page-delete-app
 key ret 4; check "LocalSend is deleted from the page" until_info 20 '"LocalSend" not in [a["name"] for a in i["apps"]]'
 shot page-app-deleted 1
-"$H/macos" install ~/Downloads/localsend.dmg; killall choutes-settings
+page_at; click .773 .386 4; for k in l o c a l s e n d dot d m g; do key $k .2; done; shot page-chosen-file 1
+key ret 1; check "LocalSend installs from the file window" until_info 90 '"LocalSend" in [a["name"] for a in i["apps"]]'
+killall choutes-settings
 
 for name in VLC LocalSend; do
   say "$name"
