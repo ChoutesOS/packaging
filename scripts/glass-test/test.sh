@@ -23,8 +23,10 @@ Server = https://packages.choutes.com/$arch
 CONF
 pacman -Syu --noconfirm --needed base-devel git python gtk-update-icon-cache qt6-declarative \
   xorg-server-xvfb imagemagick xdotool xorg-xprop xorg-xwininfo picom feh dbus mesa noto-fonts \
-  ttf-jetbrains-mono plasma-integration breeze qt6-tools kconfig >/dev/null
-pacman -S --noconfirm --needed kwin-x11 >/dev/null 2>&1 || pacman -S --noconfirm --needed kwin >/dev/null 2>&1 || true
+  ttf-jetbrains-mono plasma-integration breeze qt6-tools kconfig python-pyqt6 qt6-svg qt6-5compat kirigami \
+  fastfetch chafa >/dev/null
+pacman -S --noconfirm --needed kwin-x11 2>&1 | tail -3 || true
+command -v kwin_x11 || echo "no kwin_x11 in the archive: $(pacman -Ss '^kwin' | grep -o '^[^ ]*' | paste -sd' ')"
 pacman -S --noconfirm --needed choutes-decoration >/dev/null 2>&1 && ok "ChoutesOS decoration (Klassy) installed" || fail "no choutes-decoration"
 
 useradd -m builder
@@ -42,6 +44,10 @@ build choutes-plasma-theme
 build choutes-apps
 if [[ "${MODE}" == terminal ]]; then
   build choutes-terminal
+  build choutes-settings
+  # the greeting Terminal shows when it opens (fastfetch), as on ChoutesOS
+  bsdtar -xpf "$(ls ${P}/choutes-settings/choutes-settings-*.pkg.tar.zst | head -1)" -C / etc/xdg/fastfetch usr/share/choutes/fastfetch \
+    usr/lib/choutes/fastfetch-greeting || true
   pacman -Udd --noconfirm ${P}/choutes-terminal/choutes-terminal-1*.pkg.tar.zst >/dev/null
   APPS="terminal"
 else
@@ -60,10 +66,11 @@ install -Dm644 "${SRC}/packages/choutes-release/os-release" /etc/os-release
 lib="$(ls /usr/lib/libKF6WindowSystem.so.6 2>/dev/null || true)"
 if [[ -n "${lib}" ]]; then
   for s in _ZN14KWindowEffects16enableBlurBehindEP7QWindowbRK7QRegion _ZN14KWindowEffects17isEffectAvailableENS_6EffectE; do
-    nm -D "${lib}" | grep -q " T ${s}$" && ok "KWindowEffects has ${s}" || { fail "KWindowEffects lacks ${s}"; nm -D "${lib}" | grep -i "enableBlurBehind\|isEffectAvailable"; }
+    nm -D "${lib}" > /tmp/kf6ws.sym
+    grep -q " T ${s}$" /tmp/kf6ws.sym && ok "KWindowEffects has ${s}" || { fail "KWindowEffects lacks ${s}"; nm -D "${lib}" | grep -i "enableBlurBehind\|isEffectAvailable"; }
   done
   h="$(find /usr/include -name kwindoweffects.h 2>/dev/null | head -1)"
-  [[ -n "${h}" ]] && grep -nE "BlurBehind|enum Effect" "${h}" | head -5 || echo "no kwindoweffects.h (headers not installed)"
+  [[ -n "${h}" ]] && grep -nE "BlurBehind = |enum Effect" "${h}" | head -3 || echo "no kwindoweffects.h (headers not installed)"
 fi
 
 Xvfb :99 -screen 0 1280x800x24 +extension GLX +extension COMPOSITE >/dev/null 2>&1 &
