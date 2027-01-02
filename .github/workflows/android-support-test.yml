@@ -1,6 +1,6 @@
 # Settings > Apps > Android Support: builds Settings, runs its tests and takes pictures of the page,
 # then runs it all on a whole test PC in QEMU: the Choutes Kernel, the firewall on, install, start,
-# an app, stop and removal.
+# an app, stop and removal, with the ChoutesOS desktop look and without pacman in a terminal.
 # Nothing is signed or published.
 name: Android Support test
 
@@ -36,17 +36,27 @@ jobs:
             plasma-workspace kcoreaddons ki18n kcmutils kirigami kconfig kdbusaddons kio solid \
             knotifications kwindowsystem networkmanager-qt bluez-qt libkscreen pulseaudio-qt \
             packagekit-qt6 layer-shell-qt flatpak pam libxcrypt dbus noto-fonts inter-font \
-            papirus-icon-theme imagemagick >/dev/null
+            papirus-icon-theme imagemagick gtk-update-icon-cache >/dev/null
       - uses: actions/checkout@v4
-      - name: Build the package
+      # the version of choutes-settings that leaves only the choutes command to a terminal
+      - uses: actions/checkout@v4
+        with:
+          ref: choutes-only-command
+          path: only-command
+      - name: Build Settings, the desktop theme and choutes-settings
         run: |
           useradd -m builder
           chown -R builder: "${GITHUB_WORKSPACE}"
-          runuser -u builder -- bash -c "cd packages/choutes-system-settings && PKGDEST=/tmp/pkg makepkg --nodeps --force --noconfirm"
+          # it asks for the versions of the other packages that come with it
+          sed -i '/^conflicts=(/,/)$/d' only-command/packages/choutes-settings/PKGBUILD
+          for p in packages/choutes-system-settings packages/choutes-plasma-theme only-command/packages/choutes-settings; do
+            runuser -u builder -- bash -c "cd $p && PKGDEST=/tmp/pkg makepkg --nodeps --force --noconfirm" > /tmp/build.log 2>&1 || { tail -60 /tmp/build.log; exit 1; }
+          done
+          cp only-command/packages/choutes-apps/choutes-pacman-token.sh /tmp/pkg/
       - uses: actions/upload-artifact@v4
         with:
           name: settings-packages
-          path: /tmp/pkg/*.pkg.tar.zst
+          path: /tmp/pkg
           retention-days: 7
       - name: Pictures of the page
         if: ${{ !cancelled() }}
@@ -114,7 +124,7 @@ jobs:
         run: |
           # small, in the log, for readers who cannot download the run's files
           for f in /tmp/shots/*.png; do
-            convert "$f" -resize '1100x>' -quality 70 /tmp/s.jpg && echo "SHOT $(basename "$f" .png) $(base64 -w0 /tmp/s.jpg)"
+            convert "$f" -resize '1600x>' -quality 82 /tmp/s.jpg && echo "SHOT $(basename "$f" .png) $(base64 -w0 /tmp/s.jpg)"
           done
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
