@@ -118,8 +118,8 @@ Item {
     height: implicitHeight
     clip: true
     opacity: shown ? 1 : 0
-    Behavior on implicitHeight { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-    Behavior on opacity { NumberAnimation { duration: 200 } }
+    Behavior on implicitHeight { NumberAnimation { duration: 260 * card.pal.motion; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: 200 * card.pal.motion } }
 
     Rectangle {
         visible: !card.first
@@ -169,7 +169,7 @@ Item {
                 radius: 13
                 color: card.pal.positive
                 scale: visible ? 1 : 0.4
-                Behavior on scale { SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.005 } }
+                Behavior on scale { enabled: card.pal.motion > 0; SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.005 } }
                 Canvas {
                     anchors.fill: parent
                     onPaint: {
@@ -216,7 +216,7 @@ Item {
                 height: parent.height
                 radius: 3
                 width: Math.max(card.percent > 0 ? height : 0, track.width * (card.done && !card.failed ? 100 : card.percent) / 100)
-                Behavior on width { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
+                Behavior on width { NumberAnimation { duration: 450 * card.pal.motion; easing.type: Easing.OutCubic } }
                 clip: true
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
@@ -227,7 +227,7 @@ Item {
                     id: sheen
                     width: 90
                     height: parent.height
-                    visible: card.jobState === 1
+                    visible: card.jobState === 1 && card.pal.motion > 0
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
                         GradientStop { position: 0; color: "transparent" }

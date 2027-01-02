@@ -43,6 +43,8 @@ Window {
         readonly property color positive: theme.Kirigami.Theme.positiveTextColor
         readonly property color neutral: theme.Kirigami.Theme.neutralTextColor
         readonly property color negative: theme.Kirigami.Theme.negativeTextColor
+        // 0 with Animation effects off in Settings (Kirigami keeps 1 ms then)
+        readonly property int motion: Kirigami.Units.longDuration > 1 ? 1 : 0
     }
 
     NotificationManager.Notifications {

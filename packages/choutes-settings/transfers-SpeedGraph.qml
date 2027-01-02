@@ -89,7 +89,7 @@ Item {
         width: parent.width
         height: 1
         y: Math.round(graph.height - 2 - (graph.speed / graph.peakTop) * (graph.height - 10))
-        Behavior on y { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+        Behavior on y { NumberAnimation { duration: 400 * graph.pal.motion; easing.type: Easing.OutCubic } }
         Row {
             anchors.verticalCenter: parent.verticalCenter
             x: 1

@@ -26,9 +26,9 @@ Item {
         color: mouse.containsMouse
                ? (button.danger ? button.pal.negative : button.hoverFill)
                : "transparent"
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: 120 * button.pal.motion } }
         scale: mouse.pressed ? 0.88 : 1
-        Behavior on scale { SpringAnimation { spring: 6; damping: 0.35; epsilon: 0.005 } }
+        Behavior on scale { enabled: button.pal.motion > 0; SpringAnimation { spring: 6; damping: 0.35; epsilon: 0.005 } }
 
         Canvas {
             id: canvas

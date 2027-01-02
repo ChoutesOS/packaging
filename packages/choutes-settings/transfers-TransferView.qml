@@ -83,9 +83,9 @@ Item {
         height: content.implicitHeight + 2
         radius: 12
         transformOrigin: Item.Top
-        Behavior on opacity { NumberAnimation { duration: 180 } }
-        Behavior on scale { SpringAnimation { spring: 3.5; damping: 0.28; epsilon: 0.002 } }
-        Behavior on height { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: 180 * view.pal.motion } }
+        Behavior on scale { enabled: view.pal.motion > 0; SpringAnimation { spring: 3.5; damping: 0.28; epsilon: 0.002 } }
+        Behavior on height { NumberAnimation { duration: 260 * view.pal.motion; easing.type: Easing.OutCubic } }
 
         // the rim: light at the top, almost nothing at the bottom
         gradient: Gradient {
@@ -125,7 +125,7 @@ Item {
             Shape {
                 anchors.fill: parent
                 opacity: hover.hovered ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 250 } }
+                Behavior on opacity { NumberAnimation { duration: 250 * view.pal.motion } }
                 ShapePath {
                     strokeWidth: -1
                     fillGradient: RadialGradient {
@@ -272,9 +272,9 @@ Item {
                     height: 30
                     radius: 6
                     color: toggleMouse.containsMouse ? Qt.rgba(view.pal.text.r, view.pal.text.g, view.pal.text.b, 0.07) : "transparent"
-                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on color { ColorAnimation { duration: 120 * view.pal.motion } }
                     scale: toggleMouse.pressed ? 0.95 : 1
-                    Behavior on scale { SpringAnimation { spring: 6; damping: 0.35; epsilon: 0.005 } }
+                    Behavior on scale { enabled: view.pal.motion > 0; SpringAnimation { spring: 6; damping: 0.35; epsilon: 0.005 } }
                     Row {
                         id: toggleRow
                         anchors.centerIn: parent
