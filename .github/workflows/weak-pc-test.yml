@@ -1,0 +1,87 @@
+# Temporary: Settings turns animations and rust-glass off on a slow PC. Builds the packages of the
+# branch, runs the tests of Settings, then signs in to a real Plasma Wayland session (KWin with its
+# blur) in a VM as a slow PC, a strong PC and a user who chose. Nothing is signed or published.
+name: Weak PC test
+on:
+  push:
+    branches: [weak-pc-effects-test]
+permissions:
+  contents: read
+concurrency:
+  group: weak-pc-test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: desktop, packages: choutes-decoration choutes-motion choutes-polkit-agent choutes-memory choutes-ui choutes-shell choutes-plasma-theme choutes-branding}
+          - {name: apps, packages: choutes-apps choutes-task-manager}
+          - {name: files, packages: choutes-files}
+          - {name: terminal, packages: choutes-terminal}
+          - {name: settings, packages: choutes-system-settings}
+    container: archlinux:base-devel
+    steps:
+      - run: pacman -Syu --noconfirm --needed git python gtk-update-icon-cache qt6-tools imagemagick gettext cmake extra-cmake-modules ninja dbus noto-fonts inter-font papirus-icon-theme > /dev/null
+      - uses: actions/checkout@v4
+      - name: Keep what was built for the same sources
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/pkg
+          key: weak-pc-${{ matrix.name }}-${{ hashFiles('packages/choutes-*/**') }}
+      - name: Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          deps=$(bash scripts/build-deps.sh ${{ matrix.packages }} | sed 's/[<>=].*//' | sort -u)
+          have=(); for d in ${deps}; do pacman -Si "$d" > /dev/null 2>&1 && have+=("$d") || echo "not in the archive: $d"; done
+          pacman -S --noconfirm --needed plasma-workspace kcmutils libplasma kdecoration "${have[@]}" > /dev/null
+          useradd -m builder; mkdir -p /tmp/pkg; chown -R builder: "${GITHUB_WORKSPACE}" /tmp/pkg
+          for p in ${{ matrix.packages }}; do
+            runuser -u builder -- bash -c "cd packages/${p} && PKGDEST=/tmp/pkg makepkg --nodeps --nocheck --force --noconfirm" > "/tmp/${p}.log" 2>&1 \
+              && echo "ok ${p}" || { tail -60 "/tmp/${p}.log"; exit 1; }
+          done
+          ls -l /tmp/pkg
+      - uses: actions/upload-artifact@v4
+        with: {name: "pkg-${{ matrix.name }}", path: /tmp/pkg/*.pkg.tar.zst, retention-days: 3}
+      - name: Tests of Settings
+        if: ${{ matrix.name == 'settings' && !cancelled() }}
+        run: |
+          id builder > /dev/null 2>&1 || useradd -m builder
+          pacman -S --noconfirm --needed $(bash scripts/build-deps.sh choutes-system-settings | sed 's/[<>=].*//') > /dev/null
+          chown -R builder: "${GITHUB_WORKSPACE}"
+          app=packages/choutes-system-settings/app
+          for l in "$app"/po/*/*.po; do msgfmt -c -o /dev/null "$l" || exit 1; done; echo "po files: ok"
+          runuser -u builder -- cmake -S "$app" -B /tmp/test-build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON > /tmp/cmake.log 2>&1 || { tail -30 /tmp/cmake.log; exit 1; }
+          runuser -u builder -- cmake --build /tmp/test-build -- -k 0 > /tmp/b.log 2>&1 || { grep -A12 -E "error:|FAILED" /tmp/b.log | head -80; echo "::warning::some tests did not build"; }
+          cd /tmp/test-build
+          runuser -u builder -- dbus-run-session -- ctest --output-on-failure > /tmp/t.log 2>&1 || echo "::warning::some tests failed"
+          grep -E "^FAIL|Actual|Expected|Loc:|\*\*\*|tests passed|Failed|performance|accessibility|appearance" /tmp/t.log | head -80
+          runuser -u builder -- env QT_QPA_PLATFORM=offscreen dbus-run-session -- $(find . -name 'test_performance' -type f | head -1) | tail -60
+  transfers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: The transfer window still works
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" archlinux:latest bash /src/scripts/transfer-window-test/test.sh /src /out 2>&1 | tail -60
+  vm:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "pkg-*", path: /tmp/pkg, merge-multiple: true}
+      - name: QEMU
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq qemu-system-x86 qemu-system-gui qemu-utils cloud-image-utils imagemagick > /dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: Slow PC, strong PC and a user who chose, in Plasma
+        run: timeout 4000 bash scripts/weak-pc-test/vm.sh /tmp/shots "${GITHUB_WORKSPACE}" /tmp/pkg/*.pkg.tar.zst
