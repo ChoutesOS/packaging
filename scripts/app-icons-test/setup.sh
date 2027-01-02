@@ -19,8 +19,8 @@ for n in choutes-wallpapers choutes-task-manager; do
   sudo pacman -S --noconfirm --needed "$n" > /tmp/choutes.log 2>&1; echo "$n: $?"; grep -i "^error" /tmp/choutes.log | head -3
 done
 sudo pacman -Udd --noconfirm ~/choutes-decoration-*.pkg.tar.zst ~/choutes-motion-*.pkg.tar.zst ~/choutes-plasma-theme-*.pkg.tar.zst 2>&1 | tail -3
-sudo pacman -U --noconfirm ~/choutes-apps-*.pkg.tar.zst > /tmp/apps.log 2>&1; echo "choutes-apps: $?"; grep -i "^error\|conflict" /tmp/apps.log | head -5
-command -v choutes-store || sudo pacman -Udd --noconfirm ~/choutes-apps-*.pkg.tar.zst 2>&1 | tail -3
+sudo pacman -U --noconfirm ~/choutes-app-base-*.pkg.tar.zst ~/choutes-store-*.pkg.tar.zst > /tmp/apps.log 2>&1; echo "choutes-apps: $?"; grep -i "^error\|conflict" /tmp/apps.log | head -5
+command -v choutes-store || sudo pacman -Udd --noconfirm ~/choutes-app-base-*.pkg.tar.zst ~/choutes-store-*.pkg.tar.zst 2>&1 | tail -3
 sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 for f in org.telegram.desktop com.github.tchx84.Flatseal com.spotify.Client; do
   sudo flatpak install -y --noninteractive flathub "$f" > /tmp/flatpak.log 2>&1; echo "flatpak $f: $?"; tail -1 /tmp/flatpak.log
