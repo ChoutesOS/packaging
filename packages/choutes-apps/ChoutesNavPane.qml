@@ -94,7 +94,7 @@ Rectangle {
             visible: nav.sections.length > 0 && nav.current >= 0 && nav.current < nav.sections.length
             readonly property real target: nav.current * 42
             property real centre: target
-            Behavior on centre { SpringAnimation { spring: theme.glass ? 3.2 : 30; damping: theme.glass ? 0.32 : 1; epsilon: 0.2 } }
+            Behavior on centre { enabled: theme.motion > 0; SpringAnimation { spring: theme.glass ? 3.2 : 30; damping: theme.glass ? 0.32 : 1; epsilon: 0.2 } }
             readonly property real stretch: theme.glass ? Math.min(14, Math.abs(target - centre) * 0.4) : 0
             x: 0
             y: centre - stretch / 2
@@ -138,7 +138,7 @@ Rectangle {
         radius: theme.windows10 ? 0 : 10
         color: navHover.hovered && !chosen ? theme.c.surfaceHover
              : pill && chosen && !theme.windows10 ? Qt.alpha(theme.c.accent, theme.dark ? 0.18 : 0.12) : "transparent"
-        Behavior on color { ColorAnimation { duration: 167 } }
+        Behavior on color { ColorAnimation { duration: 167 * theme.motion } }
         Accessible.role: Accessible.PageTab
         Accessible.name: modelData.label
         Accessible.selected: chosen

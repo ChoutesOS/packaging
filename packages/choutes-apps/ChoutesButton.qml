@@ -31,8 +31,8 @@ Rectangle {
     border.width: btn.primary ? 0 : 1
     border.color: theme.c.btnBorder
 
-    Behavior on color { ColorAnimation { duration: 167; easing.type: Easing.OutQuint } }
-    Behavior on opacity { NumberAnimation { duration: 167 } }
+    Behavior on color { ColorAnimation { duration: 167 * theme.motion; easing.type: Easing.OutQuint } }
+    Behavior on opacity { NumberAnimation { duration: 167 * theme.motion } }
 
     // The elevation edge, as in Software: a lit top line on the main button, a darker
     // bottom line on the others.

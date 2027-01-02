@@ -22,7 +22,7 @@ Rectangle {
         color: theme.c.accent
         width: bar.value < 0 ? bar.width * 0.32 : bar.width * Math.max(0, Math.min(1, bar.value))
         x: bar.value < 0 ? (bar.phase * 1.32 - 0.32) * bar.width : 0
-        Behavior on width { enabled: bar.value >= 0; NumberAnimation { duration: 200 } }
+        Behavior on width { enabled: bar.value >= 0; NumberAnimation { duration: 200 * theme.motion } }
     }
 
     NumberAnimation on phase {

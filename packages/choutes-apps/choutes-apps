@@ -371,6 +371,15 @@ def rust_glass():
     return config.get("ChoutesOS", "TransparencyEffects", fallback="true").strip().lower() not in ("false", "0", "off", "no")
 
 
+def animations():
+    """The "Animation effects" switch of Settings, as Kirigami and KWin read it: kdeglobals
+    [KDE] AnimationDurationFactor, 0 is off. Settings turns it off by itself on a slow PC."""
+    try:
+        return float(kde_setting("KDE", "AnimationDurationFactor") or 1) > 0
+    except ValueError:
+        return True
+
+
 # KWindowEffects::BlurBehind of KF6 (kwindoweffects.h)
 KWIN_BLUR_BEHIND = 7
 
@@ -5309,6 +5318,7 @@ def main():
             self._accent = system_accent()
             self._glass = rust_glass()
             self._look = shell_look()
+            self._animations = animations()
             self._blur = False     # the compositor blurs behind the window (kwin_blur)
             app.installEventFilter(self)
             # the switch in Settings changes it while the window is open
@@ -5325,9 +5335,9 @@ def main():
             for path in (GLOBALS, SHELLRC):
                 if os.path.exists(path) and path not in self._watch.files():
                     self._watch.addPath(path)
-            glass, look = rust_glass(), shell_look()
-            if (glass, look) != (self._glass, self._look):
-                self._glass, self._look = glass, look
+            now = rust_glass(), shell_look(), animations()
+            if now != (self._glass, self._look, self._animations):
+                self._glass, self._look, self._animations = now
                 self.changed.emit()
 
         def _detect(self):
@@ -5375,6 +5385,11 @@ def main():
         def glass(self):
             """Rust-glass on (see-through glass, light on edges, springs) or off (solid, plain)."""
             return self._glass
+
+        @pyqtProperty(int, notify=changed)
+        def motion(self):
+            """1, or 0 with the animations of Settings off: the lengths of animations times this."""
+            return int(self._animations)
 
         @pyqtProperty(bool, notify=changed)
         def see(self):

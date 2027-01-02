@@ -64,7 +64,7 @@ Item {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: frame.compact ? compactWidth : expandedWidth
-        Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: 200 * theme.motion; easing.type: Easing.OutCubic } }
         compact: frame.compact
         onToggled: frame.userCompact = !frame.compact
         appName: frame.appName
@@ -121,9 +121,9 @@ Item {
                         font.weight: Font.DemiBold
                         Behavior on text {
                             SequentialAnimation {
-                                NumberAnimation { target: crumb; property: "opacity"; to: 0; duration: 90 }
+                                NumberAnimation { target: crumb; property: "opacity"; to: 0; duration: 90 * theme.motion }
                                 PropertyAction { }
-                                NumberAnimation { target: crumb; property: "opacity"; to: 1; duration: 167; easing.type: Easing.OutCubic }
+                                NumberAnimation { target: crumb; property: "opacity"; to: 1; duration: 167 * theme.motion; easing.type: Easing.OutCubic }
                             }
                         }
                     }
@@ -162,7 +162,7 @@ Item {
             NumberAnimation on contentY {
                 id: glide
                 running: false
-                duration: 420
+                duration: 420 * theme.motion
                 easing.type: Easing.OutQuint
             }
 

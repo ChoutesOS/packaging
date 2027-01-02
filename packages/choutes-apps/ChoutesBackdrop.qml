@@ -106,7 +106,7 @@ Item {
     }
 
     Component.onCompleted: {
-        if (!backdrop.entrance || !backdrop.parent)
+        if (!backdrop.entrance || !backdrop.parent || theme.motion === 0)
             return;
         fade.start();
         if (theme.glass)

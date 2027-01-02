@@ -68,7 +68,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 color: capHover.hovered ? (cap.danger ? theme.c.danger : theme.c.surfaceHover) : "transparent"
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: 120 * theme.motion } }
             }
             ChoutesGlyph {
                 anchors.centerIn: parent

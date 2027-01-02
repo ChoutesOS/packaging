@@ -55,8 +55,8 @@ Item {
             border.width: 1
             border.color: theme.c.border
         }
-        enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 140 } }
-        exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 110 } }
+        enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 140 * theme.motion } }
+        exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 110 * theme.motion } }
 
         contentItem: Flickable {
             clip: true
