@@ -24,22 +24,36 @@ feh -x -g 1280x800+0+0 --zoom fill /tmp/wall.png >/dev/null 2>&1 &
 sleep 2
 
 COMP=none
-KWIN_COMPOSE=O2 KWIN_X11_NO_SYNC_TO_VBLANK=1 kwin_x11 --replace >"${OUT}/kwin.log" 2>&1 &
-kpid=$!
-sleep 8
-if kill -0 "${kpid}" 2>/dev/null; then
+kpid=""
+if command -v kwin_x11 >/dev/null; then
+  KWIN_COMPOSE=O2 KWIN_X11_NO_SYNC_TO_VBLANK=1 kwin_x11 --replace >"${OUT}/kwin.log" 2>&1 &
+  kpid=$!
+  sleep 8
+fi
+if [[ -n "${kpid}" ]] && kill -0 "${kpid}" 2>/dev/null; then
   act="$(gdbus call --session --dest org.kde.KWin --object-path /Compositor --method org.freedesktop.DBus.Properties.Get org.kde.kwin.Compositing active 2>&1)"
   blur="$(gdbus call --session --dest org.kde.KWin --object-path /Effects --method org.kde.kwin.Effects.isEffectLoaded blur 2>&1)"
   echo "KWin compositing: ${act}; blur effect loaded: ${blur}"
   if grep -q true <<<"${act}" && grep -q true <<<"${blur}"; then COMP=kwin; else kill "${kpid}"; sleep 2; fi
 else
-  echo "KWin did not stay up:"; tail -15 "${OUT}/kwin.log"
+  echo "KWin did not run:"; tail -15 "${OUT}/kwin.log" 2>/dev/null
 fi
 if [[ "${COMP}" == none ]]; then
-  picom --backend xrender --blur-method gaussian --blur-size 31 --blur-deviation 12 --blur-background \
+  # a strong blur like KWin's: dual kawase on OpenGL, else gaussian on XRender
+  picom --backend glx --blur-method dual_kawase --blur-strength 9 --blur-background \
     --no-fading-openclose >"${OUT}/picom.log" 2>&1 &
-  sleep 3
-  pgrep -x picom >/dev/null && COMP=picom || { echo "picom did not start"; tail -10 "${OUT}/picom.log"; }
+  sleep 4
+  if pgrep -x picom >/dev/null; then COMP="picom (OpenGL, dual kawase)"; else
+    tail -5 "${OUT}/picom.log"
+    picom --backend xrender --blur-method gaussian --blur-size 41 --blur-deviation 20 --blur-background \
+      --no-fading-openclose >"${OUT}/picom.log" 2>&1 &
+    sleep 4
+    pgrep -x picom >/dev/null && COMP="picom (XRender, gaussian)" || { echo "picom did not start"; tail -10 "${OUT}/picom.log"; }
+  fi
+  # KWin announces its window blur with this root property; KWindowEffects (Settings, Task
+  # Manager, the ChoutesOS apps) asks for it before it turns a window see-through. picom blurs
+  # behind every see-through window, so it stands in for KWin here.
+  [[ "${COMP}" == picom* ]] && xprop -root -f _KDE_NET_WM_BLUR_BEHIND_REGION 32c -set _KDE_NET_WM_BLUR_BEHIND_REGION 0
 fi
 echo "compositor: ${COMP}" | tee "${OUT}/compositor.txt"
 [[ "${COMP}" != none ]] || result=1
