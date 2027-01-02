@@ -34,6 +34,8 @@ jobs:
             packagekit-qt6 layer-shell-qt flatpak pam libxcrypt dbus noto-fonts inter-font \
             papirus-icon-theme imagemagick
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Build the package
         run: |
           useradd -m builder
@@ -65,7 +67,15 @@ jobs:
             done
             wait || true
           }
-          curl -fsSL -o /tmp/stable.pkg.tar.zst https://packages.choutes.com/x86_64/choutes-system-settings-2027.01.01-1-x86_64.pkg.tar.zst
+          # the package users have; if the server turns the runner away, build it from the same commit
+          if ! curl -fsSL -A "pacman/7.0.0 (Linux x86_64) libalpm/15.0.0" -o /tmp/stable.pkg.tar.zst \
+              https://packages.choutes.com/x86_64/choutes-system-settings-2027.01.01-1-x86_64.pkg.tar.zst; then
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
+            rm -rf /tmp/stable-src && git worktree add -f /tmp/stable-src f4dc79d
+            chown -R builder: /tmp/stable-src
+            runuser -u builder -- bash -c "cd /tmp/stable-src/packages/choutes-system-settings && PKGDEST=/tmp/stable-pkg makepkg --nodeps --force --noconfirm" >/tmp/stable-build.log 2>&1 || { tail -30 /tmp/stable-build.log; exit 1; }
+            cp /tmp/stable-pkg/choutes-system-settings-[0-9]*.pkg.tar.zst /tmp/stable.pkg.tar.zst
+          fi
           pacman -U --noconfirm --nodeps --overwrite '*' /tmp/stable.pkg.tar.zst
           probe stable-2027.01.01
           pacman -U --noconfirm --nodeps --overwrite '*' /tmp/pkg/choutes-system-settings-[0-9]*.pkg.tar.zst
