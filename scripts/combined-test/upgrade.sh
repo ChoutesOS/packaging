@@ -1,34 +1,31 @@
 #!/usr/bin/env bash
 # Runs as root inside the base-devel container: does everything that goes to Beta next install
 # together? Nothing is signed or published.
-#   upgrade.sh stable|beta|fresh NEW      NEW: a folder with the packages that were built
+#   upgrade.sh stable|beta|fresh OLD NEW   folders with the packages users have now and the new ones
 # stable, beta: a system with every package that the channel has now, updated with pacman -Syu
 # fresh: a new system with every package of the next Beta
 set -uo pipefail
-mode="$1"; new="$2"; T=/target; failed=0
+mode="$1"; old="$2"; new="$3"; T=/target; failed=0
 ok() { echo "ok    $1"; }
 bad() { echo "WRONG $1"; failed=1; }
-pool=https://packages.choutes.com/x86_64
-case "${mode}" in stable) live="${pool}" ;; *) live=https://packages.choutes.com/beta/x86_64 ;; esac
-
 pacman-key --init >/dev/null 2>&1; pacman-key --populate >/dev/null 2>&1
-pacman-key --add /src/packages/choutes-keyring/choutes.gpg >/dev/null 2>&1
-for k in $(cut -d: -f1 /src/packages/choutes-keyring/choutes-trusted); do pacman-key --lsign-key "${k}" >/dev/null 2>&1; done
 
-# The next database: the one of the channel, with the new packages added.
-mkdir -p /next; curl -fsSL -o /next/choutes.db.tar.gz.in "${live}/choutes.db" || exit 1
-mkdir /tmp/d; bsdtar -C /tmp/d -xf /next/choutes.db.tar.gz.in; rm /next/choutes.db.tar.gz.in
-bsdtar -C /tmp/d -czf /next/choutes.db.tar.gz $(ls /tmp/d); ln -sf choutes.db.tar.gz /next/choutes.db
-cp "${new}"/*.pkg.tar.zst /next/; rm -f /next/*-debug-*
-ls /tmp/d | sort > /tmp/live.txt
-repo-add -q /next/choutes.db.tar.gz /next/*.pkg.tar.zst >/dev/null || exit 1
+# now: the repository users have. Terminal is only in Beta so far.
+# next: the same with the new packages added.
+mkdir -p /now /next; cp "${old}"/*.pkg.tar.zst /now/; rm -f /now/*-debug-*
+[[ "${mode}" != stable ]] || rm -f /now/choutes-terminal-[0-9]*
+repo-add -q /now/choutes.db.tar.gz /now/*.pkg.tar.zst >/dev/null || exit 1
+cp "${old}"/*.pkg.tar.zst "${new}"/*.pkg.tar.zst /next/; rm -f /next/*-debug-*
+repo-add -q /next/choutes.db.tar.gz "${old}"/*.pkg.tar.zst >/dev/null || exit 1
+mapfile -t built < <(ls "${new}"/*.pkg.tar.zst | grep -v -- -debug-)
+repo-add -q /next/choutes.db.tar.gz "${built[@]}" >/dev/null || exit 1
+bsdtar -tf /now/choutes.db.tar.gz | sed -n 's|^\([^/]*\)/$|\1|p' | sort > /tmp/live.txt
 bsdtar -tf /next/choutes.db.tar.gz | sed -n 's|^\([^/]*\)/$|\1|p' | sort > /tmp/next.txt
 echo "== What changes against ${mode}"; diff /tmp/live.txt /tmp/next.txt | grep '^[<>]'
 
 conf() {   # conf FILE now|next
   { printf '[options]\nArchitecture = auto\nParallelDownloads = 8\nSigLevel = Required DatabaseOptional\nDisableSandbox\n[choutes]\n'
-    if [[ "$2" == now ]]; then printf 'Server = %s\nServer = %s\n' "${live}" "${pool}"
-    else printf 'SigLevel = Never\nServer = file:///next\nServer = %s\n' "${pool}"; fi
+    printf 'SigLevel = Never\nServer = file:///%s\n' "$2"
     printf '[core]\nInclude = /etc/pacman.d/mirrorlist\n[extra]\nInclude = /etc/pacman.d/mirrorlist\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n'; } > "$1"
 }
 conf /tmp/now.conf now; conf /tmp/next.conf next
@@ -44,7 +41,7 @@ names() { sed -E 's/-[^-]+-[^-]+$//' "$1" | grep -vE "${skip}" | sort -u; }
 if [[ "${mode}" == fresh ]]; then mapfile -t set_ < <(names /tmp/next.txt); c=/tmp/next.conf; else mapfile -t set_ < <(names /tmp/live.txt); c=/tmp/now.conf; fi
 # A package that another one of the set replaces is not chosen as well.
 if [[ "${mode}" == fresh ]]; then
-  gone=" $(for p in /next/*.pkg.tar.zst; do bsdtar -xOf "${p}" .PKGINFO | sed -n 's/^replaces = //p'; done | sed 's/[<>=].*//' | tr '\n' ' ')"
+  gone=" $(for p in "${built[@]}"; do bsdtar -xOf "${p}" .PKGINFO | sed -n 's/^replaces = //p'; done | sed 's/[<>=].*//' | tr '\n' ' ')"
   keep=(); for n in "${set_[@]}"; do [[ "${gone}" == *" ${n} "* ]] || keep+=("${n}"); done; set_=("${keep[@]}")
 fi
 base=(base sudo); [[ "${mode}" == fresh ]] || base+=(plasma-desktop kwin)
@@ -75,13 +72,13 @@ for p in $(P /tmp/next.conf -Qq | grep -E '^(choutes|tritron|plasma-setup)'); do
   out="$(P /tmp/next.conf -Qk "${p}" 2>&1 | grep -v ' 0 missing files')"; [[ -z "${out}" ]] || { echo "      ${out}" | head -5; miss=1; }
 done; [[ -z "${miss:-}" ]] && ok "no file of ChoutesOS is missing" || bad "no file of ChoutesOS is missing"
 # The newest version of each built package is the one that is installed.
-for f in /next/*.pkg.tar.zst; do
+for f in "${built[@]}"; do
   n="$(bsdtar -xOf "${f}" .PKGINFO | sed -n 's/^pkgname = //p')"; v="$(bsdtar -xOf "${f}" .PKGINFO | sed -n 's/^pkgver = //p')"
   have="$(P /tmp/next.conf -Q "${n}" 2>/dev/null)"; [[ "${have}" == "${n} ${v}" ]] || echo "      built ${n} ${v}, installed: ${have:-nothing}"
 done
 for n in choutes-welcome choutesos-welcome; do P /tmp/next.conf -Qq 2>/dev/null | grep -qx "${n}" && bad "${n} is gone" || ok "${n} is gone"; done
 # Programs and libraries of the new packages find every library they need.
-bsd="$(for f in /next/*.pkg.tar.zst; do bsdtar -tf "${f}"; done | grep -E '(^usr/bin/|\.so(\.[0-9.]+)?$|^usr/lib/)' | sort -u)"
+bsd="$(for f in "${built[@]}"; do bsdtar -tf "${f}"; done | grep -E '(^usr/bin/|\.so(\.[0-9.]+)?$|^usr/lib/)' | sort -u)"
 lost=0; while read -r f; do
   [[ -f "${T}/${f}" && ! -L "${T}/${f}" ]] && head -c4 "${T}/${f}" | grep -q ELF || continue
   l="$(LC_ALL=C chroot "${T}" ldd "/${f}" 2>&1 | grep -E 'not found|undefined symbol')"; [[ -z "${l}" ]] || { echo "      /${f}: ${l}" | head -4; lost=1; }

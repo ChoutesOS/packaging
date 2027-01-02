@@ -29,7 +29,7 @@ jobs:
             cava plasma-workspace plasma-desktop plasma5support plasma-pa libplasma kirigami kwin spectacle \
             qt6-base qt6-declarative qt6-5compat qt6-websockets python python-websockets kconfig \
             noto-fonts noto-fonts-cjk python-dbus python-gobject \
-            pipewire pipewire-pulse pipewire-audio wireplumber libpulse mesa
+            pipewire pipewire-pulse pipewire-audio wireplumber libpulse mesa libcap xorg-xwayland
 
       - name: Build the package
         run: |
@@ -45,6 +45,8 @@ jobs:
       - name: Desktop test
         run: |
           set +e +o pipefail
+          # kwin_wayland carries file capabilities that a container may not grant: drop them.
+          setcap -r /usr/bin/kwin_wayland || true
           chown -R tester out
           mkdir -p /tmp/xdg && chown tester /tmp/xdg && chmod 700 /tmp/xdg
           su tester -c "XDG_RUNTIME_DIR=/tmp/xdg OUT=$PWD/out dbus-run-session -- bash $PWD/packages/choutes-music-widgets/test/desktop-test.sh" 2>&1 | tee out/test.log

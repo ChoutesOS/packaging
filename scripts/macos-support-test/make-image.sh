@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The disk of a test PC for macOS Support: the Choutes Kernel, a plain desktop session (KWin)
-# that runs guest.sh, Settings, and a package source on the disk with choutes-darling in it.
+# The disk of a test PC for macOS Support: the Choutes Kernel, the ChoutesOS desktop, which
+# starts guest.sh, Settings, and a package source on the disk with choutes-darling in it.
 # Run in a privileged archlinux container.
 # Usage: make-image.sh SOURCE_DIR OUT_DIR PACKAGE_DIR FILES_DIR
 set -euo pipefail
@@ -24,7 +24,7 @@ pacman -Syu --noconfirm --needed arch-install-scripts e2fsprogs >/dev/null
 
 mapfile -t deps < <(bash -c "source '${SRC}/packages/choutes-system-settings/PKGBUILD'; printf '%s\n' \"\${depends[@]}\"")
 packages=(base linux-choutes sudo polkit kwin xorg-xwayland plasma-integration breeze-icons noto-fonts mesa vulkan-swrast
-          pipewire-pulse wireplumber kdialog desktop-file-utils choutes-plasma-theme "${deps[@]}")
+          pipewire-pulse wireplumber kdialog desktop-file-utils choutes-plasma-theme plasma-desktop "${deps[@]}")
 echo "== packages"
 pacstrap -c -G "${R}" "${packages[@]}" > /tmp/pacstrap.log 2>&1 || { tail -40 /tmp/pacstrap.log; exit 1; }
 cp -a /etc/pacman.conf /etc/pacman.d "${R}/etc/"
@@ -33,6 +33,8 @@ pacman -r "${R}" -Q linux-choutes kwin systemd
 
 echo "== Settings, and where choutes-darling comes from"
 mkdir -p /tmp/none
+# Settings takes its place, as on ChoutesOS
+pacman -r "${R}" -Q systemsettings >/dev/null 2>&1 && pacman -r "${R}" -Rdd --noconfirm systemsettings | tail -1
 pacman -r "${R}" --cachedir /tmp/none -Udd --noconfirm --overwrite '*' "${PKGS}"/choutes-system-settings-[0-9]*.pkg.tar.zst | tail -2
 install -Dm644 -t "${R}/opt/test/repo/" "${PKGS}"/choutes-darling-[0-9]*.pkg.tar.zst
 repo-add -q "${R}/opt/test/repo/macos-test.db.tar.gz" "${R}"/opt/test/repo/*.pkg.tar.zst
@@ -71,11 +73,18 @@ install -d -o 1000 -g 1000 "${R}/home/tester/Downloads"; install -m644 -o 1000 -
 cat > "${R}/home/tester/.bash_profile" <<'PROFILE'
 if [[ "$(tty)" == /dev/tty1 && ! -e /tmp/started ]]; then
   touch /tmp/started
-  export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_TYPE=wayland QT_QPA_PLATFORMTHEME=kde
-  exec kwin_wayland --drm --no-lockscreen --exit-with-session /opt/test/guest.sh > /tmp/kwin.log 2>&1
+  exec /usr/lib/plasma-dbus-run-session-if-needed /usr/bin/startplasma-wayland > /tmp/kwin.log 2>&1
 fi
 PROFILE
-install -d -o 1000 -g 1000 "${R}/home/tester/.config"
+install -Dm644 /dev/stdin "${R}/home/tester/.config/autostart/macos-support-test.desktop" <<'START'
+[Desktop Entry]
+Type=Application
+Name=macOS Support test
+Exec=/opt/test/guest.sh
+START
+# nobody is there to wake the screen
+printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "${R}/home/tester/.config/kscreenlockerrc"
+printf '[AC][Display]\nDimDisplayWhenIdle=false\nTurnOffDisplayWhenIdle=false\n' > "${R}/home/tester/.config/powerdevilrc"
 chown -R 1000:1000 "${R}/home/tester"
 
 cp "$(ls -d "${R}"/usr/lib/modules/*/vmlinuz | head -1)" "${OUT}/vmlinuz"

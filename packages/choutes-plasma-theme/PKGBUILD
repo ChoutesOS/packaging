@@ -134,6 +134,7 @@ source=("${pkgname}-assets-${_assets}.tar.gz"
         'choutes-app-icons.py'
         'choutes-user-trash.svg'
         'choutes-user-trash-full.svg'
+        'choutes-official-icons.py'
         'choutes-sounds-fix'
         'choutes-sounds.sh'
         'choutes-system-sounds.conf')
@@ -248,6 +249,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '2fdec6990344c1c24b6f99a2f900c1bf149170b3aaacf45e1781279b52bede02'
             'da63780b2ab335ec75f189a4088fd4e50cf1eda865d47cd44a471e4a1be9a8f1'
             '1915371be6a0183b8cca939a3343a5817dd5f3a9a43c51ed256354a0fe158b2f'
+            '8322e08903a87349586558aae4adfb3652374a604705c5bf3404bb04ee4af1c4'
             '374686407ba95cbb6b583dabcba8309c1580365f2b5fe0678990036269ab3689'
             '1a03dce67b2fc947a8ed13178ec03c083fa072b65eb024befef57707684ea693'
             'e4bd96b5632395431a3c99d445299330cf859b9d0324f15ef7a6475981b0922f')
@@ -586,8 +588,10 @@ EOF
   local icons="${pkgdir}/usr/share/icons"
   install -d "${icons}"
   bash "${srcdir}/Fluent-icon-theme/install.sh" -d "${icons}" -n Choutes purple
-  # Applications keep their own icons where Fluent would replace them with an unrelated one.
-  find "${icons}" \( -name 'io.github.kolunmi.Bazaar.svg' -o -name 'Bazaar.svg' -o -name 'bazaar.svg' \) -delete
+  # Every other app shows its own official icon: Fluent's restyled ones go, and Papirus is used
+  # without its app icons (Choutes-extra). hicolor must stay last in Inherits, so an app's own
+  # icon is only found when no theme before it has one. The build log lists what was removed.
+  python "${srcdir}/choutes-official-icons.py" "${icons}"
   find "${icons}" -name icon-theme.cache -delete
   local variant base="${icons}/Choutes-purple/scalable/places"
   [[ -d "${base}" && -d "${icons}/Choutes-purple-dark" && -d "${icons}/Choutes-purple-light" ]] \
@@ -631,7 +635,7 @@ EOF
 [Icon Theme]
 Name=Choutes
 Comment=Choutes icon theme, based on Fluent with ChoutesOS purple folders and ChoutesOS app icons
-Inherits=Choutes-purple-dark,Papirus-Dark,breeze-dark,hicolor
+Inherits=Choutes-purple-dark,Choutes-extra-dark,breeze-dark,hicolor
 Example=folder
 Directories=scalable/apps,scalable/places
 
@@ -664,15 +668,14 @@ EOT
   install -Dm644 "${srcdir}/Fluent-icon-theme/COPYING" "${pkgdir}/usr/share/licenses/${pkgname}/COPYING.Fluent"
   # What's New (choutes-apps) reads the Discord icon from the old WhiteSur path; keep it working.
   install -d "${icons}/Choutes-purple/apps/scalable"
-  ln -s ../../scalable/apps/discord.svg "${icons}/Choutes-purple/apps/scalable/discord.svg"
-  [[ -e "${icons}/Choutes-purple/apps/scalable/discord.svg" ]] || { echo "the Discord icon for What's New is missing" >&2; return 1; }
+  install -m644 "${srcdir}/Fluent-icon-theme/src/scalable/apps/discord.svg" "${icons}/Choutes-purple/apps/scalable/discord.svg"
 
   # ChoutesOS Light icons: the light Fluent variant with the same purple folders and app icons.
   local light_icons="${icons}/Choutes-Light"
   install -d "${light_icons}/scalable/apps"
   sed -e 's/^Name=Choutes$/Name=Choutes Light/' \
       -e 's/^Comment=.*/Comment=Choutes light icon theme, based on Fluent with ChoutesOS purple folders and ChoutesOS app icons/' \
-      -e 's/^Inherits=.*/Inherits=Choutes-purple-light,Choutes-purple,Papirus,breeze,hicolor/' \
+      -e 's/^Inherits=.*/Inherits=Choutes-purple-light,Choutes-purple,Choutes-extra,breeze,hicolor/' \
     "${theme}/index.theme" > "${light_icons}/index.theme"
   local file
   for file in "${theme}"/scalable/apps/*.svg; do
@@ -754,8 +757,17 @@ EOT
   # scheme (panel, menus, and the light wallpaper follow it) and dark panel icons
   # (Choutes-purple-light).
   grep -qx 'name=choutes' "${light}/contents/defaults" || { echo "the light theme has not the glass panel" >&2; return 1; }
-  grep -qx 'Inherits=Choutes-purple-light,Choutes-purple,Papirus,breeze,hicolor' "${light_icons}/index.theme" \
+  grep -qx 'Inherits=Choutes-purple-light,Choutes-purple,Choutes-extra,breeze,hicolor' "${light_icons}/index.theme" \
     || { echo "the light icons do not have dark panel icons" >&2; return 1; }
+
+  # Fail the build when a theme would hide the official icon of another app.
+  local app
+  for app in steam discord firefox vlc gimp spotify helium google-chrome libreoffice-writer com.valvesoftware.Steam \
+             com.obsproject.Studio steam_tray_mono; do
+    if find "${icons}" -name "${app}.svg" -not -path '*/Choutes-purple/apps/scalable/*' | grep .; then
+      echo "the icon theme replaces the official icon of ${app}" >&2; return 1
+    fi
+  done
 
   # Fail the build when a part of the new design is missing.
   grep -qx 'library=org.kde.breeze' "${dark}/contents/defaults" || { echo "the global theme has no window decoration to replace" >&2; return 1; }
