@@ -25,7 +25,7 @@ class ShellSettings : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    // [Appearance] "default", "horizon" or "tiles" (windows10 is true for "tiles")
+    // [Appearance] "default", "horizon" or "tiles" (windows10 stays false: no square chrome)
     Q_PROPERTY(QString look READ look NOTIFY lookChanged)
     Q_PROPERTY(bool windows10 READ windows10 NOTIFY lookChanged)
     // [Taskbar]; the alignment in use: always "left" in the Windows 10 look

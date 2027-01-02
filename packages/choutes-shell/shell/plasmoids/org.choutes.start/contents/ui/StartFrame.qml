@@ -50,7 +50,7 @@ FocusScope {
 
     readonly property bool windows10: ShellSettings.windows10
     // "tiles", "drawer", "grid", "horizon" or "start": each taskbar style has its own Start
-    readonly property string kind: Logic.startKind(windows10, edge, ShellSettings.look)
+    readonly property string kind: Logic.startKind(ShellSettings.look === "tiles", edge, ShellSettings.look)
     readonly property int tileColumns: Tiles.columnsFor(ShellSettings.startTileColumns, screenWidth)
     readonly property var size: kind === "tiles" ? Logic.popupSize10(screenWidth, screenHeight, panelHeight, tileColumns)
                               : kind === "start" ? Logic.popupSize(screenWidth, screenHeight, panelHeight)

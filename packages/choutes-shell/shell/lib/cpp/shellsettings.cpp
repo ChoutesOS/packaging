@@ -387,9 +387,11 @@ CHOUTES_BOOL(volumeChime, "Sound", "VolumeChime")
 #undef CHOUTES_BOOL
 #undef CHOUTES_LIST
 
+// The square, edge-to-edge chrome of the first Mosaic is gone: Mosaic keeps its Start of tiles
+// (StartFrame reads the look) with the same rounded glass, margins and placement as the others
 bool ShellSettings::windows10() const
 {
-    return look() == u"tiles"_s;
+    return false;
 }
 
 // AlignIcons says left or center, in either look; "auto" follows the
