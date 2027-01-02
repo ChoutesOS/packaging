@@ -59,12 +59,12 @@ SETUP_AUTOSTART = Path("/etc/xdg/autostart/choutes-setup.desktop")
 # Written by the profile helper when ChoutesOS Setup is done (the setup is required until then).
 SETUP_DONE = Path("/var/lib/choutes/setup-done")
 PROFILE_GAMING = ["steam", "gamemode", "lib32-gamemode", "mangohud", "lib32-mangohud", "gamescope",
-                  "choutes-play", "com.vysp3r.ProtonPlus", "org.prismlauncher.PrismLauncher",
+                  "tritron-launcher", "com.vysp3r.ProtonPlus", "org.prismlauncher.PrismLauncher",
                   "org.vinegarhq.Sober", "org.freedesktop.Platform.VulkanLayer.MangoHud"]
 PROFILE_WORK = ["org.onlyoffice.desktopeditors"]
 PROFILE_NAMES = {"steam": "Steam", "gamemode": "GameMode", "lib32-gamemode": "GameMode", "mangohud": "MangoHud",
                  "lib32-mangohud": "MangoHud", "org.freedesktop.Platform.VulkanLayer.MangoHud": "MangoHud",
-                 "gamescope": "Gamescope", "choutes-play": "Choutes Play",
+                 "gamescope": "Gamescope", "tritron-launcher": "Tritron Launcher",
                  "com.vysp3r.ProtonPlus": "ProtonPlus", "org.prismlauncher.PrismLauncher": "Prism Launcher",
                  "org.vinegarhq.Sober": "Sober", "org.onlyoffice.desktopeditors": "ONLYOFFICE"}
 # Tasks of the helpers that need no password (polkit rule 48-choutes-apps.rules): applications,
@@ -185,7 +185,7 @@ CATEGORIES = [
 APPS = [
     ("choutes-store", "Software", "Find and install applications and games"),
     ("steam", "Steam", "Your games and the Steam store"),
-    ("com.choutes.ChoutesPlay", "Choutes Play", "Windows games outside Steam"),
+    ("com.choutes.TritronLauncher", "Tritron Launcher", "Windows games outside Steam"),
     ("com.vysp3r.ProtonPlus", "ProtonPlus", "Proton and Wine versions"),
     ("org.prismlauncher.PrismLauncher", "Prism Launcher", "Minecraft"),
     ("org.vinegarhq.Sober", "Sober", "Roblox"),
@@ -2871,7 +2871,7 @@ def odrs_reviews(app_id):
 GAME_LAUNCHERS = [
     # id, name, what it is for, desktop files (the first found is opened), Flathub id (its page in Software)
     ("steam", "Steam", "Your Steam library, Proton for Windows games", ["steam.desktop", "com.valvesoftware.Steam.desktop"], "com.valvesoftware.Steam"),
-    ("play", "Choutes Play", "Windows games outside Steam (Epic, GOG, installers)", ["com.choutes.ChoutesPlay.desktop"], ""),
+    ("play", "Tritron Launcher", "Windows games outside Steam (Epic, GOG, installers)", ["com.choutes.TritronLauncher.desktop"], ""),
     ("heroic", "Heroic", "Epic Games, GOG, and Amazon games", ["com.heroicgameslauncher.hgl.desktop", "heroic.desktop"], "com.heroicgameslauncher.hgl"),
     ("lutris", "Lutris", "Games from many stores and emulators", ["net.lutris.Lutris.desktop", "lutris.desktop"], "net.lutris.Lutris"),
     ("prism", "Prism Launcher", "Minecraft: Java Edition with mods", ["org.prismlauncher.PrismLauncher.desktop"], "org.prismlauncher.PrismLauncher"),
@@ -3459,7 +3459,7 @@ def windows_info():
         programs = [{"name": "Notepad++", "path": "", "icon": ""}, {"name": "7-Zip File Manager", "path": "", "icon": ""}]
     return {"wine": bool(wine), "version": version, "ready": (WINE_PREFIX / "system.reg").exists(),
             "prefix": str(WINE_PREFIX), "winetricks": bool(shutil.which("winetricks")),
-            "play": bool(shutil.which("choutes-play")),
+            "play": bool(shutil.which("tritron-launcher")),
             "programs": programs[:60], "discord": discord_status_on()}
 
 
@@ -5841,7 +5841,7 @@ def main():
 
         @pyqtSlot(str, bool)
         def runWindowsFile(self, url, game):
-            """A .exe or .msi chosen in the window: as a program (Wine) or as a game (Choutes Play and Proton)."""
+            """A .exe or .msi chosen in the window: as a program (Wine) or as a game (Tritron Launcher and Proton)."""
             path = QUrl(url).toLocalFile() if url.startswith("file:") else url
             if path and Path(path).is_file():
                 QProcess.startDetached(WINDOWS_APPS, (["--game"] if game else []) + [path])

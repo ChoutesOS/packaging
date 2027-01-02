@@ -1,5 +1,5 @@
 # Maintainer: Choutes Project <admin@choutes.com>
-# Tritron Launcher (formerly Choutes Play) is based on Faugus Launcher
+# Tritron Launcher is based on Faugus Launcher
 # (https://github.com/Faugus/faugus-launcher, MIT). Its source is in its own repository.
 pkgname=tritron-launcher
 pkgver=2.0.0
@@ -16,8 +16,7 @@ optdepends=('mangohud: performance overlay'
             'gamemode: system tweaks while a game runs'
             'gamescope: game window compositor')
 makedepends=('git' 'meson' 'gettext')
-# Choutes Play and Faugus Launcher installed from a package are replaced by this one.
-provides=('choutes-play')
+# The earlier launcher packages are replaced by this one on update.
 conflicts=('choutes-play' 'faugus-launcher')
 replaces=('choutes-play' 'faugus-launcher')
 install=tritron-launcher.install

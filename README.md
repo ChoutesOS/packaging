@@ -49,8 +49,8 @@ The key file is at https://packages.choutes.com/choutes-2026.asc, and the `chout
 | `choutes-files` | Files, the file manager |
 | `choutes-terminal` | Terminal, the command line app with tabs and split views |
 | `choutes-task-manager` | Task Manager (Ctrl+Shift+Esc): processes, performance, startup apps, users, details and services |
-| `choutes-play` | Choutes Play, the game launcher for Windows and Linux games |
-| `choutes-proton` | Choutes Proton, the default Proton of Choutes Play and Steam |
+| `tritron-launcher` | Tritron Launcher, the game launcher for Windows and Linux games |
+| `choutes-proton` | Choutes Proton, the default Proton of Tritron Launcher and Steam |
 | `choutes-wine` | The layer that runs Windows programs (Windows App Support) |
 | `choutes-settings` | System tuning and defaults: kernel and gaming tuning, zram, I/O scheduler, ntsync, the firewall, the update helper and the `choutes` command |
 | `choutes-release` | System identity and version (`os-release`) and the package mirror list |
