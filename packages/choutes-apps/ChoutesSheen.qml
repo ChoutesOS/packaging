@@ -21,15 +21,15 @@ Item {
     // The light follows the pointer with the spring of rust-glass (SMOOTH: 0.38 s, damping 0.86).
     property real lx: pointerX
     property real ly: pointerY
-    Behavior on lx { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.55 : 1; epsilon: 0.5 } }
-    Behavior on ly { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.55 : 1; epsilon: 0.5 } }
+    Behavior on lx { enabled: theme.motion > 0; SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.55 : 1; epsilon: 0.5 } }
+    Behavior on ly { enabled: theme.motion > 0; SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.55 : 1; epsilon: 0.5 } }
 
     Shape {
         anchors.fill: parent
         opacity: sheen.hovered ? 1 : 0
         visible: opacity > 0
         preferredRendererType: Shape.CurveRenderer
-        Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+        Behavior on opacity { NumberAnimation { duration: 250 * theme.motion; easing.type: Easing.OutQuint } }
         ShapePath {
             strokeWidth: -1
             strokeColor: "transparent"

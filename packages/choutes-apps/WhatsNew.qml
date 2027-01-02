@@ -14,13 +14,15 @@ import QtQuick.Controls as Controls
 
 Window {
     id: root
-    width: 780
-    height: 680
+    width: 920
+    height: 700
     minimumWidth: 640
     minimumHeight: 520
     visible: true
     color: theme.see ? "transparent" : theme.c.sidebar   // dark rust-glass: ChoutesBackdrop is the glass
     title: ok ? qsTr("What's New") : qsTr("Update did not finish")
+    // no title bar from the desktop: ChoutesWindowChrome draws the window buttons
+    flags: Qt.Window | Qt.FramelessWindowHint
 
     ChoutesBackdrop { }
 
@@ -42,7 +44,7 @@ Window {
             { label: qsTr("Kernel"), glyph: "kernel", target: kernelCard },
             { label: qsTr("Report a problem"), glyph: "help", target: reportCard },
             { label: qsTr("New in ChoutesOS"), glyph: "package", target: notesHeader },
-            { label: qsTr("Everything updated"), glyph: "layers", target: othersCard }
+            { label: qsTr("Everything updated"), glyph: "refresh", target: othersCard }
         ]
 
         Column {
@@ -246,7 +248,7 @@ Window {
                         spacing: 4
                         Text {
                             width: parent.width
-                            text: qsTr("Found a bug? We would love to hear about it.")
+                            text: qsTr("Found a bug? I would love to hear about it.")
                             color: theme.c.text
                             font.family: "Inter"
                             font.pixelSize: 15
@@ -255,7 +257,7 @@ Window {
                         }
                         Text {
                             width: parent.width
-                            text: qsTr("Every report helps us make ChoutesOS better. Please tell us on Discord or GitHub.")
+                            text: qsTr("Every report helps me make ChoutesOS better. Please tell me on Discord or GitHub.")
                             color: theme.c.textMuted
                             font.family: "Inter"
                             font.pixelSize: 13
@@ -458,6 +460,8 @@ Window {
             color: theme.c.textMuted
             font.family: "Inter"
             font.pixelSize: 13
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
             elide: Text.ElideRight
         }
         Row {
@@ -479,4 +483,6 @@ Window {
             }
         }
     }
+
+    ChoutesWindowChrome { bandStart: frame.paneWidth }
 }

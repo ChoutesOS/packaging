@@ -20,7 +20,7 @@ Item {
         id: canvas
         anchors.fill: parent
         property real shown: ring.value < 0 ? 0.28 : Math.max(0, Math.min(1, ring.value))
-        Behavior on shown { enabled: ring.value >= 0; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Behavior on shown { enabled: ring.value >= 0; NumberAnimation { duration: 220 * theme.motion; easing.type: Easing.OutCubic } }
         onShownChanged: requestPaint()
         onWidthChanged: requestPaint()
         onPaint: {

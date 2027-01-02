@@ -35,8 +35,8 @@ Rectangle {
     color: lit ? tile.fill : theme.c.surfaceAlt
     border.width: 1
     border.color: lit ? Qt.lighter(tile.fill, 1.3) : theme.c.border
-    Behavior on color { ColorAnimation { duration: 220 } }
-    Behavior on border.color { ColorAnimation { duration: 220 } }
+    Behavior on color { ColorAnimation { duration: 220 * theme.motion } }
+    Behavior on border.color { ColorAnimation { duration: 220 * theme.motion } }
 
     // Light falls from above: the top of the drop shines, its foot is a little darker.
     Rectangle {
@@ -61,9 +61,9 @@ Rectangle {
         border.width: 2
         border.color: tile.fill
         opacity: 0
-        visible: tile.pulse
+        visible: tile.pulse && theme.motion > 0
         ParallelAnimation {
-            running: tile.pulse && tile.visible
+            running: tile.pulse && tile.visible && theme.motion > 0
             loops: Animation.Infinite
             NumberAnimation { target: ring; property: "scale"; from: 1; to: 1.35; duration: 1400; easing.type: Easing.OutCubic }
             NumberAnimation { target: ring; property: "opacity"; from: 0.45; to: 0; duration: 1400; easing.type: Easing.OutCubic }

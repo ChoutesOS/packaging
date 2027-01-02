@@ -100,7 +100,7 @@ def search_score(query, row):
 
 
 # ---- what the pages show of an app --------------------------------------------------------------
-SHOWN_CHOUTES_APPS = {"choutes-play"}
+SHOWN_CHOUTES_APPS = {"tritron-launcher"}
 ROLES = ["appId", "name", "summary", "description", "iconSource", "iconSize", "screenshot", "screenshots",
          "videos", "developer", "license", "source", "ref", "remote", "categories", "keywords", "installed",
          "systemCopy", "inLibrary", "preview", "releases", "minimumAge", "brandLight", "brandDark", "urls",
@@ -393,7 +393,7 @@ class Catalog(QAbstractListModel):
             if entry["key"].startswith("winboat:"):
                 continue
             # The tools of ChoutesOS (Cleaner, Driver Manager, Settings, Files, ...) are part of the
-            # system and pages of Settings, not apps to find here; Choutes Play is an app.
+            # system and pages of Settings, not apps to find here; Tritron Launcher is an app.
             if all(v["source"] == "choutes" and v["id"] not in SHOWN_CHOUTES_APPS for v in entry["variants"]):
                 continue
             row = self._row(entry, store)
@@ -1711,10 +1711,13 @@ class Reviews(QObject):
 
 
 class Localized(QObject):
-    """i18n(), i18nc(), i18np() and i18ncp() for the pages: English words, %1 to %9 filled in."""
+    """i18n(), i18nc(), i18np() and i18ncp() for the pages: the words in the language of the desktop, %1 to %9 filled in."""
 
     @staticmethod
     def _fill(text, args):
+        # in the language of the desktop (TRANSLATION of choutes-apps), English without one
+        text = G.get("TRANSLATION", {}).get(text, text)
+
         def value(a):
             if isinstance(a, float) and a.is_integer():
                 return str(int(a))

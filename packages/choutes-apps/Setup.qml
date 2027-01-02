@@ -60,7 +60,7 @@ Window {
     readonly property var profiles: [
         { id: "gaming", title: qsTr("Gaming"), icon: "choutes-profile-gaming",
           line: qsTr("Steam, game launchers, and the tools that make games run best."),
-          items: [qsTr("Steam"), qsTr("Choutes Play"), qsTr("ProtonPlus"), qsTr("Prism Launcher"), qsTr("Sober"), qsTr("GameMode, MangoHud, Gamescope")] },
+          items: [qsTr("Steam"), qsTr("Tritron Launcher"), qsTr("ProtonPlus"), qsTr("Prism Launcher"), qsTr("Sober"), qsTr("GameMode, MangoHud, Gamescope")] },
         { id: "daily", title: qsTr("Daily Use"), icon: "choutes-profile-daily",
           line: qsTr("Work, study, browsing, and Windows programs, without the games."),
           items: [qsTr("ONLYOFFICE"), qsTr("Windows App Support"), qsTr("Helium, Showtime, Gwenview"), qsTr("Printing and scanning")] },
@@ -122,7 +122,7 @@ Window {
                         width: 22
                         height: 1
                         color: index <= root.page ? root.accent : root.line
-                        Behavior on color { ColorAnimation { duration: 250 } }
+                        Behavior on color { ColorAnimation { duration: 250 * theme.motion } }
                     }
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
@@ -130,7 +130,7 @@ Window {
                         height: width
                         radius: width / 2
                         color: index <= root.page ? root.accent : root.faint
-                        Behavior on width { SpringAnimation { spring: theme.glass ? 4 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.05 } }
+                        Behavior on width { enabled: theme.motion > 0; SpringAnimation { spring: theme.glass ? 4 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.05 } }
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
@@ -145,37 +145,8 @@ Window {
         }
     }
 
-    component Button: Rectangle {
-        id: btn
-        property string label
-        property bool primary: false
-        property bool active: true
-        signal activated()
-        width: btnText.implicitWidth + 48
-        height: 38
-        radius: height / 2
-        opacity: active ? 1 : 0.45
-        transform: Scale {
-            origin.x: btn.width / 2; origin.y: btn.height / 2
-            xScale: tap.pressed ? 1.05 : 1; yScale: tap.pressed ? 0.9 : 1
-            Behavior on xScale { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.28 : 1; epsilon: 0.002 } }
-            Behavior on yScale { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.28 : 1; epsilon: 0.002 } }
-        }
-        color: primary ? (hover.hovered ? "#A475FA" : root.accent) : (hover.hovered ? root.cardHover : root.card)
-        border.width: 1
-        border.color: primary ? Qt.lighter(root.accent, 1.25) : root.line
-        Text {
-            id: btnText
-            anchors.centerIn: parent
-            text: btn.label
-            color: root.text
-            font.family: "Inter"
-            font.pixelSize: 15
-            font.weight: Font.DemiBold
-        }
-        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-        TapHandler { id: tap; enabled: btn.active; onTapped: btn.activated() }
-    }
+    // the buttons of every ChoutesOS app (ChoutesButton.qml, as in Software)
+    component Button: ChoutesButton {}
 
     // One pane of glass, split in two: a picture on the left, the step on the right.
     Rectangle {
@@ -211,7 +182,21 @@ Window {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             width: Math.round(parent.width * 0.42)
-            color: "#0AFFFFFF"
+            color: "transparent"
+            // the tint of the picture side, rounded on the left like the card (clip: true of the
+            // card cuts to its square box only, not to its corners)
+            Item {
+                anchors.fill: parent
+                anchors.margins: 1
+                anchors.rightMargin: 0
+                clip: true
+                Rectangle {
+                    width: parent.width + card.radius
+                    height: parent.height
+                    radius: Math.max(0, card.radius - 1)
+                    color: "#0AFFFFFF"
+                }
+            }
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: root.line }
 
             Item {
@@ -260,7 +245,7 @@ Window {
                     color: root.look === "light" ? "#F9F9FB" : "#000000"
                     border.width: 1
                     border.color: root.line
-                    Behavior on color { ColorAnimation { duration: 300 } }
+                    Behavior on color { ColorAnimation { duration: 300 * theme.motion } }
                     readonly property color panel: root.look === "light" ? "#FFFFFF" : "#161616"
                     Rectangle { x: 18; y: 18; width: parent.width * 0.45; height: 110; radius: 10; color: parent.panel }
                     Rectangle { x: parent.width * 0.45 + 30; y: 18; width: parent.width * 0.55 - 48; height: 110; radius: 10; color: parent.panel }
@@ -291,10 +276,10 @@ Window {
                             font.weight: Font.Bold
                         }
                         SequentialAnimation on y {
-                            running: root.page === 3
+                            running: root.page === 3 && theme.motion > 0
                             loops: Animation.Infinite
-                            NumberAnimation { from: 34; to: 0; duration: 380; easing.type: Easing.OutQuad }
-                            NumberAnimation { from: 0; to: 34; duration: 380; easing.type: Easing.InQuad }
+                            NumberAnimation { from: 34; to: 0; duration: 380 * theme.motion; easing.type: Easing.OutQuad }
+                            NumberAnimation { from: 0; to: 34; duration: 380 * theme.motion; easing.type: Easing.InQuad }
                         }
                     }
                     Rectangle {
@@ -318,7 +303,7 @@ Window {
                     border.width: 3
                     border.color: root.failed ? "#FF9AA8" : "#D9D6E0"
                     scale: root.page === 4 ? 1 : 0.6
-                    Behavior on scale { SpringAnimation { spring: theme.glass ? 3.5 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.002 } }
+                    Behavior on scale { enabled: theme.motion > 0; SpringAnimation { spring: theme.glass ? 3.5 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.002 } }
                     ChoutesGlyph {
                         visible: !root.failed
                         anchors.centerIn: parent
@@ -360,8 +345,8 @@ Window {
                 transform: Translate { id: stepShift }
                 ParallelAnimation {
                     id: stepIn
-                    NumberAnimation { target: stepPane; property: "opacity"; from: 0; to: 1; duration: 260; easing.type: Easing.OutQuint }
-                    NumberAnimation { target: stepShift; property: "x"; from: 28; to: 0; duration: 420; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+                    NumberAnimation { target: stepPane; property: "opacity"; from: 0; to: 1; duration: 260 * theme.motion; easing.type: Easing.OutQuint }
+                    NumberAnimation { target: stepShift; property: "x"; from: 28; to: 0; duration: 420 * theme.motion; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
                 }
                 Connections {
                     target: root
@@ -377,7 +362,7 @@ Window {
                         text: [qsTr("Welcome to the new ChoutesOS"),
                                qsTr("What do you want to do with this computer?"),
                                qsTr("Choose your look"),
-                               qsTr("Please wait, we are setting things up for you"),
+                               qsTr("Please wait, your computer is being set up"),
                                root.failed ? qsTr("Not everything could be set up") : qsTr("All set")][root.page]
                         color: root.text
                         font.family: "Inter Display"
@@ -421,7 +406,7 @@ Window {
                             color: chosen ? root.softBg : (rowHover.hovered ? root.cardHover : root.card)
                             border.width: 1
                             border.color: chosen ? root.accent : root.line
-                            Behavior on color { ColorAnimation { duration: 140 } }
+                            Behavior on color { ColorAnimation { duration: 140 * theme.motion } }
                             Image {
                                 x: 16
                                 anchors.verticalCenter: parent.verticalCenter
@@ -488,7 +473,7 @@ Window {
                                     height: width
                                     radius: width / 2
                                     color: root.accent
-                                    Behavior on width { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.05 } }
+                                    Behavior on width { enabled: theme.motion > 0; SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.05 } }
                                 }
                             }
                             HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
@@ -533,7 +518,7 @@ Window {
                             color: chosen ? root.softBg : (lookHover.hovered ? root.cardHover : root.card)
                             border.width: 1
                             border.color: chosen ? root.accent : root.line
-                            Behavior on color { ColorAnimation { duration: 140 } }
+                            Behavior on color { ColorAnimation { duration: 140 * theme.motion } }
                             Rectangle {
                                 x: 16
                                 anchors.verticalCenter: parent.verticalCenter
@@ -571,7 +556,7 @@ Window {
                                     height: width
                                     radius: width / 2
                                     color: root.accent
-                                    Behavior on width { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.05 } }
+                                    Behavior on width { enabled: theme.motion > 0; SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.05 } }
                                 }
                             }
                             HoverHandler { id: lookHover; cursorShape: Qt.PointingHandCursor }

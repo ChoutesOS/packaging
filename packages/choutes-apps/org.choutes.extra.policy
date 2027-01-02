@@ -5,16 +5,6 @@
 <policyconfig>
   <vendor>ChoutesOS</vendor>
   <vendor_url>https://choutes.com</vendor_url>
-  <action id="org.choutes.autologin">
-    <description>Turn automatic login on or off for yourself</description>
-    <message>Welcome wants to change the automatic login of your account.</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>yes</allow_active>
-    </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/choutes/autologin</annotate>
-  </action>
   <action id="org.choutes.restore-points">
     <description>See and create restore points</description>
     <message>Restore Points wants to read or create restore points.</message>

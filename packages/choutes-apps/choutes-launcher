@@ -1,17 +1,13 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Starts a ChoutesOS application by the name it is called with: choutes-store,
-choutes-driver-manager, choutes-cleaner, choutes-reset, or choutes-welcome. All of them are run by one
-program, /usr/lib/choutes/apps/choutes-apps (package choutes-app-base). Options are
-passed on unchanged, for example: choutes-store --background. (A Python file, so that
-"python3 /usr/bin/choutes-welcome ..." of older versions keeps working.)"""
+"""Starts Software (choutes-store). The ChoutesOS applications are run by one program,
+/usr/lib/choutes/apps/choutes-apps (package choutes-app-base). Options are passed on
+unchanged, for example: choutes-store --background."""
 import os
 import sys
 
 APPS = "/usr/lib/choutes/apps/choutes-apps"
-NAMES = {"choutes-store": "store", "choutes-driver-manager": "drivers",
-         "choutes-cleaner": "cleaner", "choutes-reset": "reset",
-         "choutes-restore-points": "restore"}
+NAMES = {"choutes-store": "store"}
 
 args = sys.argv[1:]
 name = os.path.basename(sys.argv[0])

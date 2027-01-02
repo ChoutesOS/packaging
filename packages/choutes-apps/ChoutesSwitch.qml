@@ -23,7 +23,7 @@ Item {
         color: sw.checked ? (area.containsMouse ? theme.c.accentHover : theme.c.accent) : theme.c.track
         border.width: 1
         border.color: sw.checked ? Qt.lighter(theme.c.accent, 1.25) : theme.c.border
-        Behavior on color { ColorAnimation { duration: 180 } }
+        Behavior on color { ColorAnimation { duration: 180 * theme.motion } }
     }
     Rectangle {
         id: knob
@@ -36,9 +36,9 @@ Item {
         color: "#FFFFFF"
         border.width: 1
         border.color: Qt.rgba(0, 0, 0, 0.08)
-        Behavior on width { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.1 } }
+        Behavior on width { enabled: theme.motion > 0; SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.1 } }
         // rust-glass toggle spring (0.32 s, damping 0.80), with a small overshoot.
-        Behavior on x { SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.32 : 1; epsilon: 0.25 } }
+        Behavior on x { enabled: theme.motion > 0; SpringAnimation { spring: theme.glass ? 5 : 30; damping: theme.glass ? 0.32 : 1; epsilon: 0.25 } }
         Rectangle {
             anchors.fill: parent
             radius: parent.radius

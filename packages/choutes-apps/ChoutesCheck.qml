@@ -24,16 +24,16 @@ Item {
         color: check.checked ? theme.c.accent : "transparent"
         border.width: check.checked ? 0 : 1.5
         border.color: area.containsMouse ? theme.c.accent : theme.c.checkBorder
-        Behavior on color { ColorAnimation { duration: 140 } }
+        Behavior on color { ColorAnimation { duration: 140 * theme.motion } }
 
         Canvas {
             id: mark
             anchors.fill: parent
             opacity: check.checked ? 1 : 0
             scale: check.checked ? 1 : 0.5
-            Behavior on opacity { NumberAnimation { duration: 140 } }
+            Behavior on opacity { NumberAnimation { duration: 140 * theme.motion } }
             // rust-glass checkbox spring (0.32 s, damping 0.62).
-            Behavior on scale { SpringAnimation { spring: theme.glass ? 6 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.002 } }
+            Behavior on scale { enabled: theme.motion > 0; SpringAnimation { spring: theme.glass ? 6 : 30; damping: theme.glass ? 0.3 : 1; epsilon: 0.002 } }
             onPaint: {
                 var c = getContext("2d");
                 c.reset();

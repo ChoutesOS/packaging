@@ -196,7 +196,11 @@ FocusScope {
                     text: slide.app ? slide.app.name : ""
                     font: hero.narrow ? Theme.title : Theme.titleLarge
                     color: "#ffffff"
+                    // a long name takes two lines instead of being cut off
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
                     elide: Text.ElideRight
+                    lineHeight: 1.05
                 }
                 Text {
                     Layout.fillWidth: true
@@ -294,6 +298,23 @@ FocusScope {
                             shadowSize: 36
                             shadowOffset: 10
                             shadowColor: "#73000000"
+                        }
+                    }
+                    // when the screenshot cannot be loaded (offline, or the picture is gone),
+                    // the app's own icon, large, instead of an empty space
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: Theme.radiusCard + 2
+                        color: "#0dffffff"
+                        border.width: 1
+                        border.color: "#1affffff"
+                        visible: slide.loaded && (!frameBox.shot || frameBox.shot.failed)
+                        Kirigami.Icon {
+                            anchors.centerIn: parent
+                            width: Math.min(parent.width, parent.height) * 0.42
+                            height: width
+                            source: slide.app ? (slide.app.iconSource || "application-x-executable") : ""
+                            fallback: "application-x-executable"
                         }
                     }
                 }

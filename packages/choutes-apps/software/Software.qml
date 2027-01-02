@@ -6,10 +6,14 @@ import org.kde.kirigami as Kirigami
 import org.choutes.software
 import org.choutes.software.data
 import "ui/keys.js" as KeyNav
+// the pane and window buttons shared by every ChoutesOS app (ChoutesNavPane, ChoutesWindowChrome)
+import "../../.." as Shared
 
 Kirigami.ApplicationWindow {
     id: window
     title: i18n("Software")
+    // no title bar from the desktop: the window buttons are drawn by ChoutesWindowChrome
+    flags: Qt.Window | Qt.FramelessWindowHint
     visible: !backend.startHidden
     width: 1280
     height: 820
@@ -30,7 +34,7 @@ Kirigami.ApplicationWindow {
     // an account: its button and "Your devices" wait, hidden, for
     // an account service; there is none yet
     readonly property bool accountAvailable: false
-    // the pane place a page belongs to
+    // the rail place a page belongs to
     property string section: "home"
 
     // the pages Back left, for Forward (like a browser)
@@ -133,6 +137,7 @@ Kirigami.ApplicationWindow {
         // opened again (the Start menu, a notification): the window comes back
         function onShowPage(page) {
             window.show()
+            window.fitScreen()
             window.raise()
             window.requestActivate()
             if (["updates", "installed", "appimages"].indexOf(page) >= 0)
@@ -177,10 +182,15 @@ Kirigami.ApplicationWindow {
             window.notice = job.state === 6 && !shownThere ? (job.reasonText ? i18n("That did not work: %1", job.reasonText) : i18n("That did not work. Try again in a moment.")) : ""
         }
     }
-    Component.onCompleted: {
-        // a screen too small for the page: the window opens maximized
+    // a screen too small for the page: the window opens maximized
+    function fitScreen() {
         if (width > Screen.desktopAvailableWidth * 0.9 || height > Screen.desktopAvailableHeight * 0.9)
             showMaximized()
+    }
+    Component.onCompleted: {
+        // started hidden at login: no window until Software is opened
+        if (visible)
+            fitScreen()
         quietPageStackKeys()
         // names, icons and notes for the updates list
         installer.setCatalog(catalog)
@@ -203,8 +213,8 @@ Kirigami.ApplicationWindow {
         installer.checkUpdates()
         installer.refreshCatalog()
     }
-    Shortcut { sequences: ["Ctrl+F", "Ctrl+E"]; onActivated: window.focusSearch() }
-    Shortcut { sequence: "/"; enabled: !window.typing; onActivated: window.focusSearch() }
+    Shortcut { sequences: ["Ctrl+F", "Ctrl+E"]; onActivated: searchBox.forceActiveFocus() }
+    Shortcut { sequence: "/"; enabled: !window.typing; onActivated: searchBox.forceActiveFocus() }
     Shortcut { sequences: ["Alt+Left", "Back"]; onActivated: window.back() }
     Shortcut { sequences: ["Alt+Right", "Forward"]; onActivated: window.forward() }
     // Kirigami's page stack, which Software does not use, binds Alt+Left
@@ -304,119 +314,89 @@ Kirigami.ApplicationWindow {
         onShowResults: query => window.go({ page: "search", query: query })
     }
 
-    // The navigation pane and the page layer, as in ChoutesOS Settings:
-    // the pane on the window colour (the app, the search box, the places),
-    // the pages on a layer whose top left corner is round. On a narrower
-    // window the pane shows icons only, and opens over the page to search.
-    readonly property bool paneCompact: width < 1008
-    property bool paneOpen: false
-    readonly property bool paneWide: !paneCompact || paneOpen
-    onPaneCompactChanged: paneOpen = false
-    function focusSearch() {
-        if (paneCompact)
-            paneOpen = true
-        searchBox.forceActiveFocus()
+    // Rust-glass: the blurred picture of the ChoutesOS lock screen behind
+    // the glass of the window; off in Settings, the plain window colour
+    Image {
+        anchors.fill: parent
+        visible: Theme.glass && status === Image.Ready
+        source: Theme.glass ? (Theme.night ? "file:///usr/share/sddm/themes/choutes/background-blur.jpg"
+                                           : "file:///usr/share/sddm/themes/choutes/background-light-blur.jpg") : ""
+        sourceSize.width: Math.max(1, width)
+        sourceSize.height: Math.max(1, height)
+        fillMode: Image.PreserveAspectCrop
+        horizontalAlignment: Image.AlignRight
+        asynchronous: true
+        Rectangle { anchors.fill: parent; color: Theme.glassTint }
     }
 
-    Item {
+    RowLayout {
         id: mainRow
         anchors.fill: parent
+        spacing: 0
         // keys no one took come here
         focus: true
         Keys.onPressed: event => window.scrollKey(event)
 
-        // behind the open pane on a narrow window
-        Rectangle {
-            anchors.fill: parent
-            z: 2
-            color: Theme.smoke
-            visible: opacity > 0
-            opacity: window.paneCompact && window.paneOpen ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
-            MouseArea { anchors.fill: parent; onClicked: window.paneOpen = false }
+        // the navigation pane of every ChoutesOS app (as Settings): icons and names, the icons
+        // only below 1008 px or with the menu button
+        Shared.ChoutesNavPane {
+            id: rail
+            Layout.fillHeight: true
+            Layout.preferredWidth: width
+            width: compact ? compactWidth : expandedWidth
+            Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            property var userCompact: undefined
+            compact: userCompact !== undefined ? userCompact : window.width < 1008
+            onToggled: userCompact = !compact
+            pageLayer: false
+            settings: false
+            appName: i18n("Software")
+            appIcon: "file:///usr/share/icons/hicolor/scalable/apps/choutes-store.svg"
+            appGlyph: "store"
+            readonly property var places: ["home", "apps", "games", "library", "settings"]
+            sections: [
+                { label: i18n("Home"), glyph: "home" },
+                { label: i18nc("@title navigation", "Apps"), glyph: "apps" },
+                { label: i18nc("@title navigation", "Games"), glyph: "gamepad" }
+            ]
+            bottomSections: [
+                { label: i18n("Library"), glyph: "library", badge: installer.flatpakUpdates },
+                { label: i18nc("@title navigation", "Settings"), glyph: "settings" }
+            ]
+            current: places.indexOf(window.section)
+            onChosen: (index) => window.goSection(places[index])
         }
 
-        Item {
-            id: pane
-            z: 3
-            width: window.paneWide ? Theme.paneWidth : Theme.paneCompactWidth
-            height: parent.height
-            Behavior on width { NumberAnimation { duration: Theme.durationNormal; easing.type: Theme.easingEnter } }
-            readonly property bool compact: !window.paneWide
-            readonly property Item selectedItem: window.section === "home" ? homeItem
-                                               : window.section === "apps" ? appsItem
-                                               : window.section === "games" ? gamesItem
-                                               : window.section === "settings" ? settingsItem : libraryItem
-            Keys.onEscapePressed: window.paneOpen = false
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 0
 
-            // the open pane over the page: the flyout colour, as in Settings
-            Rectangle {
-                anchors.fill: parent
-                visible: window.paneCompact && window.paneOpen
-                color: Theme.flyout
-                Glow { radius: 0; spread: 16; color: Qt.alpha(Theme.shadow, Theme.night ? 0.5 : 0.18) }
-                Rectangle { anchors.fill: parent; color: Theme.flyout }
-            }
-
-            ColumnLayout {
-                id: paneColumn
-                anchors.fill: parent
-                anchors.bottomMargin: Theme.s3
-                spacing: Theme.s1
-
-                // Back, and the application: its icon and name
-                Item {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: Theme.headerHeight
-                    Button {
-                        id: backButton
-                        subtle: true
-                        glyph: "back"
-                        implicitWidth: 40
-                        implicitHeight: 36
-                        x: pane.compact ? (pane.width - width) / 2 : Theme.s2
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: window.history.length > 0
-                        Accessible.name: i18n("Back")
-                        QQC2.ToolTip.visible: hovered
-                        QQC2.ToolTip.delay: 600
-                        QQC2.ToolTip.text: i18nc("@info:tooltip", "Back (Alt+Left)")
-                        onClicked: window.back()
-                    }
-                    Row {
-                        id: appTitle
-                        visible: !pane.compact || !backButton.visible
-                        x: pane.compact ? (pane.width - appIcon.width) / 2
-                         : backButton.visible ? backButton.x + backButton.width + Theme.s2 : Theme.s5
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.s4
-                        Image {
-                            id: appIcon
-                            width: 28
-                            height: 28
-                            sourceSize.width: 56
-                            sourceSize.height: 56
-                            source: "file://" + backend.dataDir + "/choutes-store.svg"
-                            smooth: true
-                            onStatusChanged: if (status === Image.Error) source = "file:///usr/share/icons/hicolor/scalable/apps/choutes-store.svg"
-                        }
-                        Text {
-                            visible: !pane.compact
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: window.title
-                            font: Theme.bodyStrong
-                            color: Theme.text
-                        }
-                    }
+            // the header: Back, and the search box in the middle. Above the
+            // content, which the suggestions open over.
+            Item {
+                z: 1
+                Layout.fillWidth: true
+                Layout.preferredHeight: Theme.headerHeight
+                Button {
+                    id: backButton
+                    subtle: true
+                    glyph: "back"
+                    implicitWidth: 40
+                    implicitHeight: 36
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: window.history.length > 0
+                    Accessible.name: i18n("Back")
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.delay: 600
+                    QQC2.ToolTip.text: i18nc("@info:tooltip", "Back (Alt+Left)")
+                    onClicked: window.back()
                 }
-
                 SearchBox {
                     id: searchBox
-                    visible: !pane.compact
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Theme.s4
-                    Layout.rightMargin: Theme.s4
-                    Layout.bottomMargin: Theme.s3
+                    width: Math.min(Theme.searchMaxWidth, parent.width - 2 * Math.max(64, chrome.buttonsWidth + 16))
+                    anchors.centerIn: parent
                     suggestionsShown: suggest.shown
                     QQC2.ToolTip.visible: hovered && !activeFocus
                     QQC2.ToolTip.delay: 800
@@ -426,13 +406,13 @@ Kirigami.ApplicationWindow {
                         if (text.trim() === "" && window.route.page === "search")
                             window.back()
                     }
-                    onSearchNow: { suggest.current = -1; suggest.accept(); window.paneOpen = false }
-                    onAccepted: { suggest.accept(); window.paneOpen = false }
+                    onSearchNow: { suggest.current = -1; suggest.accept() }
+                    onAccepted: suggest.accept()
                     onDismissSuggestions: suggest.dismiss()
                     // Esc: the search box emptied leaves the results, and
                     // once empty hands the keys back to the page
                     onCleared: if (window.route.page === "search") window.back()
-                    onLeave: { window.paneOpen = false; pages.current().forceActiveFocus() }
+                    onLeave: pages.current().forceActiveFocus()
                     onActiveFocusChanged: if (!activeFocus) suggest.dismiss()
                     Keys.onDownPressed: {
                         if (suggest.shown)
@@ -442,266 +422,187 @@ Kirigami.ApplicationWindow {
                     }
                     Keys.onUpPressed: suggest.up()
                 }
-                // the narrow pane: the search icon opens the pane to search
-                NavItem {
-                    visible: pane.compact
-                    Layout.fillWidth: true
-                    text: i18nc("@action:button", "Search")
-                    glyph: "search"
-                    compact: true
-                    shortcut: "Ctrl+F"
-                    onClicked: window.focusSearch()
+                SuggestionsFlyout {
+                    id: flyout
+                    anchors.left: searchBox.left
+                    anchors.right: searchBox.right
+                    anchors.top: searchBox.bottom
+                    anchors.topMargin: Theme.s2
+                    suggestions: suggest
                 }
-
-                NavItem {
-                    id: homeItem
-                    Layout.fillWidth: true
-                    compact: pane.compact
-                    text: i18n("Home")
-                    glyph: "home"
-                    selected: window.section === "home"
-                    shortcut: "Ctrl+1"
-                    onClicked: { window.paneOpen = false; window.goSection("home") }
-                }
-                NavItem {
-                    id: appsItem
-                    Layout.fillWidth: true
-                    compact: pane.compact
-                    text: i18nc("@title navigation", "Apps")
-                    glyph: "apps"
-                    selected: window.section === "apps"
-                    shortcut: "Ctrl+2"
-                    onClicked: { window.paneOpen = false; window.goSection("apps") }
-                }
-                NavItem {
-                    id: gamesItem
-                    Layout.fillWidth: true
-                    compact: pane.compact
-                    text: i18nc("@title navigation", "Games")
-                    glyph: "games"
-                    selected: window.section === "games"
-                    shortcut: "Ctrl+3"
-                    onClicked: { window.paneOpen = false; window.goSection("games") }
-                }
-                Item { Layout.fillHeight: true }
-                NavItem {
-                    id: libraryItem
-                    Layout.fillWidth: true
-                    compact: pane.compact
-                    text: i18n("Library")
-                    glyph: "library"
-                    selected: window.section === "library"
-                    badgeCount: installer.flatpakUpdates
-                    busy: installer.busy
-                    Accessible.description: installer.flatpakUpdates > 0 ? i18np("One update", "%1 updates", installer.flatpakUpdates) : ""
-                    shortcut: "Ctrl+4"
-                    onClicked: { window.paneOpen = false; window.goSection("library") }
-                }
-                NavItem {
-                    id: settingsItem
-                    Layout.fillWidth: true
-                    compact: pane.compact
-                    text: i18nc("@title navigation", "Settings")
-                    glyph: "settings"
-                    selected: window.section === "settings"
-                    shortcut: "Ctrl+,"
-                    onClicked: { window.paneOpen = false; window.goSection("settings") }
+                Button {
+                    visible: window.accountAvailable
+                    subtle: true
+                    glyph: "person"
+                    glyphSize: 18
+                    implicitWidth: 40
+                    implicitHeight: 36
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theme.s4 + chrome.buttonsWidth
+                    anchors.verticalCenter: parent.verticalCenter
+                    Accessible.name: i18nc("@action:button the account", "Account")
                 }
             }
 
-            // the violet-to-magenta pill, as in Settings: slides to the place you are on
-            Item {
-                id: pill
-                // the Windows 10 look: a square bar the height of the place
-                width: Theme.windows10 ? 4 : Theme.pillWidth
-                height: Theme.windows10 && pane.selectedItem ? pane.selectedItem.height : Theme.pillHeight
-                x: Theme.windows10 ? Theme.s3 - 2 : Theme.s3 + 1
-                y: pane.selectedItem ? paneColumn.y + pane.selectedItem.y
-                                       + (pane.selectedItem.height - height) / 2 : 0
-                visible: pane.selectedItem !== null && pane.selectedItem.visible
-                Behavior on y { NumberAnimation { duration: Theme.durationNormal; easing.type: Theme.easingEnter } }
-                Glow { radius: width / 2; spread: 6; visible: Theme.night && Theme.glass && !Theme.windows10 }
-                Rectangle {
+            // the content: a layer above the window colour, its top left
+            // corner rounded where it meets the rail and the header
+            Rectangle {
+                id: content
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.rightMargin: -radius
+                Layout.bottomMargin: -radius
+                radius: Theme.radiusCard
+                color: Theme.page
+                border.width: 1
+                border.color: Theme.strokeSurface
+                clip: true
+
+                Item {
+                    id: pages
                     anchors.fill: parent
-                    radius: Theme.windows10 ? 0 : width / 2
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: Theme.accent }
-                        GradientStop { position: 1; color: Theme.accentGlowEnd }
+                    anchors.margins: 1
+                    anchors.rightMargin: content.radius + 1
+                    anchors.bottomMargin: content.radius + 1
+
+                    // a page is kept while it is shown or one Back away; the
+                    // others are let go, and their memory with them (Back makes
+                    // them again from the history)
+                    function inUse(page) {
+                        const previous = window.history.length > 0 ? window.history[window.history.length - 1].page : ""
+                        return window.route.page === page || previous === page
                     }
-                }
-            }
-
-            SuggestionsFlyout {
-                id: flyout
-                // wider than the box when the pane is narrow for it
-                x: searchBox.x
-                y: searchBox.y + searchBox.height + Theme.s2
-                width: Math.max(searchBox.width, Math.min(480, window.width - x - Theme.s5))
-                suggestions: suggest
-            }
-        }
-
-        // the layer the pages sit on: its top left corner round, the others
-        // past the window edge
-        Rectangle {
-            id: content
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.right: parent.right
-            anchors.left: parent.left
-            anchors.leftMargin: window.paneCompact ? Theme.paneCompactWidth : Theme.paneWidth
-            anchors.rightMargin: -radius
-            anchors.bottomMargin: -radius
-            radius: Theme.radiusOverlay
-            color: Theme.page
-            border.width: 1
-            border.color: Theme.strokeSurface
-            clip: true
-
-            Item {
-                id: pages
-                anchors.fill: parent
-                anchors.margins: 1
-                anchors.rightMargin: content.radius + 1
-                anchors.bottomMargin: content.radius + 1
-
-                // a page is kept while it is shown or one Back away; the
-                // others are let go, and their memory with them (Back makes
-                // them again from the history)
-                function inUse(page) {
-                    const previous = window.history.length > 0 ? window.history[window.history.length - 1].page : ""
-                    return window.route.page === page || previous === page
-                }
-                function current() {
-                    switch (window.route.page) {
-                    case "apps": return appsLoader.item
-                    case "games": return gamesLoader.item
-                    case "library": return libraryLoader.item
-                    case "settings": return settingsLoader.item
-                    case "app": return appLoader.item
-                    case "list": case "search": return listLoader.item
+                    function current() {
+                        switch (window.route.page) {
+                        case "apps": return appsLoader.item
+                        case "games": return gamesLoader.item
+                        case "library": return libraryLoader.item
+                        case "settings": return settingsLoader.item
+                        case "app": return appLoader.item
+                        case "list": case "search": return listLoader.item
+                        }
+                        return homePage
                     }
-                    return homePage
-                }
-                // the page that comes in rises a little and fades in; what it
-                // shows is set a moment later, once its Loader has made it
-                function enter() {
-                    entrance.restart()
-                    Qt.callLater(fill)
-                    // the pages let go above leave their objects to collect
-                    collectLater.restart()
-                }
-                Timer {
-                    id: collectLater
-                    interval: 2000
-                    onTriggered: {
-                        gc()
-                        memory.release()
+                    // the page that comes in rises a little and fades in; what it
+                    // shows is set a moment later, once its Loader has made it
+                    function enter() {
+                        entrance.restart()
+                        Qt.callLater(fill)
+                        // the pages let go above leave their objects to collect
+                        collectLater.restart()
                     }
-                }
-                function fill() {
-                    const r = window.route
-                    if (r.page === "app")
-                        appLoader.item.app = r.app
-                    if (r.page === "list" || r.page === "search") {
-                        const list = listLoader.item
-                        list.mode = r.page === "search" ? "search" : "row"
-                        list.title = r.title || ""
-                        list.spec = r.spec || ({})
-                        list.kind = r.kind || ""
-                        list.query = r.query || ""
-                        list.apply()
-                        // after the grid has taken in the new rows
-                        Qt.callLater(list.toTop)
+                    Timer {
+                        id: collectLater
+                        interval: 2000
+                        onTriggered: {
+                            gc()
+                            memory.release()
+                        }
                     }
-                }
-                function showRow(spec) {
-                    window.go({ page: "list", title: spec.title, spec: spec })
-                }
-                ParallelAnimation {
-                    id: entrance
-                    NumberAnimation { target: pages; property: "opacity"; from: 0; to: 1; duration: Theme.durationNormal; easing.type: Theme.easingEnter }
-                    NumberAnimation { target: slide; property: "y"; from: 24; to: 0; duration: Theme.durationNormal + 60; easing.type: Theme.easingEnter }
-                }
-                transform: Translate { id: slide }
+                    function fill() {
+                        const r = window.route
+                        if (r.page === "app")
+                            appLoader.item.app = r.app
+                        if (r.page === "list" || r.page === "search") {
+                            const list = listLoader.item
+                            list.mode = r.page === "search" ? "search" : "row"
+                            list.title = r.title || ""
+                            list.spec = r.spec || ({})
+                            list.kind = r.kind || ""
+                            list.query = r.query || ""
+                            list.apply()
+                            // after the grid has taken in the new rows
+                            Qt.callLater(list.toTop)
+                        }
+                    }
+                    function showRow(spec) {
+                        window.go({ page: "list", title: spec.title, spec: spec })
+                    }
+                    ParallelAnimation {
+                        id: entrance
+                        NumberAnimation { target: pages; property: "opacity"; from: 0; to: 1; duration: Theme.durationNormal; easing.type: Theme.easingEnter }
+                        NumberAnimation { target: slide; property: "y"; from: 24; to: 0; duration: Theme.durationNormal + 60; easing.type: Theme.easingEnter }
+                    }
+                    transform: Translate { id: slide }
 
-                HomePage {
-                    id: homePage
-                    anchors.fill: parent
-                    visible: window.route.page === "home"
-                    onOpen: app => window.showApp(app)
-                    onShowRow: spec => pages.showRow(spec)
-                }
-                Loader {
-                    id: appsLoader
-                    anchors.fill: parent
-                    active: pages.inUse("apps")
-                    visible: window.route.page === "apps"
-                    sourceComponent: BrowsePage {
-                        kind: "app"
+                    HomePage {
+                        id: homePage
+                        anchors.fill: parent
+                        visible: window.route.page === "home"
                         onOpen: app => window.showApp(app)
                         onShowRow: spec => pages.showRow(spec)
                     }
-                }
-                Loader {
-                    id: gamesLoader
-                    anchors.fill: parent
-                    active: pages.inUse("games")
-                    visible: window.route.page === "games"
-                    sourceComponent: BrowsePage {
-                        kind: "game"
-                        onOpen: app => window.showApp(app)
-                        onShowRow: spec => pages.showRow(spec)
+                    Loader {
+                        id: appsLoader
+                        anchors.fill: parent
+                        active: pages.inUse("apps")
+                        visible: window.route.page === "apps"
+                        sourceComponent: BrowsePage {
+                            kind: "app"
+                            onOpen: app => window.showApp(app)
+                            onShowRow: spec => pages.showRow(spec)
+                        }
+                    }
+                    Loader {
+                        id: gamesLoader
+                        anchors.fill: parent
+                        active: pages.inUse("games")
+                        visible: window.route.page === "games"
+                        sourceComponent: BrowsePage {
+                            kind: "game"
+                            onOpen: app => window.showApp(app)
+                            onShowRow: spec => pages.showRow(spec)
+                        }
+                    }
+                    Loader {
+                        id: libraryLoader
+                        anchors.fill: parent
+                        active: pages.inUse("library")
+                        visible: window.route.page === "library"
+                        sourceComponent: LibraryPage {
+                            accountAvailable: window.accountAvailable
+                            onOpen: app => window.showApp(app)
+                            onBrowseApps: window.goSection("apps")
+                        }
+                    }
+                    Loader {
+                        id: settingsLoader
+                        anchors.fill: parent
+                        active: pages.inUse("settings")
+                        visible: window.route.page === "settings"
+                        sourceComponent: SettingsPage {}
+                    }
+                    Loader {
+                        id: listLoader
+                        anchors.fill: parent
+                        active: pages.inUse("list") || pages.inUse("search")
+                        visible: window.route.page === "list" || window.route.page === "search"
+                        sourceComponent: ListPage {
+                            onOpen: app => window.showApp(app)
+                        }
+                    }
+                    Loader {
+                        id: appLoader
+                        anchors.fill: parent
+                        active: pages.inUse("app")
+                        visible: window.route.page === "app"
+                        sourceComponent: AppPage {
+                            onBack: window.back()
+                            onOpen: app => window.showApp(app)
+                        }
                     }
                 }
-                Loader {
-                    id: libraryLoader
-                    anchors.fill: parent
-                    active: pages.inUse("library")
-                    visible: window.route.page === "library"
-                    sourceComponent: LibraryPage {
-                        accountAvailable: window.accountAvailable
-                        onOpen: app => window.showApp(app)
-                        onBrowseApps: window.goSection("apps")
-                    }
-                }
-                Loader {
-                    id: settingsLoader
-                    anchors.fill: parent
-                    active: pages.inUse("settings")
-                    visible: window.route.page === "settings"
-                    sourceComponent: SettingsPage {}
-                }
-                Loader {
-                    id: listLoader
-                    anchors.fill: parent
-                    active: pages.inUse("list") || pages.inUse("search")
-                    visible: window.route.page === "list" || window.route.page === "search"
-                    sourceComponent: ListPage {
-                        onOpen: app => window.showApp(app)
-                    }
-                }
-                Loader {
-                    id: appLoader
-                    anchors.fill: parent
-                    active: pages.inUse("app")
-                    visible: window.route.page === "app"
-                    sourceComponent: AppPage {
-                        onBack: window.back()
-                        onOpen: app => window.showApp(app)
-                    }
-                }
-            }
 
-            InfoBar {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: Theme.s4
-                anchors.rightMargin: content.radius + Theme.s4
-                visible: window.notice.length > 0
-                text: window.notice
-                onClosed: window.notice = ""
+                InfoBar {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: Theme.s4
+                    anchors.rightMargin: content.radius + Theme.s4
+                    visible: window.notice.length > 0
+                    text: window.notice
+                    onClosed: window.notice = ""
+                }
             }
         }
     }
@@ -719,5 +620,11 @@ Kirigami.ApplicationWindow {
                 suggest.dismiss()
             mouse.accepted = !inFlyout && !inBox
         }
+    }
+
+    Shared.ChoutesWindowChrome {
+        id: chrome
+        bandHeight: Theme.headerHeight
+        bandStart: rail.width
     }
 }
