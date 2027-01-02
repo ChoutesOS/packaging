@@ -6280,7 +6280,7 @@ def main():
             if not self._whatsNew:
                 data = whats_new(notes=state_notes()) or {"state": "ok", "highlights": [], "changes": []}
                 self._whatsNew = json.dumps(data)
-                missing = [h for h in data.get("highlights", []) if h.get("text") in ("Updated to a new version.", "Added to this computer.")]
+                missing = [h for h in data.get("highlights", []) if h.get("text") in (tr("Updated to a new version."), tr("Added to this computer."))]
                 if missing and self._app == "whatsnew":
                     def fetch():
                         notes = fetch_notes()
