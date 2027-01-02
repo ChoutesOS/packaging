@@ -36,13 +36,19 @@ jobs:
             plasma-workspace kcoreaddons ki18n kcmutils kirigami kconfig kdbusaddons kio solid \
             knotifications kwindowsystem networkmanager-qt bluez-qt libkscreen pulseaudio-qt \
             packagekit-qt6 layer-shell-qt flatpak pam libxcrypt dbus noto-fonts inter-font \
+            kdecoration kwin kcolorscheme kconfigwidgets kguiaddons kiconthemes \
             papirus-icon-theme imagemagick gtk-update-icon-cache >/dev/null
       - uses: actions/checkout@v4
-      - name: Build Settings and the desktop theme
+      # the window decoration of the next release: no title and no icon in the title bar
+      - uses: actions/checkout@v4
+        with:
+          ref: desktop-shell
+          path: desktop-shell
+      - name: Build Settings, the desktop theme and the window decoration
         run: |
           useradd -m builder
           chown -R builder: "${GITHUB_WORKSPACE}"
-          for p in packages/choutes-system-settings packages/choutes-plasma-theme; do
+          for p in packages/choutes-system-settings packages/choutes-plasma-theme desktop-shell/packages/choutes-decoration; do
             runuser -u builder -- bash -c "cd $p && PKGDEST=/tmp/pkg makepkg --nodeps --force --noconfirm" > /tmp/build.log 2>&1 || { tail -60 /tmp/build.log; exit 1; }
           done
       - uses: actions/upload-artifact@v4

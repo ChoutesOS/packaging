@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The disk of a test PC for Android Support: the Choutes Kernel, the firewall on, a plain
 # desktop session (KWin with the ChoutesOS theme, window decoration and glass) that runs guest.sh,
-# and Settings. PACKAGE_DIR holds choutes-system-settings and choutes-plasma-theme.
+# and Settings. PACKAGE_DIR holds choutes-system-settings, choutes-plasma-theme and choutes-decoration.
 # Run in a privileged archlinux container.
 # Usage: make-image.sh SOURCE_DIR OUT_DIR PACKAGE_DIR
 set -euo pipefail
@@ -37,9 +37,9 @@ pacman -r "${R}" -Q linux-choutes kwin systemd ufw
 
 echo "== ChoutesOS packages, without what they depend on"
 mkdir -p /tmp/none
-pacman -r "${R}" --cachedir /tmp/none -Sdd --noconfirm --noscriptlet choutes-decoration choutes-wallpapers | tail -2
+pacman -r "${R}" --cachedir /tmp/none -Sdd --noconfirm --noscriptlet choutes-wallpapers | tail -2
 pacman -r "${R}" --cachedir /tmp/none -Udd --noconfirm --noscriptlet --overwrite '*' \
-  "${PKGS}"/choutes-{system-settings,plasma-theme}-[0-9]*.pkg.tar.zst | tail -2
+  "${PKGS}"/choutes-{system-settings,plasma-theme,decoration}-[0-9]*.pkg.tar.zst | tail -2
 install -Dm755 -t "${R}/usr/libexec/choutes-settings/" "${APP}/data/libexec/android" "${APP}/data/libexec/android-support"
 install -Dm644 -t "${R}/usr/share/polkit-1/actions/" "${APP}/data/polkit/org.choutes.settings.androidsupport.policy"
 install -Dm644 "${SRC}/packages/choutes-release/os-release" "${R}/usr/share/choutes/os-release"
@@ -83,7 +83,7 @@ install -d -o 1000 -g 1000 "${R}/home/tester/.config"
 cfg="${R}/home/tester/.config"
 printf '[Icons]\nTheme=Choutes\n[KDE]\nwidgetStyle=Klassy\n[General]\nColorScheme=ChoutesDark\n' > "${cfg}/kdeglobals"
 sed '/^\[General\]/,/^\[/ { /^\[General\]/d; /^\[/!d }' "${R}/usr/share/color-schemes/ChoutesDark.colors" >> "${cfg}/kdeglobals"
-printf '[Plugins]\nblurEnabled=true\n' > "${cfg}/kwinrc"
+printf '[Plugins]\nblurEnabled=true\n[org.kde.kdecoration2]\nButtonsOnLeft=\n' > "${cfg}/kwinrc"
 # Settings is a window in the middle of the screen, always in the same place (see click in guest.sh)
 cat > "${cfg}/kwinrulesrc" <<'RULES'
 [1]
@@ -92,9 +92,9 @@ wmclass=org.choutes.settings
 wmclassmatch=2
 types=1
 position=160,100
-positionrule=2
+positionrule=3
 size=1280,800
-sizerule=2
+sizerule=3
 maximizehoriz=false
 maximizehorizrule=3
 maximizevert=false

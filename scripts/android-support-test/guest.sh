@@ -8,7 +8,7 @@ say() { echo "== $*"; }
 check() { if "${@:2}"; then echo "ok   $1"; else echo "FAIL $1"; failures=$((failures + 1)); fi; }
 shot() { sleep "${2:-2}"; echo "@@SHOT $1"; sleep 2; }
 memory() { free -m | awk 'NR == 2 { print "memory used: " $3 " MB" }'; }
-# X Y, 0..1 of the Settings window, which a KWin rule keeps at 160,100 and 1280x800 of 1600x1000
+# X Y, 0..1 of the Settings window, which a KWin rule opens at 160,100 and 1280x800 of 1600x1000
 click() { awk -v x="$1" -v y="$2" 'BEGIN { printf "@@CLICK %.4f %.4f\n", (160 + x * 1280) / 1600, (100 + y * 800) / 1000 }'; }
 waydroid_package() { pacman -Qq waydroid >/dev/null 2>&1; }
 no_waydroid_package() { ! waydroid_package; }
