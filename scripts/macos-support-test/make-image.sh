@@ -33,6 +33,8 @@ pacman -r "${R}" -Q linux-choutes kwin systemd
 
 echo "== Settings, and where choutes-darling comes from"
 mkdir -p /tmp/none
+# Settings takes its place, as on ChoutesOS
+pacman -r "${R}" -Q systemsettings >/dev/null 2>&1 && pacman -r "${R}" -Rdd --noconfirm systemsettings | tail -1
 pacman -r "${R}" --cachedir /tmp/none -Udd --noconfirm --overwrite '*' "${PKGS}"/choutes-system-settings-[0-9]*.pkg.tar.zst | tail -2
 install -Dm644 -t "${R}/opt/test/repo/" "${PKGS}"/choutes-darling-[0-9]*.pkg.tar.zst
 repo-add -q "${R}/opt/test/repo/macos-test.db.tar.gz" "${R}"/opt/test/repo/*.pkg.tar.zst
