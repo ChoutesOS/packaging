@@ -121,8 +121,8 @@ Flickable {
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
-                GradientStop { position: 0; color: Theme.mix(Theme.layerSolid, Format.brand(page.app), Theme.night ? 0.35 : 0.2) }
-                GradientStop { position: 1; color: Theme.layerSolid }
+                GradientStop { position: 0; color: Theme.mix(Theme.pageFade, Format.brand(page.app), Theme.night ? 0.35 : 0.2) }
+                GradientStop { position: 1; color: Theme.pageFade }
             }
         }
         Image {
@@ -150,9 +150,9 @@ Flickable {
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.alpha(Theme.layerSolid, 0.25) }
-                GradientStop { position: 0.7; color: Qt.alpha(Theme.layerSolid, 0.85) }
-                GradientStop { position: 1; color: Theme.layerSolid }
+                GradientStop { position: 0; color: Qt.alpha(Theme.pageFade, 0.25) }
+                GradientStop { position: 0.7; color: Qt.alpha(Theme.pageFade, 0.85) }
+                GradientStop { position: 1; color: Theme.pageFade }
             }
         }
     }
@@ -268,8 +268,8 @@ Flickable {
                         anchors.bottom: parent.bottom
                         height: Theme.bodyLineHeight * 2
                         gradient: Gradient {
-                            GradientStop { position: 0; color: Qt.alpha(Theme.layerSolid, 0) }
-                            GradientStop { position: 1; color: Theme.layerSolid }
+                            GradientStop { position: 0; color: Qt.alpha(Theme.pageFade, 0) }
+                            GradientStop { position: 1; color: Theme.pageFade }
                         }
                     }
                 }

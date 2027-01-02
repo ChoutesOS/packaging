@@ -59,8 +59,8 @@ QtObject {
 
     // --- surfaces ------------------------------------------------------
     // The window: bg.base, see-through over the blurred wallpaper when
-    // the window gets blur (95 % black at Night, 88 % Day), opaque otherwise.
-    readonly property color backdrop: night ? "#f2000000" : "#e0f6f3fb"
+    // the window gets blur (80 % black at Night, 88 % Day), opaque otherwise.
+    readonly property color backdrop: night ? "#cc000000" : "#e0f6f3fb"
     readonly property color backdropSolid: night ? "#000000" : "#f6f3fb"
     // nav pane and side areas
     readonly property color paneSolid: night ? "#000000" : "#efebf7"

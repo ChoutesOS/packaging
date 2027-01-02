@@ -19,7 +19,7 @@ Window {
     minimumHeight: 580
     visible: true
     // The ChoutesOS look (Fluent): a darker window with lighter cards on it.
-    color: theme.c.sidebar
+    color: theme.see ? "transparent" : theme.c.sidebar   // dark rust-glass: ChoutesBackdrop is the glass
     title: qsTr("Windows App Support")
 
     ChoutesBackdrop { }

@@ -1,6 +1,6 @@
 /*
     Background of the ChoutesOS applications since 5.5.14, as on the ChoutesOS login and lock
-    screens: plain black (dark, Dec 2026) or Choutes Day Lock (light), the blurred login backgrounds
+    screens: black rust-glass over the blurred desktop (dark, Jan 2027) or Choutes Day Lock (light), the blurred login backgrounds
     of choutes-plasma-theme (without the logo, which looked like a button behind the cards),
     behind the see-through glass of rust-glass. Without those pictures it
     is the same night (or day) as a soft gradient. The background never moves by itself: an idle
@@ -18,13 +18,17 @@ Item {
 
     property bool dark: theme.dark      // Setup sets it: Setup is always dark
     property bool entrance: true
+    // Jan 2027: dark rust-glass is see-through black (80 %) over the desktop the compositor
+    // blurs (theme.see); solid black without the blur, with rust-glass off or in Setup
+    readonly property color night: theme.see && !setupLook ? "#CC000000" : "#000000"
+    property bool setupLook: false      // Setup sets it
 
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0; color: backdrop.dark ? "#000000" : "#F4F1FA" }
-            GradientStop { position: 0.55; color: backdrop.dark ? "#000000" : "#EEEAF6" }
-            GradientStop { position: 1; color: backdrop.dark ? "#000000" : "#E7E2F1" }
+            GradientStop { position: 0; color: backdrop.dark ? backdrop.night : "#F4F1FA" }
+            GradientStop { position: 0.55; color: backdrop.dark ? backdrop.night : "#EEEAF6" }
+            GradientStop { position: 1; color: backdrop.dark ? backdrop.night : "#E7E2F1" }
         }
     }
     // the Rust-glass effect off in Settings: the plain window colour of Settings
