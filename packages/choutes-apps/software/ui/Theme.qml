@@ -54,6 +54,8 @@ QtObject {
     // (solid, plain), as the "Rust-glass effect" switch of Settings sets
     // it for every ChoutesOS app (kdeglobals [ChoutesOS] TransparencyEffects)
     readonly property bool glass: choutes ? choutes.glass : true
+    // Jan 2027: dark rust-glass, see-through black over the desktop the compositor blurs
+    readonly property bool see: choutes ? choutes.see === true : false
     // The Windows 10 look of Settings (choutesshellrc [Appearance] Look):
     // square corners, flat lists, a full-height bar on the chosen place
     readonly property bool windows10: choutes ? choutes.windows10 : false
@@ -65,8 +67,10 @@ QtObject {
 
     // --- surfaces ------------------------------------------------------
     // The window: bg.base, see-through over the blurred wallpaper when
-    // the window gets blur (95 % black at Night, 88 % Day), opaque otherwise.
-    readonly property color backdrop: night ? "#f2000000" : "#e0f6f3fb"
+    // the window gets blur (80 % black at Night, 88 % Day), opaque otherwise.
+    readonly property color backdrop: night ? "#cc000000" : "#e0f6f3fb"
+    // the window colour as drawn: see-through while dark rust-glass is on (see)
+    readonly property color window: see ? backdrop : backdropSolid
     readonly property color backdropSolid: night ? "#000000" : "#f6f3fb"
     // nav pane and side areas
     // the tint over the picture behind the window with rust-glass
@@ -75,6 +79,9 @@ QtObject {
     // the content area beside the nav pane (bg.layer)
     readonly property color layer: night ? "#08ffffff" : "#99ffffff"
     readonly property color layerSolid: night ? "#0d0d0d" : "#fbfbfc"
+    // the content layer as drawn, and what fades into it (see-through with see)
+    readonly property color page: see ? layer : layerSolid
+    readonly property color pageFade: see ? "#8c000000" : layerSolid
     // settings cards (bg.card, bg.card.hover; pressed one step back)
     readonly property color card: night ? "#0dffffff" : "#d9ffffff"
     readonly property color cardSolid: night ? "#141414" : "#ffffff"

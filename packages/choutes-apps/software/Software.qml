@@ -20,7 +20,7 @@ Kirigami.ApplicationWindow {
     minimumWidth: 640
     minimumHeight: 500
     // the same colour as the window title bar, so the two read as one bar
-    color: Theme.backdropSolid
+    color: Theme.window
     pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.None
 
     property string notice: ""
@@ -453,7 +453,7 @@ Kirigami.ApplicationWindow {
                 Layout.rightMargin: -radius
                 Layout.bottomMargin: -radius
                 radius: Theme.radiusCard
-                color: Theme.layerSolid
+                color: Theme.page
                 border.width: 1
                 border.color: Theme.strokeSurface
                 clip: true

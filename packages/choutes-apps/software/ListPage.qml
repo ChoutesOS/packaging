@@ -193,8 +193,8 @@ Item {
         opacity: grid.contentY > grid.originY + 2 ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
         gradient: Gradient {
-            GradientStop { position: 0; color: Theme.layerSolid }
-            GradientStop { position: 1; color: Qt.alpha(Theme.layerSolid, 0) }
+            GradientStop { position: 0; color: Theme.pageFade }
+            GradientStop { position: 1; color: Qt.alpha(Theme.pageFade, 0) }
         }
     }
 
