@@ -1,5 +1,5 @@
 diff --git a/src/choutes/ui/tokens.cpp b/src/choutes/ui/tokens.cpp
-index 1ff6ea1..df9edd1 100644
+index 1ff6ea1..55f154c 100644
 --- a/src/choutes/ui/tokens.cpp
 +++ b/src/choutes/ui/tokens.cpp
 @@ -52,10 +52,11 @@ const AccentShades s_nightViolet = {QColor(0x7b3cff), QColor(0x8950ff), QColor(0
@@ -7,7 +7,7 @@ index 1ff6ea1..df9edd1 100644
  
  // The surface the accent rule measures against: bg.base of each mode.
 -const QColor s_nightBase(0x141318);
-+const QColor s_nightBase(0x000000);
++const QColor s_nightBase(Qt::black);
  const QColor s_dayBase(0xf5f4f7);
  // The scheme files of Choutes 0.2, until the theme package replaces them.
  const QColor s_oldNightBase(0x130e1f);
