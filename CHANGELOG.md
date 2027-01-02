@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### ChoutesOS, 2 January 2027
+
+- `choutes-system-settings` 2027.01.02 (Stable and Beta): Settings > Updates no longer stays on Checking for updates. A check that stops halfway, for example when the computer sleeps or the network drops, now ends after 20 minutes at most and shows Try again, and the next check in the background runs as usual. A computer that already shows Checking from before this fix gets it after switching the update channel to Beta and back once.
+
 ### ChoutesOS, 1 January 2027
 
 - `choutes-system-settings` 2027.01.01 (Stable): Settings > Updates shows Restart now only while a downloaded system update waits for the restart. After the restart has installed it, the page no longer asks for another restart. Updates that are not downloaded yet show Download and install. This version also brings the Settings tested in Beta since 26 December: own pages for Drivers, Restore points, Secure Boot and Kernel, the update check in the background every 6 hours with a notification, and the ChoutesOS themes and pointers only.
