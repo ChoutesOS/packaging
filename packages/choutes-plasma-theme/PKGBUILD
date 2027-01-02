@@ -726,8 +726,13 @@ EOT
     group ~ /^\[Colors:(Window|View|Header|Complementary)\]/ { sub(/^BackgroundNormal=.*/, "BackgroundNormal=0,0,0"); sub(/^BackgroundAlternate=.*/, "BackgroundAlternate=13,13,13") }
     group == "[Colors:Button]" { sub(/^BackgroundNormal=.*/, "BackgroundNormal=28,28,28"); sub(/^BackgroundAlternate=.*/, "BackgroundAlternate=36,36,36") }
     group == "[Colors:Tooltip]" { sub(/^BackgroundNormal=.*/, "BackgroundNormal=22,22,22"); sub(/^BackgroundAlternate=.*/, "BackgroundAlternate=28,28,28") }
-    group == "[WM]" { sub(/^activeBackground=.*/, "activeBackground=0,0,0"); sub(/^inactiveBackground=.*/, "inactiveBackground=0,0,0") }
+    group == "[WM]" { sub(/^activeBackground=.*/, "activeBackground=0,0,0,219"); sub(/^inactiveBackground=.*/, "inactiveBackground=0,0,0,219") }
+    group ~ /^\[Colors:Header\]/ { sub(/^BackgroundNormal=.*/, "BackgroundNormal=0,0,0,219") }
     { print }' "${_dark_scheme}" > "${_dark_scheme}.new" && mv "${_dark_scheme}.new" "${_dark_scheme}"
+  # Jan 2027: rust-glass in black: the title bars and tool bars are 86 % black (alpha 219), so the
+  # blurred desktop shows through them; user-fixes turns them solid while rust-glass is off.
+  [[ "$(sed -n '/^\[WM\]/,/^\[/ s/^activeBackground=//p' "${_dark_scheme}")" == "0,0,0,219" ]] \
+    || { echo "the ChoutesOS Dark title bars are not rust-glass" >&2; return 1; }
   [[ "$(sed -n '/^\[Colors:Window\]/,/^\[/ s/^BackgroundNormal=//p' "${_dark_scheme}")" == "0,0,0" ]] \
     || { echo "ChoutesOS Dark is not black" >&2; return 1; }
   sed -i -e 's/^Name=Choutes$/Name=ChoutesOS/' -e 's/^Description=Choutes$/Description=ChoutesOS/' \

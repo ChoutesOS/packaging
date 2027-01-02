@@ -357,6 +357,32 @@ def rust_glass():
     return config.get("ChoutesOS", "TransparencyEffects", fallback="true").strip().lower() not in ("false", "0", "off", "no")
 
 
+# KWindowEffects::BlurBehind of KF6 (kwindoweffects.h)
+KWIN_BLUR_BEHIND = 7
+
+
+def kwin_blur(window, on):
+    """Rust-glass (Jan 2027): asks the compositor to blur what is behind a window, as Settings
+    does; True if the compositor blurs. shortcut: PyQt6 has no KDE bindings, so KWindowEffects of
+    KF6 is called through ctypes by its C++ names; if a new KF6 renames them, windows stay solid."""
+    try:
+        import ctypes
+        from PyQt6 import sip
+        from PyQt6.QtGui import QRegion
+        lib = ctypes.CDLL("libKF6WindowSystem.so.6")
+        available = lib._ZN14KWindowEffects17isEffectAvailableENS_6EffectE
+        available.restype, available.argtypes = ctypes.c_bool, [ctypes.c_int]
+        enable = lib._ZN14KWindowEffects16enableBlurBehindEP7QWindowbRK7QRegion
+        enable.restype, enable.argtypes = None, [ctypes.c_void_p, ctypes.c_bool, ctypes.c_void_p]
+        if not available(KWIN_BLUR_BEHIND):
+            return False
+        region = QRegion()   # empty: the whole window
+        enable(sip.unwrapinstance(window), bool(on), sip.unwrapinstance(region))
+        return True
+    except (OSError, AttributeError, TypeError):
+        return False
+
+
 # The look of the taskbar style chosen in Settings, which Settings and every ChoutesOS application
 # follow: [Appearance] Look of choutesshellrc, "windows11" (round corners, the default) or
 # "windows10" (square corners, flat tiles, a full-height bar on the chosen row).
@@ -5189,6 +5215,7 @@ def main():
             self._accent = system_accent()
             self._glass = rust_glass()
             self._look = shell_look()
+            self._blur = False     # the compositor blurs behind the window (kwin_blur)
             app.installEventFilter(self)
             # the switch in Settings changes it while the window is open
             self._watch = QFileSystemWatcher(self)
@@ -5254,6 +5281,24 @@ def main():
         def glass(self):
             """Rust-glass on (see-through glass, light on edges, springs) or off (solid, plain)."""
             return self._glass
+
+        @pyqtProperty(bool, notify=changed)
+        def see(self):
+            """Dark rust-glass (Jan 2027): the window is see-through black over the blurred
+            desktop; solid with rust-glass off, in light mode, or without the compositor's blur."""
+            return self._glass and self._dark and self._blur
+
+        def glass_window(self, window):
+            """Keeps the compositor's blur behind a window as rust-glass and the colours ask."""
+            def apply(*_):
+                if window.isVisible():
+                    blur = kwin_blur(window, self._glass and self._dark)
+                    if blur != self._blur:
+                        self._blur = blur
+                        self.changed.emit()
+            self.changed.connect(apply)
+            window.visibleChanged.connect(apply)
+            apply()
 
         @pyqtProperty(bool, notify=changed)
         def windows10(self):
@@ -8246,6 +8291,12 @@ def main():
         screen.write_text(json.dumps({"screens": [{"name": "test", "x": 0, "y": 0, "width": 1920, "height": 1080,
                                                    "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1}]}))
         qt_args += ["-platform", f"offscreen:configfile={screen}"]
+    if not args.selftest:
+        # Rust-glass: a see-through window needs an alpha channel, chosen when the window is made.
+        from PyQt6.QtGui import QSurfaceFormat
+        surface = QSurfaceFormat.defaultFormat()
+        surface.setAlphaBufferSize(8)
+        QSurfaceFormat.setDefaultFormat(surface)
     app = QGuiApplication(qt_args)
     app.setApplicationName(f"choutes-{app_name}")
     # About shows it (Qt.application.version); the selftest has no pacman and shows none
@@ -8727,6 +8778,10 @@ def main():
         print(f"error: {APPS_QML[app_name]} could not be loaded", file=sys.stderr)
         return 1
     remember_window(engine.rootObjects()[0], app_name)
+    if app_name != "setup":     # Setup is dark and solid, before the desktop
+        from PyQt6.QtQuick import QQuickWindow
+        root = engine.rootObjects()[0]
+        theme.glass_window(root if isinstance(root, QQuickWindow) else sip.cast(root, QQuickWindow))
     if server is not None:
         def woken():
             sock = server.nextPendingConnection()
