@@ -35,7 +35,7 @@ Window {
     readonly property color soft: "#C4A8FF"
     readonly property color softBg: "#2E9660F8"
 
-    ChoutesBackdrop { dark: true }
+    ChoutesBackdrop { dark: true; setupLook: true }
 
     property int page: 0                 // 0 welcome, 1 usage, 2 look, 3 working, 4 done
     property string profile: backend.currentProfile || "both"

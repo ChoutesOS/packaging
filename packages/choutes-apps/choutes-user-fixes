@@ -26,7 +26,8 @@ starts (/etc/xdg/plasma-workspace/env/choutes-user-fixes.sh). Nothing the user c
      wallpapers of the desktop and the lock screen that point to pictures that are no longer there
      (computers updated from 2026.11.21) become the ChoutesOS wallpaper again.
   12. (Dec 2026) ChoutesOS Dark is black: an account on it gets the black backgrounds of the
-     new scheme in its kdeglobals, once.
+     new scheme in its kdeglobals, once. (Jan 2027) Its title bars and tool bars are rust-glass
+     (86 % black) while rust-glass is on, at every sign-in.
   11. (choutes-apps 5.5.11) The Games and Applications folders in the home, each with its own
      folder icon (in the accent colour like the other folders); Projects and Games & Applications
      are no longer pinned in Places of Dolphin, and the empty Games & Applications folder of 5.5.8
@@ -43,6 +44,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -599,6 +601,34 @@ def black_scheme():
     stamp.write_text("black\n")
 
 
+GLASS_BARS = ((("Colors:Header",), "BackgroundNormal"), (("Colors:Header", "Inactive"), "BackgroundNormal"),
+              (("WM",), "activeBackground"), (("WM",), "inactiveBackground"))
+
+
+def glass_bars():
+    """(Jan 2027) Rust-glass in ChoutesOS Dark: the title bars and tool bars are 86 % black, so the
+    blurred desktop shows through them like through the windows; solid black when rust-glass is off
+    in Settings. At every sign-in and when the switch changes (user-fixes glass-bars); a colour the
+    user chose stays."""
+    if kread("kdeglobals", "General", "ColorScheme") != "ChoutesDark":
+        return False
+    on = kread("kdeglobals", "ChoutesOS", "TransparencyEffects").lower() != "false"
+    value = "0,0,0,219" if on else "0,0,0"
+    changed = False
+    for groups, key in GLASS_BARS:
+        where = [arg for group in groups for arg in ("--group", group)] + ["--key", key]
+        try:
+            now = subprocess.run(["kreadconfig6", "--file", "kdeglobals", *where],
+                                 capture_output=True, text=True, timeout=10).stdout.strip()
+            if now in ("", "0,0,0", "0,0,0,219") and now != value:
+                subprocess.run(["kwriteconfig6", "--file", "kdeglobals", "--notify", *where, value],
+                               capture_output=True, timeout=10)
+                changed = True
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return changed
+
+
 def main():
     # The setup session of Plasma Setup (user plasma-setup) is left exactly as Plasma Setup makes it.
     if os.environ.get("USER") == "plasma-setup" or HOME.name == "plasma-setup":
@@ -615,6 +645,10 @@ def main():
         black_scheme()             # once per account, with its own mark
     except Exception as error:
         log(f"black_scheme: {error}")
+    try:
+        glass_bars()               # at every sign-in
+    except Exception as error:
+        log(f"glass_bars: {error}")
     for name, icon in APP_FOLDERS:  # at every sign-in
         try:
             if folder_icon(HOME / name, icon, make=False):
@@ -641,4 +675,12 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["glass-bars"]:     # from the rust-glass switch of Settings
+        if glass_bars():
+            # running applications take the new palette at once (KGlobalSettings PaletteChanged)
+            subprocess.run(["dbus-send", "--session", "--type=signal", "/KGlobalSettings",
+                            "org.kde.KGlobalSettings.notifyChange", "int32:0", "int32:0"], capture_output=True, timeout=10)
+            subprocess.run(["dbus-send", "--session", "--type=signal", "/KWin", "org.kde.KWin.reloadConfig"],
+                           capture_output=True, timeout=10)
+        raise SystemExit(0)
     raise SystemExit(main())
