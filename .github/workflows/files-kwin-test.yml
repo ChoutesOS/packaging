@@ -1,0 +1,54 @@
+# Temporary: builds choutes-files of the branch and takes pictures of it in a real Plasma Wayland
+# session (KWin with its blur effect) in a VM, dark, light and in Malay. Nothing is published.
+name: Files KWin test
+
+on:
+  push:
+    branches: [files-fixes-test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build choutes-files
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git
+          cd packages/choutes-files
+          source ./PKGBUILD
+          pacman -S --noconfirm --needed "${depends[@]}" "${makedepends[@]}"
+          useradd -m builder
+          chown -R builder: "${GITHUB_WORKSPACE}"
+          runuser -u builder -- bash -c "PKGDEST=/tmp/pkg makepkg --nodeps --nocheck --force --noconfirm"
+          ls -l /tmp/pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: files-kwin-packages
+          path: /tmp/pkg/*.pkg.tar.zst
+          retention-days: 3
+
+  vm:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: files-kwin-packages
+          path: /tmp/pkg
+      - name: QEMU
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq qemu-system-x86 qemu-system-gui qemu-utils cloud-image-utils imagemagick > /dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Files in Plasma, pictures
+        run: timeout 3000 bash scripts/files-kwin-test/vm.sh /tmp/shots "${GITHUB_WORKSPACE}" /tmp/pkg/choutes-files-[0-9]*.pkg.tar.zst
