@@ -418,22 +418,15 @@ int main(int argc, char *argv[])
     if (background)
         checkTimer.start(2 * 60 * 1000);
 
-    // The first sign-in on a slow PC (little memory, no graphics driver,
-    // a software compositor): "Let ChoutesOS choose" turns the costly effects
-    // off. Once only, while nobody has picked a choice in Performance options,
-    // so a switch turned back on by hand stays on.
-    std::unique_ptr<PerformanceSettings> performance;
+    // Sign-in on a slow PC: animations and rust-glass go off by themselves as
+    // soon as the window manager has told what draws the desktop. A choice the
+    // user made in Settings stays as it is.
     if (background) {
-        auto globals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
-        if (globals->group(QStringLiteral("ChoutesOS")).readEntry("VisualEffectsMode", QString()).isEmpty()) {
-            performance = std::make_unique<PerformanceSettings>();
-            // the window manager's answer about the compositor comes within 3 seconds
-            QTimer::singleShot(5000, &app, [&performance] {
-                if (performance->lowEnd())
-                    performance->setMode(QStringLiteral("auto"));
-                performance.reset();
-            });
-        }
+        auto *performance = new PerformanceSettings(&app);
+        QObject::connect(performance, &PerformanceSettings::measured, performance, [performance](bool compositorKnown) {
+            performance->applyAutomatic(compositorKnown);
+            performance->deleteLater();
+        });
     }
 
     // Tests: CHOUTES_SETTINGS_SHOT=FILE.png saves the window a few seconds after it opens, then quits

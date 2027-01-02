@@ -307,6 +307,7 @@ void AppearanceSettings::setAccentFromWallpaper(bool automatic)
 void AppearanceSettings::setTransparency(bool on)
 {
     PerformanceSettings::writeTransparency(on);
+    PerformanceSettings::recordOwnChoice();
     reconfigureCompositor();
     Q_EMIT changed();
 }

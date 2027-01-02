@@ -43,8 +43,8 @@ PageScaffold {
         visible: perf.mode === "auto" && perf.lowEnd
         closable: false
         severity: "informational"
-        title: i18nc("@info", "Effects are off to keep this PC fast")
-        message: i18nc("@info", "This PC draws the screen without much help from its graphics. Turn effects back on below if you like.")
+        title: i18nc("@info", "Animations and rust-glass are off to keep this PC fast")
+        message: i18nc("@info", "ChoutesOS turned them off because this PC has little memory, an older processor or basic graphics. You can turn them back on below, and your choice stays.")
     }
 
     SectionHeader { text: i18nc("@title:group", "Effects") }

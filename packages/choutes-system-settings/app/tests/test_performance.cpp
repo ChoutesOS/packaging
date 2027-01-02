@@ -52,12 +52,20 @@ QString entry(const QString &path, const QString &group, const QString &key)
     return config.group(group).readEntry(key, QStringLiteral("<unset>"));
 }
 
-// what ChoutesOS ships in /etc/xdg/kwinrc, the part that matters here: its own
-// window effect replaces the stock scale one, which is shipped off
+// what ChoutesOS ships in /etc/xdg/kwinrc (packages/choutes-plasma-theme/kwinrc)
 const QByteArray choutesKwin =
     "[Plugins]\n"
-    "scaleEnabled=false\nchoutes_windowsEnabled=true\nsquashEnabled=true\nslideEnabled=true\nslidingpopupsEnabled=true\n"
-    "blurEnabled=true\ncontrastEnabled=true\nchoutes_popupsEnabled=true\nchoutes_maximizeEnabled=true\n";
+    "choutes_windowsEnabled=true\nchoutes_popupsEnabled=true\nchoutes_minimizeEnabled=true\n"
+    "scaleEnabled=false\nglideEnabled=false\nsquashEnabled=false\nmagiclampEnabled=false\n"
+    "slidingpopupsEnabled=false\nfadingpopupsEnabled=false\nmaximizeEnabled=true\n";
+
+// KWin 6.8.4's support information, the lines that matter
+QString kwinSays(const QString &renderer, const QString &gpuClass, const QString &gl)
+{
+    return QStringLiteral("Compositing Type: OpenGL ES\nOpenGL vendor string: x\nOpenGL renderer string: %1\nDriver: x\nGPU class: %2\n"
+                          "OpenGL version: %3\n").arg(renderer, gpuClass, gl);
+}
+const QString goodGpu = kwinSays(QStringLiteral("AMD Radeon RX 6600 (radeonsi, navi23)"), QStringLiteral("Unknown"), QStringLiteral("3.2"));
 
 struct FakeBlur : WindowEffects::Backend {
     bool lastEnable = false;
@@ -122,20 +130,140 @@ private Q_SLOTS:
         QCOMPARE(PerformanceSettings::effectiveMode(QStringLiteral("garbage"), 7, 7, false), QStringLiteral("auto"));
     }
 
+    void lowEnd_data()
+    {
+        QTest::addColumn<QString>("kwin");
+        QTest::addColumn<qint64>("memoryMiB");
+        QTest::addColumn<int>("threads");
+        QTest::addColumn<bool>("slow");
+        const QString good = goodGpu;
+        QTest::newRow("gaming PC") << good << qint64(15900) << 12 << false;
+        QTest::newRow("8 GB, 4 threads, Intel HD 520")
+            << kwinSays(QStringLiteral("Mesa Intel(R) HD Graphics 520 (SKL GT2)"), QStringLiteral("Unknown"), QStringLiteral("3.2"))
+            << qint64(7800) << 4 << false;
+        QTest::newRow("Sandy Bridge, 6 GB")
+            << kwinSays(QStringLiteral("Mesa Intel(R) HD Graphics 3000 (SNB GT2)"), QStringLiteral("SandyBridge"), QStringLiteral("3.0"))
+            << qint64(5800) << 4 << false;
+        // memory: a "4 GB" PC reports a little less
+        QTest::newRow("4 GB") << good << qint64(3800) << 4 << true;
+        QTest::newRow("1 GB") << good << qint64(950) << 4 << true;
+        // processor
+        QTest::newRow("2 threads") << good << qint64(7800) << 2 << true;
+        QTest::newRow("1 thread") << good << qint64(7800) << 1 << true;
+        // graphics
+        QTest::newRow("llvmpipe") << kwinSays(QStringLiteral("llvmpipe (LLVM 21.1.8, 256 bits)"), QStringLiteral("Unknown"), QStringLiteral("3.2"))
+                                  << qint64(15900) << 12 << true;
+        QTest::newRow("softpipe") << kwinSays(QStringLiteral("softpipe"), QStringLiteral("Unknown"), QStringLiteral("3.2")) << qint64(15900) << 12 << true;
+        QTest::newRow("no OpenGL") << QStringLiteral("Compositing\n===========\nSomething is really broken, no supported compositing type is used")
+                                   << qint64(15900) << 12 << true;
+        QTest::newRow("Intel i965") << kwinSays(QStringLiteral("Mesa Intel(R) GM45"), QStringLiteral("i965"), QStringLiteral("3.0"))
+                                    << qint64(7800) << 4 << true;
+        QTest::newRow("Intel i915/i945") << kwinSays(QStringLiteral("i915 (chipset: 945GM)"), QStringLiteral("i915/i945"), QStringLiteral("2.0"))
+                                         << qint64(7800) << 4 << true;
+        QTest::newRow("OpenGL 2") << kwinSays(QStringLiteral("ATI RV515"), QStringLiteral("R500"), QStringLiteral("2.0")) << qint64(7800) << 4 << true;
+        // nothing known: not slow
+        QTest::newRow("unknown") << QString() << qint64(0) << 0 << false;
+    }
+
     void lowEnd()
     {
-        const qint64 eight = 8 * 1024 * 1024;
-        const QString gpu = QStringLiteral("Compositing Type: OpenGL\nOpenGL renderer string: AMD Radeon RX 6600 (radeonsi)\n");
-        QVERIFY(!PerformanceSettings::isLowEnd(gpu, eight));
-        QVERIFY(PerformanceSettings::isLowEnd(QStringLiteral("OpenGL renderer string: llvmpipe (LLVM 19.1.7, 256 bits)\n"), eight));
-        QVERIFY(PerformanceSettings::isLowEnd(QStringLiteral("OpenGL renderer string: softpipe\n"), eight));
-        QVERIFY(PerformanceSettings::isLowEnd(QStringLiteral("Compositing Type: QPainter\n"), eight));
-        // a "4 GB" PC reports a little less
-        QVERIFY(PerformanceSettings::isLowEnd(gpu, 3900 * 1024));
-        QVERIFY(PerformanceSettings::isLowEnd(gpu, 1024 * 1024));
-        QVERIFY(!PerformanceSettings::isLowEnd(gpu, 6 * 1024 * 1024));
-        // nothing known: not low-end
-        QVERIFY(!PerformanceSettings::isLowEnd(QString(), 0));
+        QFETCH(QString, kwin);
+        QFETCH(qint64, memoryMiB);
+        QFETCH(int, threads);
+        QFETCH(bool, slow);
+        QCOMPARE(PerformanceSettings::isLowEnd(kwin, memoryMiB * 1024, threads), slow);
+    }
+
+    // sign-in on a slow PC nobody has touched: everything costly goes off
+    void signInSlowPc()
+    {
+        PerformanceSettings p;
+        p.setLowEnd(true);
+        p.applyAutomatic(true);
+        QVERIFY(!p.animations());
+        QVERIFY(!p.transparency());
+        QCOMPARE(p.mode(), QStringLiteral("auto"));
+        QCOMPARE(entry(user(QStringLiteral("kdeglobals")), QStringLiteral("ChoutesOS"), QStringLiteral("TransparencyEffects")), QStringLiteral("false"));
+        QCOMPARE(entry(user(QStringLiteral("kdeglobals")), QStringLiteral("KDE"), QStringLiteral("AnimationDurationFactor")), QStringLiteral("0"));
+        QCOMPARE(entry(user(QStringLiteral("kwinrc")), QStringLiteral("Plugins"), QStringLiteral("blurEnabled")), QStringLiteral("false"));
+
+        // the next sign-in, the window manager silent: nothing comes back on
+        p.setLowEnd(false);
+        p.applyAutomatic(false);
+        QVERIFY(!p.transparency());
+        // a better graphics card or more memory: the effects are back
+        p.applyAutomatic(true);
+        QVERIFY(p.transparency());
+        QVERIFY(p.animations());
+        // and slow again
+        p.setLowEnd(true);
+        p.applyAutomatic(true);
+        QVERIFY(!p.animations());
+    }
+
+    // sign-in on a strong PC: nothing is written, everything stays on
+    void signInStrongPc()
+    {
+        PerformanceSettings p;
+        p.setLowEnd(false);
+        p.applyAutomatic(true);
+        QVERIFY(p.animations());
+        QVERIFY(p.transparency());
+        QCOMPARE(p.mode(), QStringLiteral("auto"));
+        QVERIFY(!QFile::exists(user(QStringLiteral("kdeglobals"))));
+        QVERIFY(!QFile::exists(user(QStringLiteral("kwinrc"))));
+    }
+
+    // the user's own choice wins at every later sign-in, whichever page it was made on
+    void signInUserChose()
+    {
+        PerformanceSettings p;
+        p.setLowEnd(true);
+        p.applyAutomatic(true);
+        QVERIFY(!p.transparency());
+
+        // Performance options: glass back on
+        p.setEffect(QStringLiteral("transparency"), true);
+        p.applyAutomatic(true);
+        QVERIFY(p.transparency());
+        QVERIFY(!p.animations());
+
+        // Accessibility > Visual effects: both back on
+        p.setMode(QStringLiteral("auto"));
+        QVERIFY(!p.transparency());
+        VisualEffectsSettings v;
+        v.setTransparency(true);
+        QCOMPARE(entry(user(QStringLiteral("kdeglobals")), QStringLiteral("ChoutesOS"), QStringLiteral("VisualEffectsMode")), QStringLiteral("custom"));
+        v.setAnimations(true);
+        p.applyAutomatic(true);
+        QVERIFY(p.transparency());
+        QVERIFY(p.animations());
+
+        // Best appearance on a slow PC, best performance on a strong one
+        p.setMode(QStringLiteral("appearance"));
+        p.applyAutomatic(true);
+        QVERIFY(p.transparency());
+        p.setLowEnd(false);
+        p.setMode(QStringLiteral("performance"));
+        p.applyAutomatic(true);
+        QVERIFY(!p.transparency());
+    }
+
+    // a switch flipped before the choice was kept counts as the user's choice
+    void signInOlderChoice()
+    {
+        writeFile(user(QStringLiteral("kdeglobals")), "[ChoutesOS]\nTransparencyEffects=true\n");
+        PerformanceSettings p;
+        p.reload();
+        p.setLowEnd(true);
+        p.applyAutomatic(true);
+        QVERIFY(p.transparency());
+        QVERIFY(p.animations());
+
+        writeFile(user(QStringLiteral("kdeglobals")), "[KDE]\nAnimationDurationFactor=0.5\n");
+        p.reload();
+        p.applyAutomatic(true);
+        QVERIFY(p.animations());
     }
 
     void effectsDefault()
@@ -145,6 +273,13 @@ private Q_SLOTS:
             QVERIFY2(p.effect(id), qPrintable(id));
         QCOMPARE(p.mode(), QStringLiteral("auto"));
         QVERIFY(!p.effect(QStringLiteral("no-such-effect")));
+
+        // and in an account as choutes-motion leaves it at the first sign-in
+        writeFile(user(QStringLiteral("kwinrc")), "[Plugins]\nscaleEnabled=false\nglideEnabled=false\nfadeEnabled=false\nsquashEnabled=false\n"
+                                                  "magiclampEnabled=true\nfadingpopupsEnabled=false\nslidingpopupsEnabled=false\nmaximizeEnabled=false\n");
+        p.reload();
+        for (const QString &id : PerformanceSettings::effectIds)
+            QVERIFY2(p.effect(id), qPrintable(id));
     }
 
     void effectsWrite()
@@ -164,11 +299,11 @@ private Q_SLOTS:
         QCOMPARE(entry(globals, QStringLiteral("ChoutesOS"), QStringLiteral("VisualEffectsMode")), QStringLiteral("custom"));
 
         p.setEffect(QStringLiteral("minimize"), false);
-        QCOMPARE(entry(kwin, plugins, QStringLiteral("squashEnabled")), QStringLiteral("false"));
+        QCOMPARE(entry(kwin, plugins, QStringLiteral("choutes_minimizeEnabled")), QStringLiteral("false"));
         QCOMPARE(entry(kwin, plugins, QStringLiteral("choutes_maximizeEnabled")), QStringLiteral("false"));
+        QCOMPARE(entry(kwin, plugins, QStringLiteral("magiclampEnabled")), QStringLiteral("false"));
         p.setEffect(QStringLiteral("menus"), false);
         QCOMPARE(entry(kwin, plugins, QStringLiteral("choutes_popupsEnabled")), QStringLiteral("false"));
-        QCOMPARE(entry(kwin, plugins, QStringLiteral("slidingpopupsEnabled")), QStringLiteral("false"));
         p.setEffect(QStringLiteral("desktops"), false);
         QCOMPARE(entry(kwin, plugins, QStringLiteral("slideEnabled")), QStringLiteral("false"));
         p.setEffect(QStringLiteral("shadows"), false);
@@ -187,7 +322,8 @@ private Q_SLOTS:
         QCOMPARE(entry(choutesrc, QStringLiteral("Common"), QStringLiteral("ShadowSize")), QStringLiteral("<unset>"));
         QVERIFY(p.shadows());
         p.setEffect(QStringLiteral("minimize"), true);
-        QCOMPARE(entry(kwin, plugins, QStringLiteral("squashEnabled")), QStringLiteral("<unset>"));
+        QCOMPARE(entry(kwin, plugins, QStringLiteral("choutes_minimizeEnabled")), QStringLiteral("<unset>"));
+        QCOMPARE(entry(kwin, plugins, QStringLiteral("magiclampEnabled")), QStringLiteral("true"));
         QCOMPARE(entry(kwin, plugins, QStringLiteral("choutes_maximizeEnabled")), QStringLiteral("<unset>"));
         p.setEffect(QStringLiteral("animations"), true);
         QCOMPARE(entry(globals, QStringLiteral("KDE"), QStringLiteral("AnimationDurationFactor")), QStringLiteral("1"));

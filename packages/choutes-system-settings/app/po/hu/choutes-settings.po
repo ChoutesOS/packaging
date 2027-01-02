@@ -10216,8 +10216,8 @@ msgid "Custom"
 msgstr "Egyéni"
 
 msgctxt "@info"
-msgid "Effects are off to keep this PC fast"
-msgstr "Az effektek ki vannak kapcsolva, hogy a számítógép gyors maradjon"
+msgid "Animations and rust-glass are off to keep this PC fast"
+msgstr "Az animációk és a rust-glass ki vannak kapcsolva, hogy a számítógép gyors maradjon"
 
 msgctxt "@title:group"
 msgid "Effects"
@@ -11494,8 +11494,8 @@ msgid "%1 (USB)"
 msgstr "%1 (USB)"
 
 msgctxt "@info"
-msgid "This PC draws the screen without much help from its graphics. Turn effects back on below if you like."
-msgstr "Ez a számítógép a grafikus vezérlő segítsége nélkül rajzolja ki a képernyőt. Ha szeretné, alul visszakapcsolhatja az effekteket."
+msgid "ChoutesOS turned them off because this PC has little memory, an older processor or basic graphics. You can turn them back on below, and your choice stays."
+msgstr "A ChoutesOS azért kapcsolta ki őket, mert ebben a számítógépben kevés a memória, régebbi a processzor vagy egyszerű a grafika. Alul visszakapcsolhatja őket, és a választása megmarad."
 
 msgctxt "@info %1 is a size such as 1.2 GB"
 msgid "Windows program · %1"

@@ -10230,8 +10230,8 @@ msgid "Custom"
 msgstr "Personalizzate"
 
 msgctxt "@info"
-msgid "Effects are off to keep this PC fast"
-msgstr "Gli effetti sono disattivati per mantenere veloce questo PC"
+msgid "Animations and rust-glass are off to keep this PC fast"
+msgstr "Le animazioni e rust-glass sono disattivati per mantenere veloce questo PC"
 
 msgctxt "@title:group"
 msgid "Effects"
@@ -11508,8 +11508,8 @@ msgid "%1 (USB)"
 msgstr "%1 (USB)"
 
 msgctxt "@info"
-msgid "This PC draws the screen without much help from its graphics. Turn effects back on below if you like."
-msgstr "Questo PC disegna lo schermo senza molto aiuto dalla grafica. Se vuoi, riattiva gli effetti qui sotto."
+msgid "ChoutesOS turned them off because this PC has little memory, an older processor or basic graphics. You can turn them back on below, and your choice stays."
+msgstr "ChoutesOS li ha disattivati perché questo PC ha poca memoria, un processore datato o una grafica di base. Puoi riattivarli qui sotto e la tua scelta verrà mantenuta."
 
 msgctxt "@info %1 is a size such as 1.2 GB"
 msgid "Windows program · %1"

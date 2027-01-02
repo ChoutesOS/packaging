@@ -1,0 +1,177 @@
+# Malay for ChoutesOS (choutes-settings): the pages about visual effects.
+msgid ""
+msgstr ""
+"Project-Id-Version: choutes-settings\n"
+"Language: ms\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "@title settings category"
+msgid "System"
+msgstr "Sistem"
+
+msgctxt "@title settings page"
+msgid "Performance options"
+msgstr "Pilihan prestasi"
+
+msgctxt "@label:listbox"
+msgid "Visual effects"
+msgstr "Kesan visual"
+
+msgctxt "@info"
+msgid "Choose how ChoutesOS balances looks and speed on this PC"
+msgstr "Pilih cara ChoutesOS mengimbangkan rupa dan kelajuan pada PC ini"
+
+msgctxt "@item:inlistbox visual effects"
+msgid "Let ChoutesOS choose what's best for this PC"
+msgstr "Biar ChoutesOS pilih yang terbaik untuk PC ini"
+
+msgctxt "@item:inlistbox visual effects"
+msgid "Adjust for best appearance"
+msgstr "Laraskan untuk rupa terbaik"
+
+msgctxt "@item:inlistbox visual effects"
+msgid "Adjust for best performance"
+msgstr "Laraskan untuk prestasi terbaik"
+
+msgctxt "@item:inlistbox visual effects"
+msgid "Custom"
+msgstr "Tersuai"
+
+msgctxt "@info"
+msgid "Animations and rust-glass are off to keep this PC fast"
+msgstr "Animasi dan rust-glass dimatikan supaya PC ini kekal laju"
+
+msgctxt "@info"
+msgid "ChoutesOS turned them off because this PC has little memory, an older processor or basic graphics. You can turn them back on below, and your choice stays."
+msgstr "ChoutesOS mematikannya kerana PC ini mempunyai memori yang sedikit, pemproses lama atau grafik asas. Anda boleh menghidupkannya semula di bawah, dan pilihan anda akan kekal."
+
+msgctxt "@title:group"
+msgid "Effects"
+msgstr "Kesan"
+
+msgctxt "@label"
+msgid "Animate controls and elements inside windows"
+msgstr "Animasikan kawalan dan elemen di dalam tetingkap"
+
+msgctxt "@info"
+msgid "Turn this off to stop every animation at once"
+msgstr "Matikan ini untuk menghentikan semua animasi sekali gus"
+
+msgctxt "@label"
+msgid "Animate windows when they open and close"
+msgstr "Animasikan tetingkap semasa dibuka dan ditutup"
+
+msgctxt "@label"
+msgid "Animate windows when minimizing and maximizing"
+msgstr "Animasikan tetingkap semasa diminimumkan dan dimaksimumkan"
+
+msgctxt "@label"
+msgid "Fade or slide menus and flyouts into view"
+msgstr "Pudarkan atau luncurkan menu dan panel timbul ke dalam paparan"
+
+msgctxt "@label"
+msgid "Slide when switching desktops"
+msgstr "Luncurkan semasa bertukar desktop"
+
+msgctxt "@label"
+msgid "Rust-glass effect"
+msgstr "Kesan rust-glass"
+
+msgctxt "@info"
+msgid "Glass and blur in every ChoutesOS app, the taskbar, Start and menus. Off makes them solid."
+msgstr "Kaca dan kabur dalam setiap apl ChoutesOS, bar tugas, Mula dan menu. Jika dimatikan, semuanya menjadi legap."
+
+msgctxt "@label"
+msgid "Show shadows under windows"
+msgstr "Tunjukkan bayang di bawah tetingkap"
+
+msgctxt "@info"
+msgid "Also the shadows under menus"
+msgstr "Termasuk bayang di bawah menu"
+
+msgctxt "@info"
+msgid "Turn on animating controls and elements first"
+msgstr "Hidupkan animasi kawalan dan elemen dahulu"
+
+msgctxt "@label"
+msgid "Wobbly windows"
+msgstr "Tetingkap bergoyang"
+
+msgctxt "@info"
+msgid "Your PC's graphics can't show this effect"
+msgstr "Grafik PC anda tidak dapat memaparkan kesan ini"
+
+msgctxt "@info"
+msgid "Windows wobble like jelly when you drag them"
+msgstr "Tetingkap bergoyang seperti agar-agar apabila anda menyeretnya"
+
+msgctxt "@title:group"
+msgid "Related settings"
+msgstr "Tetapan berkaitan"
+
+msgctxt "@title settings page"
+msgid "Colors"
+msgstr "Warna"
+
+msgctxt "@info"
+msgid "Light or dark mode, accent color"
+msgstr "Mod cerah atau gelap, warna aksen"
+
+msgctxt "@title settings page"
+msgid "Power & battery"
+msgstr "Kuasa & bateri"
+
+msgctxt "@info"
+msgid "Sleep, battery usage, power mode"
+msgstr "Tidur, penggunaan bateri, mod kuasa"
+
+msgctxt "@title settings page"
+msgid "Game Mode"
+msgstr "Mod Permainan"
+
+msgctxt "@info"
+msgid "Performance while you play"
+msgstr "Prestasi semasa anda bermain"
+
+msgctxt "@title settings category"
+msgid "Accessibility"
+msgstr "Kebolehcapaian"
+
+msgctxt "@title settings page"
+msgid "Visual effects"
+msgstr "Kesan visual"
+
+msgid "Animation effects"
+msgstr "Kesan animasi"
+
+msgid "Windows, menus and controls move smoothly when they open and close"
+msgstr "Tetingkap, menu dan kawalan bergerak lancar semasa dibuka dan ditutup"
+
+msgid "Dismiss notifications after this amount of time"
+msgstr "Tutup pemberitahuan selepas tempoh ini"
+
+msgid "1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 saat"
+
+msgid "1 minute"
+msgid_plural "%1 minutes"
+msgstr[0] "%1 minit"
+
+msgid "Related settings"
+msgstr "Tetapan berkaitan"
+
+msgid "Colors"
+msgstr "Warna"
+
+msgid "Light or dark mode, accent color"
+msgstr "Mod cerah atau gelap, warna aksen"
+
+msgid "Performance options"
+msgstr "Pilihan prestasi"
+
+msgid "Turn every effect off at once on a slow PC"
+msgstr "Matikan semua kesan sekali gus pada PC yang perlahan"

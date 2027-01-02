@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "performance.h"
 
+#include <KConfig>
 #include <KConfigGroup>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -10,11 +11,14 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QStandardPaths>
+#include <QThread>
 
 namespace {
 
 const QString plugins = QStringLiteral("Plugins");
 const QString wobblyKey = QStringLiteral("wobblywindowsEnabled");
+const QString magicLampKey = QStringLiteral("magiclampEnabled");
 
 // unlike the others this effect is off in KWin until asked for
 void writeWobbly(const KSharedConfigPtr &kwin, bool on)
@@ -33,9 +37,9 @@ QStringList kwinEffects(const QString &id)
     if (id == QLatin1String("window-open"))
         return {QStringLiteral("choutes_windowsEnabled")};
     if (id == QLatin1String("minimize"))
-        return {QStringLiteral("squashEnabled"), QStringLiteral("choutes_maximizeEnabled")};
+        return {QStringLiteral("choutes_minimizeEnabled"), QStringLiteral("choutes_maximizeEnabled")};
     if (id == QLatin1String("menus"))
-        return {QStringLiteral("choutes_popupsEnabled"), QStringLiteral("slidingpopupsEnabled")};
+        return {QStringLiteral("choutes_popupsEnabled")};
     if (id == QLatin1String("desktops"))
         return {QStringLiteral("slideEnabled")};
     if (id == QLatin1String("transparency"))
@@ -69,7 +73,7 @@ PerformanceSettings::PerformanceSettings(QObject *parent)
     , m_kwin(KSharedConfig::openConfig(QStringLiteral("kwinrc")))
     , m_choutes(KSharedConfig::openConfig(QStringLiteral("choutesrc")))
 {
-    m_lowEnd = isLowEnd(QString(), memoryKiB());
+    m_lowEnd = isLowEnd(QString(), memoryKiB(), QThread::idealThreadCount());
     m_wobblyAvailable = isPlasmaSession(qEnvironmentVariable("XDG_CURRENT_DESKTOP"));
     askCompositor();
     if (m_wobblyAvailable)
@@ -143,7 +147,44 @@ void PerformanceSettings::write(const QString &id, bool on)
         m_choutes->sync();
     } else {
         writePlugins(m_kwin, kwinEffects(id), on);
+        // choutes-motion turns this one on in every account, and /etc/xdg has it off
+        if (id == QLatin1String("minimize")) {
+            m_kwin->group(plugins).writeEntry(magicLampKey, on, KConfig::Notify);
+            m_kwin->sync();
+        }
     }
+}
+
+void PerformanceSettings::recordOwnChoice()
+{
+    KSharedConfigPtr globals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
+    globals->group(QStringLiteral("ChoutesOS")).writeEntry("VisualEffectsMode", QStringLiteral("custom"), KConfig::Notify);
+    globals->sync();
+}
+
+void PerformanceSettings::applyAutomatic(bool compositorKnown)
+{
+    if (!compositorKnown && !m_lowEnd)
+        return;
+    const QString stored = m_globals->group(QStringLiteral("ChoutesOS")).readEntry("VisualEffectsMode", QString());
+    if (stored.isEmpty()) {
+        // a switch flipped before ChoutesOS kept the choice: only the user's own file tells
+        const KConfig own(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals"),
+                          KConfig::SimpleConfig);
+        if (m_lowEnd && !own.group(QStringLiteral("ChoutesOS")).hasKey("TransparencyEffects")
+            && !own.group(QStringLiteral("KDE")).hasKey("AnimationDurationFactor"))
+            setMode(QStringLiteral("auto"));
+        return;
+    }
+    if (stored != QLatin1String("auto"))
+        return;
+    // the PC changed (more memory, another graphics card): choose again. A mix of
+    // on and off is the user's own, from before every page kept the choice.
+    int on = 0;
+    for (const QString &id : effectIds)
+        on += effect(id) ? 1 : 0;
+    if ((m_lowEnd && on == effectIds.size()) || (!m_lowEnd && on == 0))
+        setMode(QStringLiteral("auto"));
 }
 
 void PerformanceSettings::writeTransparency(bool on)
@@ -180,9 +221,7 @@ void PerformanceSettings::setWobblyWindows(bool on)
     if (on && !effect(QStringLiteral("animations")))
         return;
     writeWobbly(m_kwin, on);
-    KConfigGroup g = m_globals->group(QStringLiteral("ChoutesOS"));
-    g.writeEntry("VisualEffectsMode", QStringLiteral("custom"), KConfig::Notify);
-    m_globals->sync();
+    recordOwnChoice();
     tell();
     Q_EMIT changed();
 }
@@ -192,9 +231,7 @@ void PerformanceSettings::setEffect(const QString &id, bool on)
     if (!effectIds.contains(id) || effect(id) == on)
         return;
     write(id, on);
-    KConfigGroup g = m_globals->group(QStringLiteral("ChoutesOS"));
-    g.writeEntry("VisualEffectsMode", QStringLiteral("custom"), KConfig::Notify);
-    m_globals->sync();
+    recordOwnChoice();
     tell();
     Q_EMIT changed();
 }
@@ -256,18 +293,30 @@ QString PerformanceSettings::effectiveMode(const QString &stored, int on, int to
     return QStringLiteral("custom");
 }
 
-bool PerformanceSettings::isLowEnd(const QString &supportInfo, qint64 memoryKiB)
+// Slow means: at or below what a desktop with glass needs to stay smooth.
+// Memory and processor: the smallest PC Windows 11 accepts (4 GB, 2 cores).
+// Graphics: the ones KWin itself leaves blur off for on a PC (drawn by the
+// processor, Intel before Sandy Bridge), and the ones before OpenGL 3.
+bool PerformanceSettings::isLowEnd(const QString &supportInfo, qint64 memoryKiB, int threads)
 {
     if (memoryKiB > 0 && memoryKiB < lowMemoryKiB)
         return true;
+    if (threads > 0 && threads <= lowThreads)
+        return true;
     static const QRegularExpression software(QStringLiteral("llvmpipe|softpipe|swrast|software rasterizer"),
                                              QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression oldIntel(QStringLiteral("^GPU class:\\s*i(830|915|965)"));
+    static const QRegularExpression glMajor(QStringLiteral("^OpenGL version:\\s*(\\d+)\\."));
     const QStringList lines = supportInfo.split(QLatin1Char('\n'));
     for (const QString &line : lines) {
         if (line.startsWith(QLatin1String("OpenGL renderer string:")) && line.contains(software))
             return true;
         // no OpenGL at all: every effect is drawn by the processor
-        if (line.startsWith(QLatin1String("Compositing Type:")) && line.contains(QLatin1String("QPainter")))
+        if (line.contains(QLatin1String("no supported compositing type is used")))
+            return true;
+        if (line.contains(oldIntel))
+            return true;
+        if (const auto gl = glMajor.match(line); gl.hasMatch() && gl.captured(1).toInt() < 3)
             return true;
     }
     return false;
@@ -299,7 +348,8 @@ void PerformanceSettings::askCompositor()
         QDBusPendingReply<QString> reply = *w;
         w->deleteLater();
         if (!reply.isError())
-            setLowEnd(isLowEnd(reply.value(), memoryKiB()));
+            setLowEnd(isLowEnd(reply.value(), memoryKiB(), QThread::idealThreadCount()));
+        Q_EMIT measured(!reply.isError());
     });
 }
 

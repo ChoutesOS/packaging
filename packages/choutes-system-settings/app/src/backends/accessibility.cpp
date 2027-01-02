@@ -194,6 +194,7 @@ void VisualEffectsSettings::setTransparency(bool on)
     if (on == transparency())
         return;
     PerformanceSettings::writeTransparency(on);
+    PerformanceSettings::recordOwnChoice();
     tellKwin();
     Q_EMIT changed();
 }
@@ -208,6 +209,7 @@ void VisualEffectsSettings::setAnimations(bool on)
     if (on == animations())
         return;
     writeNotify(m_globals, QStringLiteral("KDE"), QStringLiteral("AnimationDurationFactor"), on ? 1.0 : 0.0);
+    PerformanceSettings::recordOwnChoice();
     Q_EMIT changed();
 }
 
