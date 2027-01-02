@@ -81,6 +81,10 @@ UpdateStatus::UpdateStatus(const QString &path, QObject *parent)
     // an answer must never depend on a watch alone
     m_checkPoll.setInterval(CheckPoll);
     connect(&m_checkPoll, &QTimer::timeout, this, &UpdateStatus::reload);
+    // a check that runs is looked at again now and then, so one that stopped
+    // without a word ends on the page too
+    m_checkWatch.setInterval(CheckWatch);
+    connect(&m_checkWatch, &QTimer::timeout, this, &UpdateStatus::reload);
     m_checkStart.setSingleShot(true);
     connect(&m_checkStart, &QTimer::timeout, this, [this] {
         if (!m_checkRequested || m_sawChecking)
@@ -431,6 +435,19 @@ void UpdateStatus::applyStateObject(const QJsonObject &o)
     m_activeStart = hours.value(QStringLiteral("start")).toInt(8);
     m_activeEnd = hours.value(QStringLiteral("end")).toInt(17);
     m_autoRestart = o.value(QStringLiteral("autoRestart")).toBool();
+    m_checkPid = qint64(o.value(QStringLiteral("checkPid")).toDouble());
+    m_checkStarted = qint64(o.value(QStringLiteral("checkStarted")).toDouble());
+}
+
+bool UpdateStatus::checkIsStale() const
+{
+    if (m_checkPid > 0 && !QFileInfo::exists(QStringLiteral("/proc/%1").arg(m_checkPid)))
+        return true;
+    // a file from before checkStarted was written: the time of the file tells
+    qint64 started = m_checkStarted;
+    if (started <= 0)
+        started = QFileInfo(m_path).lastModified().toSecsSinceEpoch();
+    return started > 0 && QDateTime::currentSecsSinceEpoch() - started > m_checkStaleSeconds;
 }
 
 void UpdateStatus::reload()
@@ -453,6 +470,17 @@ void UpdateStatus::reload()
         m_count = 0;
         m_pending.clear();
         m_packages.clear();
+    }
+    if (m_phase == QLatin1String("checking") && checkIsStale()) {
+        m_state = m_phase = QStringLiteral("error");
+        m_errorCode = QStringLiteral("check-stopped");
+        m_errorDetail.clear();
+    }
+    if (m_phase == QLatin1String("checking")) {
+        if (!m_checkWatch.isActive())
+            m_checkWatch.start();
+    } else {
+        m_checkWatch.stop();
     }
     followCheck();
     Q_EMIT changed();
