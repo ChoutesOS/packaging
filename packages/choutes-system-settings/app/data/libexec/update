@@ -21,6 +21,7 @@ writes: $XDG_STATE_HOME/choutes/settings-update.json.
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -33,6 +34,8 @@ HELPER = os.environ.get("CHOUTES_SYSTEM_UPDATE", "/usr/lib/choutes/system-update
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "choutes" / "settings-update.json"
 CHANNEL_TOOL = os.environ.get("CHOUTES_CHANNEL_TOOL", "/usr/libexec/choutes-settings/update-channel")
 WEEK = 7 * 86400
+# a check never takes longer than this; the page gives up on one at 25 minutes
+CHECK_LIMIT = int(os.environ.get("CHOUTES_CHECK_LIMIT", 20 * 60))
 
 
 def apps():
@@ -86,9 +89,37 @@ def waiting(shared):
     return shared.update_waiting()
 
 
+class CheckStopped(BaseException):   # not caught by the broad handlers of the check itself
+    pass
+
+
+def stop_check(signum, frame):
+    raise CheckStopped()
+
+
 def check(state):
+    """Look for system updates. The state file never stays on "checking": a check that fails,
+    runs past CHECK_LIMIT or is stopped (Settings closed at sign-out or shutdown) ends as an
+    error that the page shows with Try again."""
+    write(state, phase="checking", checkPercent=0, error={}, checkPid=os.getpid(),
+          checkStarted=int(time.time()))
+    for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT, signal.SIGALRM):
+        signal.signal(sig, stop_check)
+    signal.alarm(CHECK_LIMIT)
+    try:
+        return run_check(state)
+    except CheckStopped:
+        write(state, phase="error", error={"code": "check-stopped", "detail": ""})
+        return 1
+    except Exception as error:  # noqa: BLE001 - whatever failed, the page must not stay on "checking"
+        write(state, phase="error", error={"code": "check", "detail": str(error)})
+        return 1
+    finally:
+        signal.alarm(0)
+
+
+def run_check(state):
     shared = apps()
-    write(state, phase="checking", checkPercent=0, error={})
     found, error = shared.check_updates(full=True)
     if error:
         write(state, phase="error", error={"code": "check", "detail": error})

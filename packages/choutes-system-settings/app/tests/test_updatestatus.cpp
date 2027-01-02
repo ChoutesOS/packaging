@@ -5,6 +5,7 @@
 // is asked for. The restart itself is a stand-in: nothing here restarts.
 #include "updatestatus.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -739,6 +740,46 @@ End-Date: 2026-11-01  07:00:09
         u->repair();
         QTRY_COMPARE(u->errorCode(), QStringLiteral("elevation_unavailable"));
         QVERIFY(u->errorDetail().contains(QStringLiteral("pkexec")));
+    }
+
+    // A check whose helper is gone (Settings closed at sign-out cut it) left
+    // "checking" in the file, and the page and the background checks waited
+    // for it for good. It now ends as an error with Try again.
+    void checkWithGoneHelperEnds()
+    {
+        QFile f(path(QStringLiteral("state.json")));
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        // pid 0x7ffffffe is above pid_max: no such process
+        f.write("{\"version\": 2, \"phase\": \"checking\", \"checkPid\": 2147483646, \"checkStarted\": "
+                + QByteArray::number(QDateTime::currentSecsSinceEpoch()) + "}");
+        f.close();
+        auto u = make();
+        QCOMPARE(u->phase(), QStringLiteral("error"));
+        QCOMPARE(u->errorCode(), QStringLiteral("check-stopped"));
+    }
+
+    void runningCheckStaysChecking()
+    {
+        QFile f(path(QStringLiteral("state.json")));
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write("{\"version\": 2, \"phase\": \"checking\", \"checkPid\": "
+                + QByteArray::number(QCoreApplication::applicationPid()) + ", \"checkStarted\": "
+                + QByteArray::number(QDateTime::currentSecsSinceEpoch()) + "}");
+        f.close();
+        auto u = make();
+        QCOMPARE(u->phase(), QStringLiteral("checking"));
+    }
+
+    // a file from before the helper wrote its pid: an old "checking" is over
+    void oldCheckWithoutPidEnds()
+    {
+        writeState("checking");
+        auto u = make();
+        QCOMPARE(u->phase(), QStringLiteral("checking"));   // just written: may still run
+        u->setCheckStaleSeconds(-1);
+        u->reload();
+        QCOMPARE(u->phase(), QStringLiteral("error"));
+        QCOMPARE(u->errorCode(), QStringLiteral("check-stopped"));
     }
 
     void rustIpcLiveBinaryDryRunCheckAndApply()

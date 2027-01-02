@@ -7186,6 +7186,10 @@ msgid "The update service didn't answer. We'll try again later."
 msgstr "Служба обновлений не ответила. Повторим попытку позже."
 
 msgctxt "@info"
+msgid "The last check for updates stopped before it finished. Try again."
+msgstr "Последняя проверка обновлений остановилась, не завершившись. Попробуйте ещё раз."
+
+msgctxt "@info"
 msgid "We couldn't start checking for updates. Try again in a moment."
 msgstr "Не удалось начать проверку обновлений. Повторите попытку через мгновение."
 

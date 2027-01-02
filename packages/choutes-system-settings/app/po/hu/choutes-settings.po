@@ -7131,6 +7131,10 @@ msgid "The update service didn't answer. We'll try again later."
 msgstr "A frissítési szolgáltatás nem válaszolt. Később újra próbálkozunk."
 
 msgctxt "@info"
+msgid "The last check for updates stopped before it finished. Try again."
+msgstr "A legutóbbi frissítéskeresés leállt, mielőtt befejeződött volna. Próbálja újra."
+
+msgctxt "@info"
 msgid "We couldn't start checking for updates. Try again in a moment."
 msgstr "Nem sikerült elindítani a frissítések keresését. Próbálja újra egy pillanat múlva."
 
