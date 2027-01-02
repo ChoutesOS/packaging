@@ -334,8 +334,8 @@ def format_time(stamp):
     moment = time.localtime(stamp)
     if clock_12h():
         hour = time.strftime("%I", moment).lstrip("0") or "12"
-        return time.strftime(f"%d %B %Y, {hour}:%M ", moment) + ("AM" if moment.tm_hour < 12 else "PM")
-    return time.strftime("%d %B %Y, %H:%M", moment)
+        return local_months(time.strftime(f"%d %B %Y, {hour}:%M ", moment) + ("AM" if moment.tm_hour < 12 else "PM"))
+    return local_months(time.strftime("%d %B %Y, %H:%M", moment))
 
 
 # Pack 283: the look of every ChoutesOS application (Settings of each application):
@@ -1104,7 +1104,7 @@ def install_translation(app):
 
     class Words(QTranslator):
         def translate(self, context, source, disambiguation=None, n=-1):
-            return TRANSLATION.get(source) or ""
+            return TRANSLATION.get(source) or source   # an empty answer would blank the text
 
         def isEmpty(self):
             return not TRANSLATION
@@ -1121,6 +1121,37 @@ def install_translation(app):
 def tr(text):
     """A word of the Python side in the language of the desktop."""
     return TRANSLATION.get(text, text)
+
+
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December")
+
+
+def local_months(text):
+    """A date written with strftime (%B, English month names) in the language of the desktop."""
+    if not TRANSLATION:
+        return text
+    return re.sub(r"\b(" + "|".join(MONTHS) + r")\b", lambda m: tr(m.group(1)), text)
+
+
+def notes_language():
+    """The language of the translated notes (choutes-notes-ms.json), or "" for English."""
+    for code in ui_languages():
+        if code.startswith("en"):
+            return ""
+        if "_" not in code:
+            return code
+    return ""
+
+
+def merge_notes(notes, translated):
+    """The notes with the translated ones in their place, where a translation exists."""
+    for name, versions in (translated or {}).items():
+        if isinstance(versions, dict) and isinstance(notes.get(name, {}), dict):
+            for version, text in versions.items():
+                if isinstance(text, str) and text:
+                    notes.setdefault(name, {})[version] = text
+    return notes
 
 
 def system_info():
@@ -1295,9 +1326,19 @@ def fetch_notes():
     try:
         with urllib.request.urlopen(server + "/choutes-notes.json", timeout=10) as answer:
             data = json.loads(answer.read(512 * 1024).decode("utf-8"))
-        return data if isinstance(data, dict) else {}
+        data = data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
+    # The notes in the language of the desktop (choutes-notes-ms.json, ...), where they exist.
+    lang = notes_language()
+    if lang and re.fullmatch(r"[a-z]{2,3}", lang):
+        try:
+            with urllib.request.urlopen(f"{server}/choutes-notes-{lang}.json", timeout=10) as answer:
+                translated = json.loads(answer.read(512 * 1024).decode("utf-8"))
+            merge_notes(data, translated if isinstance(translated, dict) else {})
+        except (OSError, ValueError):
+            pass
+    return data
 
 
 def enrich(updates, info, notes):
@@ -1361,6 +1402,10 @@ SAMPLE_WHATSNEW_NOTES = {"choutes-store": {"5.5.12-1": "The WinBoat link in Soft
                          "choutes-settings": {"0.19.0-33": "Copying, moving or deleting files in Dolphin shows its progress in a new ChoutesOS window."},
                          "choutes-plasma-theme": {"0.19.4-2": "The Applications folder has its own purple folder icon that follows the accent colour."},
                          "choutes-release": {"2026.12.22-1": "ChoutesOS 2026.12.22."}}
+# The same notes as choutes-notes-ms.json gives them (the selftest in Malay).
+SAMPLE_WHATSNEW_NOTES_MS = {"choutes-store": {"5.5.12-1": "Pautan WinBoat dalam Software membuka halaman GitHub terkininya."},
+                            "choutes-settings": {"0.19.0-33": "Menyalin, memindah atau memadam fail dalam Dolphin menunjukkan kemajuannya dalam tetingkap ChoutesOS baharu."},
+                            "choutes-plasma-theme": {"0.19.4-2": "Folder Applications mempunyai ikon folder ungu sendiri yang mengikut warna aksen."}}
 
 
 def whats_new(result=None, notes=None, running=None):
@@ -1381,7 +1426,7 @@ def whats_new(result=None, notes=None, running=None):
     when = int(result.get("time") or 0)
     out = {"state": "failed" if result.get("state") == "failed" else "ok",
            "time": when, "log": WHATS_NEW_LOG,
-           "date": datetime.datetime.fromtimestamp(when).strftime("%-d %B %Y, %H:%M") if when else "",
+           "date": local_months(datetime.datetime.fromtimestamp(when).strftime("%-d %B %Y, %H:%M")) if when else "",
            "text": result.get("text") or "", "detail": "", "release": None, "kernel": None,
            "highlights": [], "changes": [], "groups": [], "updated": 0, "added": 0, "removed": 0}
     detail = (result.get("detail") or "").strip().splitlines()
@@ -1409,13 +1454,13 @@ def whats_new(result=None, notes=None, running=None):
                 if RELEASE_VERSION.match(plain_version(c["new"])) and plain_version(c.get("old") or "") != plain_version(c["new"]):
                     out["release"] = {"old": plain_version(c.get("old") or ""), "new": plain_version(c["new"])}
                 continue
-            out["highlights"].append({"name": c["name"], "title": title, "glyph": glyph,
+            out["highlights"].append({"name": c["name"], "title": tr(title), "glyph": glyph,
                                       "version": shown_version(c["new"]),
-                                      "text": text or ("Updated to a new version." if c.get("old") else "Added to this computer.")})
+                                      "text": text or tr("Updated to a new version." if c.get("old") else "Added to this computer.")})
             continue
         label, _glyph = categorize(c["name"], "")
         groups[label] = groups.get(label, 0) + 1
-    out["groups"] = [f"{label} ({count})" for label, count in sorted(groups.items(), key=lambda kv: -kv[1])][:6]
+    out["groups"] = [f"{tr(label)} ({count})" for label, count in sorted(groups.items(), key=lambda kv: -kv[1])][:6]
 
     # The kernel: the version of the kernel that this computer runs by default (the Choutes Kernel first).
     def kernels(text):
@@ -3219,7 +3264,7 @@ def health_updates():
     open_updates = {"id": "updates", "label": "Open Updates", "confirm": ""}
     until = paused_until(state)
     if until:
-        day = time.strftime("%d %B", time.localtime(until)).lstrip("0")
+        day = local_months(time.strftime("%d %B", time.localtime(until))).lstrip("0")
         return _hc("updates", "Updates", "info", f"Updates are paused until {day}. Then they come back by themselves.",
                    "download", open_updates)
     if last and since > 30 * DAY:
@@ -4137,7 +4182,7 @@ def aur_info(name):
             "homepage": r.get("URL") or "", "maintainer": r.get("Maintainer") or "",
             "license": ", ".join(licenses) if isinstance(licenses, list) else str(licenses),
             "votes": votes, "outOfDate": bool(r.get("OutOfDate")),
-            "updated": time.strftime("%d %B %Y", time.localtime(updated)) if updated else "",
+            "updated": local_months(time.strftime("%d %B %Y", time.localtime(updated))) if updated else "",
             "trusted": aur_trusted(name, votes, age_days, r.get("Maintainer"))}
 
 
@@ -4526,15 +4571,19 @@ class Store:
 
 
 def sample_icon(name):
-    """The icon of the icon theme when one is installed, so the pictures of the check look real."""
-    found = [d + name + ".svg" for d in ("/usr/share/icons/Papirus/64x64/apps/", "/usr/share/icons/hicolor/scalable/apps/")
-             if os.path.isfile(d + name + ".svg")]
+    """The app's own (official) icon when it is installed, as Software shows it from the catalogue."""
+    found = [d + name + ext for d, ext in (("/usr/share/icons/hicolor/scalable/apps/", ".svg"),
+                                           ("/usr/share/icons/hicolor/256x256/apps/", ".png"),
+                                           ("/usr/share/icons/hicolor/128x128/apps/", ".png"),
+                                           ("/usr/share/icons/Papirus/64x64/apps/", ".svg"))
+             if os.path.isfile(d + name + ext)]
     return "file://" + found[0] if found else ""
 
 
 def sample_catalog():
     """Applications for the package check (--selftest), without network or catalogues."""
-    shot = "file:///usr/share/choutes/setup-background.jpg"
+    # No screenshot offline: the banner shows what it shows when a Flathub picture cannot load.
+    shot = "file:///usr/share/choutes/no-screenshot-offline.png"
     icon = sample_icon
     names = {"com.spotify.Client": "spotify", "com.obsproject.Studio": "com.obsproject.Studio",
              "com.heroicgameslauncher.hgl": "heroic", "net.lutris.Lutris": "lutris", "org.gimp.GIMP": "gimp",
@@ -4543,7 +4592,7 @@ def sample_catalog():
              "io.github.example.PineconeMC": "minecraft", "rocks.zapfast.ZapFast": "whatsapp"}
 
     def app(app_id, name, summary, cats, origin="flathub", package="", verified=True):
-        return {"id": app_id, "origin": origin, "name": name, "summary": summary,
+        return {"id": app_id, "origin": origin, "name": name, "summary": tr(summary),
                 "description": f"{name} for ChoutesOS.\n\n• Fast and modern\n• Works with the ChoutesOS themes",
                 "icon": icon(names.get(app_id or name, "")), "screenshots": [shot], "categories": cats, "keywords": "", "developer": "Example",
                 "license": "GPL-3.0-or-later", "homepage": "https://choutes.com", "version": "1.0",
@@ -5537,7 +5586,7 @@ def main():
             state = cleaner_state()
             parts = []
             if state.get("last_weekly"):
-                parts.append("Last weekly cleaning: " + time.strftime("%d %B %Y", time.localtime(state["last_weekly"])).lstrip("0"))
+                parts.append("Last weekly cleaning: " + local_months(time.strftime("%d %B %Y", time.localtime(state["last_weekly"]))).lstrip("0"))
             if state.get("total_freed"):
                 parts.append("freed so far: " + size_text(int(state["total_freed"])))
             return json.dumps({"text": "; ".join(parts) + ("." if parts else "")})
@@ -6103,7 +6152,7 @@ def main():
             checked = state.get("checked_at", 0)
             release = release_update(pending)
             return json.dumps({"count": len(pending), "choutes": sum(1 for u in pending if u["repo"] == "choutes"),
-                               "checked": time.strftime("%d %B %Y", time.localtime(checked)) if checked else "",
+                               "checked": local_months(time.strftime("%d %B %Y", time.localtime(checked))) if checked else "",
                                "release": plain_version(release["new"]) if release else ""})
 
         # Welcome: performance mode and look --------------------------------------------------
@@ -6717,7 +6766,7 @@ def main():
             hold = plasma_hold()
             if not hold:
                 return ""
-            day = time.strftime("%d %B %Y", time.localtime(hold.get("until", 0))).lstrip("0")
+            day = local_months(time.strftime("%d %B %Y", time.localtime(hold.get("until", 0)))).lstrip("0")
             return json.dumps({"version": hold.get("available", ""), "until": day,
                                "waiting": int(hold.get("waiting", 0))})
 
@@ -8387,7 +8436,7 @@ def main():
                     {"number": 14, "date": "2026-11-20 18:02:10", "description": "Before installing games", "kind": "single", "pre": 0, "user": True, "cleanup": "number"}],
                     "armed": 0}))
             if name == "whatsnew":
-                backend._whatsNew = json.dumps(whats_new(SAMPLE_WHATSNEW_RESULT, SAMPLE_WHATSNEW_NOTES, "7.3.8-2-choutes"))
+                backend._whatsNew = json.dumps(whats_new(SAMPLE_WHATSNEW_RESULT, merge_notes(json.loads(json.dumps(SAMPLE_WHATSNEW_NOTES)), SAMPLE_WHATSNEW_NOTES_MS if notes_language() == "ms" else {}), "7.3.8-2-choutes"))
             if name == "store":
                 # Secure Boot, step 2 of 3: the restart, and the guide with the password for MokManager.
                 backend._sbSample = {"uefi": "yes", "secureboot": "off", "prepared": "yes", "key": "pending",
