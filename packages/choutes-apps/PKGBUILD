@@ -3,11 +3,11 @@
 #   choutes-store           Software: applications, games, and the updates of the system
 #   choutes-driver-manager  Driver Manager: graphics, Wi-Fi, printer, and processor drivers
 #   choutes-cleaner         ChoutesOS Cleaner: frees space, also by itself once a week
-#   choutes-welcome         Welcome to ChoutesOS: the first steps, with links to the others
 #   choutes-app-base        the program, the shared window parts, and the helpers they use
 pkgbase=choutes-apps
-# About is part of Settings since 5.0 (Settings > About); Welcome replaces the old package.
-pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner' 'choutes-welcome')
+# About is part of Settings since 5.0 (Settings > About). Welcome is gone since 5.5.19-8: choutes-app-base
+# replaces its package, so an update removes it from every computer.
+pkgname=('choutes-app-base' 'choutes-store' 'choutes-driver-manager' 'choutes-cleaner')
 pkgver=5.5.19
 pkgrel=8
 arch=('any')
@@ -15,7 +15,6 @@ url='https://choutes.com'
 license=('GPL-3.0-or-later')
 source=('choutes-apps'
         'choutes-launcher'
-        'Main.qml'
         'ChoutesButton.qml'
         'ChoutesCheck.qml'
         'ChoutesBadge.qml'
@@ -26,14 +25,13 @@ source=('choutes-apps'
         'ChoutesSwitch.qml'
         'store-winboat.svg'
         'store-easyssh.svg'
-        'choutes-welcome.desktop'
         'choutes-store.desktop'
         'choutes-store.svg'
         'choutes-windows-apps.svg'
         'choutes-whats-new.svg'
         'choutes-setup.svg'
         'choutes-drivers.svg'
-        'choutes-welcome-autostart.desktop'
+        'choutes-store-login.desktop'
         'choutes-driver-install'
         'choutes-system-update'
         'org.choutes.tools.policy'
@@ -46,7 +44,6 @@ source=('choutes-apps'
         'choutes-system-reset'
         'choutes-reset-cleanup.service'
         'choutes-cleaner.svg'
-        'choutes-welcome.svg'
         'choutes-cleaner-autostart.desktop'
         'choutes-cleaner-helper'
         'choutes-cleaner.service'
@@ -74,7 +71,6 @@ source=('choutes-apps'
         'choutes-task-manager'
         'choutes-task-manager.desktop'
         'choutes-kernel'
-        'choutes-autologin'
         'choutes-restore-points'
         'choutes-restore-points-change'
         'choutes-restore-points-auto'
@@ -116,9 +112,8 @@ source=('choutes-apps'
         'ChoutesWindowChrome.qml'
         'choutes-apps-ms.json'
         'software_backend.py')
-sha256sums=('c6ff5c09afa56e3bbe402b9996a259d93e131aff77b7d7b5cf8ce457f698daef'
-            '45abde0f5d0ec621296c464d64f4475e70bce4c934b418e054af7f751fe05ffe'
-            '56153f55a587d0fc9ce4de9a8668fd27a4f3c8a020a5772168ec0b1eb21f3437'
+sha256sums=('136d0e4a02154ecba80449fe16395b58338a91ac06e8f8d9b853cea95f884918'
+            '80071d63dd1185deebc5f82fe3e08de70583f31d8bb9fd6d3eb6968f94fe1f2e'
             '9ec8a43073408e3d0ca2b9dc41230f242a08e74f6d2b68a14d6858844c0ebaf1'
             '41022f7cf9d0fa6c1e51f888509b36c63b254e7d7108a98893f17ef5e6ae183a'
             'f3c3103c14bfc13e02b6a5c121b2b92aa768741e68b3b9a2838cc710ec2856c3'
@@ -129,14 +124,13 @@ sha256sums=('c6ff5c09afa56e3bbe402b9996a259d93e131aff77b7d7b5cf8ce457f698daef'
             '4dac1c3ae67dbd88cd86d4c2a06cf7bdbfd24ab745825fa754f090c4850c2ba7'
             '439466697a4bf7aeec6fd64e6f85f3afa1f83ce488cbec2d7fe7cf7100269435'
             '128d4288072a86f003679224ed5c863a5d85280960b1dd6c2335a981d14e6a35'
-            '8395a34ca935263cbf9d3ed8cbe73ba3eafbbb81763c3a4c84cce4b585378d90'
             'bbe287fb4ee7d279eecd82a754ff46935b20ef8a14c4f324100d838cf6fbf458'
             'f64251ce9dd1ec9bc2c21dcafcb8f4fe48f2d78bc8ae771a4677ff28f437be0f'
             '2604c2e73b9fc031cd62b14ae5670fbf74db2fc982df9020bdcba8748e6ec5a5'
             'bbe143bc9cc5c04b9ec9593bd1231d6d0ea89c61403c2c348850d2d096bb1b47'
             '933c5395ece4ffd8478344499d3562aedbf53c6d1732e85fb23c33927c1cf49f'
             '5090249804d20723f48005b9cdce55b348857a18e4903ee6754098e939e42daa'
-            '18ce9d8a275bff3362c41cd68158472228ed4eec9f84edebe476328c4af93f57'
+            '5a85b5e53ddb5c8d80d83c03bdab1bfd8056149b0a88b75c08d25d85c5b5e49d'
             '87119c1dbb7ad77c444f398a1802303d45f3a3d17790b4741e487ab0c47ae38d'
             'a2281d1410d801df7b10e2f357aca5e341a80d373c0d37ddf1243c8b4e103d1f'
             '6d8e0ebbfa850894e6bc12c61f220e838916372f6326babd9406974d6399a2f7'
@@ -149,7 +143,6 @@ sha256sums=('c6ff5c09afa56e3bbe402b9996a259d93e131aff77b7d7b5cf8ce457f698daef'
             'ba9a727b3bba02fa8d7cfc9997605d7f8b8681cda7f9f1abef8d3b8f76d7cdc0'
             'f5e8daa6c7828cc3c44b87ed62860a3959b9bbd020ca08d1ff884a3a2d650c9d'
             '6687dd3c5295da21ae69ed0beea4ef03dff63338e4cdeb60d0a9dff0532ff97b'
-            '23b58444877955b73a57d2bcce5788771e61e561c0754ca035e45cef547ad379'
             '1b4c2e436c07bfc3cf3fb98b7f05117f84985c26363226aa6e5782b733ff1b2b'
             '33e3e6f7cd7ddf2b50c3e4b8351e2569d9abe834df62f6a3327c16a42967643b'
             '784292e21c98b3292ef11983110ebb15c9a85458a226d5b339af5eb6e69f980c'
@@ -160,7 +153,7 @@ sha256sums=('c6ff5c09afa56e3bbe402b9996a259d93e131aff77b7d7b5cf8ce457f698daef'
             '29ca7df431d86072220215ec031d78281c060f9d215ea8e06acb8544a2359a24'
             'be32e3bfdcf66012a358d69e53dc2e2cc46afc2ee90e7d95934700216dac5a41'
             '41273f9e2e3d52f3a0ce66dc1e53fba5f651a0f07b8b0ab730180eba181b4dd7'
-            '3ebd36e6e2eb1fb574b8f262f945dfb35d4216e9d8f8c61154d98ca3857303d0'
+            '54dd92739423da533e8961a86fe7674ca8dea1ebab086694f0111a584bcdbed7'
             '0217e5ec40ae13c05240664650b02a11a828435b67ac1624f2fa6ca66baedc82'
             '04432f30485501558dd13ee3e6b41fd6a5f19ad8391c278d01354a923231ecf9'
             '6f679a89d7aa2517477f83cbc35b9a77aacb72d06ec98dbe19b00999a22a78bb'
@@ -173,16 +166,15 @@ sha256sums=('c6ff5c09afa56e3bbe402b9996a259d93e131aff77b7d7b5cf8ce457f698daef'
             '4e2d6fc2384bb395bf9838e3afc36a699e5b597d2059ea45eab379f0822b2066'
             '7c12947611290f3e88d66bedbd91c49b3642d7ddde940921d8c05d0ededf899a'
             '16b5fad9ba0471a537914fa32a9bc1a0abaae353c2ea3883c35a017925a2add7'
-            'cf2df1dea80fb6491bff10f346268b41bccc41c1fa66c3b46739316aa58065a2'
+            '3ceda4372663a6225b2ec0a0eaf3d81c3369813b28352904a8e8fbb8c8557422'
             '7395e3322bee56d6005517ec87d779caf9d1189887b23dbd3cf516382874be7f'
             '3aaeec2337a7c53137b1773f09e4d565fb1d06b139f6794ba036b3432490a769'
             '5eec46e93a921a9cfb87f4b415d29c3eeab35941e29a3c389d41e2f53e0fe587'
-            '04ce15a3510726e3adcddcfcd06609b2c299c30fe37303a9a2befa241c9d0b1b'
             'a2f31d6e9856d9f015c24f6b398d99ea9a348e487897060eeb3f2490b3af83e6'
             'b8ec166b091616888e4b7f9e16271a5275d17a2f018b5cf7afa95dc4a169c5be'
             'c4785f7f234a19935530c472c2cea38374bd88d6ecc85bfae56840b87b8e2a0f'
-            '4bf798abd68f1636193040a02651765d34cb88a38e0142ec98af0d1513acf8e4'
-            'c61465a87508f63f4e23b7ffac7244e3fb954b50b70b7421bc27a06063abd03d'
+            'b8cb43e006e775a92cb6141862265d7dce63cc60a19161279cf63f2ef1f1b728'
+            '70d5a2b2cacf5b1f50a46f7d746b4ef1463917b8a765fbdd7d1a6a4c70ad61ad'
             '0506e52e52615c497399a5c9a1e083e20eb92ea76a0a7d28d6c7447f92be24fc'
             '383c86ec944e7784ebcb8facc118d7f1fbd576d8e8dcc50c8e1af156ae371b8d'
             'fe16d00730592da02e0fc3f1fe167f51d00074fe0f019aba1d5e517e390caf64'
@@ -207,7 +199,7 @@ sha256sums=('c6ff5c09afa56e3bbe402b9996a259d93e131aff77b7d7b5cf8ce457f698daef'
             '0a55fdac165cafba85eb6611be3c2aebeb0eb4f5f9fe976caaa1ceb39f749717'
             'e2c399e183d15b8914ea621100562087e714c9bb0909d26b9d5d55fc4eae184c'
             '2cb25ce8488576da01bdba1a3244c465c361086846fdc3acec765153736b4c81'
-            '676cecb9e1e18457721d8e42fd489771c7a2f84710f79e5cba69580e4599284f'
+            'ddd9523f8249f114addc3c91c472281a064f66b6859fc856e172ba1477e7c200'
             'd901a2db97a6b46795550637da48956b3cf6bca76e6ea13623044f0ca097b680'
             '74ea933539d678847551fc2ddf5b0a4c6a9d6f50d2b6a0a145f71048527b9ab5'
             'fe0bca4725894e41376397b2e4e8ef0e4f794591ec0b58421533ba3a7d12069d'
@@ -217,7 +209,7 @@ sha256sums=('c6ff5c09afa56e3bbe402b9996a259d93e131aff77b7d7b5cf8ce457f698daef'
             '150dcbe962b97c7f205caead4d416782e5570921db3fa14b07ffcd00c1e1b8dd'
             '853fcafb885ca7c474197f9f194c7b83171b9539e36daa17078a2766b5d82ff3'
             'c5dd832f5740d27f34f0553b279fb52509af244cc0b4be9ca770b19f1f40ee25'
-            '298f62403c00bdc1bb08acb1c59140ffe99be324cf44e53dbdcf0142ee345901'
+            '3999a488ef870972b9ec0c9fe06b0cc9292deb330fb9743d53a7d24a2d1a3d20'
             '0811a1e6438a014345c936d6f0d128b374748a8de67c294e943822c585f44ab6')
 
 _share=usr/share/choutes/apps
@@ -266,7 +258,6 @@ package_choutes-app-base() {
   install -Dm755 choutes-restore-points-change "${pkgdir}/usr/lib/choutes/restore-points-change"
   install -Dm755 choutes-restore-points "${pkgdir}/usr/lib/choutes/restore-points"
   install -Dm755 choutes-restore-points-auto "${pkgdir}/usr/lib/choutes/restore-points-auto"
-  install -Dm755 choutes-autologin "${pkgdir}/usr/lib/choutes/autologin"
   install -Dm755 choutes-kernel "${pkgdir}/usr/lib/choutes/kernel"
   install -Dm644 choutes-task-manager.desktop "${pkgdir}/usr/share/applications/choutes-task-manager.desktop"
   install -Dm755 choutes-task-manager "${pkgdir}/usr/lib/choutes/task-manager"
@@ -283,8 +274,10 @@ package_choutes-app-base() {
   install -Dm644 choutes-setup.svg "${pkgdir}/usr/share/choutes/apps/choutes-setup.svg"
   install -Dm644 48-choutes-apps.rules "${pkgdir}/usr/share/polkit-1/rules.d/48-choutes-apps.rules"
   # Earlier name of this package; computers that have it get this one instead.
-  conflicts=('choutesos-app-base')
-  replaces=('choutesos-app-base')
+  # Welcome (and its earlier names) is gone since 5.5.19-8: an update removes it (pacman -Syu
+  # honours replaces), and it can no longer be installed next to this version.
+  conflicts=('choutesos-app-base' 'choutes-welcome' 'choutesos-welcome' 'choutesos-about')
+  replaces=('choutesos-app-base' 'choutes-welcome' 'choutesos-welcome' 'choutesos-about')
   pkgdesc='Shared parts of the ChoutesOS applications: the program, window parts, and system helpers'
   depends=('choutes-branding>=5.2.0-2'
            'choutes-task-manager'
@@ -306,8 +299,6 @@ package_choutes-app-base() {
            'zram-generator'
            'winetricks')
   install -Dm755 choutes-apps "${pkgdir}/usr/lib/choutes/apps/choutes-apps"
-  # Older launchers and autostart entries start "choutes-welcome ..." with options; it keeps working.
-  install -Dm755 choutes-launcher "${pkgdir}/usr/bin/choutes-welcome"
   local qml
   for qml in ChoutesFrame.qml ChoutesNavPane.qml ChoutesWindowChrome.qml ChoutesSheen.qml ChoutesButton.qml ChoutesCheck.qml ChoutesBadge.qml ChoutesIconTile.qml ChoutesProgress.qml ChoutesGlyph.qml ChoutesRing.qml ChoutesSwitch.qml ChoutesSettingsButton.qml WhatsNew.qml; do
     install -Dm644 "${qml}" "${pkgdir}/${_share}/${qml}"
@@ -388,6 +379,10 @@ package_choutes-store() {
   # After login: one notification with the result of that update.
   install -Dm755 choutes-update-result "${pkgdir}/usr/lib/choutes/update-result"
   install -Dm644 choutes-update-result-autostart.desktop "${pkgdir}/etc/xdg/autostart/choutes-update-result.desktop"
+  # At the first login of every user: Software into the autostart of that user (Settings >
+  # Autostart), which runs it in the background to check for updates. Until 5.5.19-7 the
+  # autostart entry of Welcome did this.
+  install -Dm644 choutes-store-login.desktop "${pkgdir}/etc/xdg/autostart/choutes-store-login.desktop"
   _check_qml_types
 }
 
@@ -431,26 +426,5 @@ package_choutes-cleaner() {
   install -Dm644 choutes-cleaner.service "${pkgdir}/usr/lib/systemd/system/choutes-cleaner.service"
   install -Dm644 choutes-cleaner.timer "${pkgdir}/usr/lib/systemd/system/choutes-cleaner.timer"
   install -Dm644 org.choutes.cleaner.policy "${pkgdir}/usr/share/polkit-1/actions/org.choutes.cleaner.policy"
-  _check_qml_types
-}
-
-package_choutes-welcome() {
-  # Earlier name of this package; computers that have it get this one instead.
-  conflicts=('choutesos-welcome' 'choutesos-about')
-  replaces=('choutesos-welcome' 'choutesos-about')
-  pkgdesc='Welcome to ChoutesOS: the first steps after the installation'
-  # Welcome opens Software, and Settings for updates and the system tools (its pages
-  # system/drivers, system/storage and the others are in 2026.12.26-2).
-  depends=("choutes-app-base=${pkgver}-${pkgrel}" "choutes-store=${pkgver}-${pkgrel}"
-           'choutes-system-settings>=2026.12.26-2')
-  install -Dm644 Main.qml "${pkgdir}/${_share}/Main.qml"
-  install -Dm644 choutes-welcome.desktop "${pkgdir}/usr/share/applications/choutes-welcome.desktop"
-  install -Dm644 choutes-welcome.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/choutes-welcome.svg"
-  install -Dm644 choutes-welcome.svg "${pkgdir}/${_share}/choutes-welcome.svg"
-  # Opens at each login until "Show this window at login" is turned off. At the first login of
-  # every user it also adds Software to the autostart of that user (System Settings >
-  # Autostart), which runs it in the background: it checks for updates of ChoutesOS and the
-  # applications at every start and tells about them with a notification.
-  install -Dm644 choutes-welcome-autostart.desktop "${pkgdir}/etc/xdg/autostart/choutes-welcome.desktop"
   _check_qml_types
 }

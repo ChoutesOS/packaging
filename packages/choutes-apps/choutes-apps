@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The ChoutesOS applications: Welcome, Software, Drivers, and Cleaner.
+"""The ChoutesOS applications: Software, What's New and ChoutesOS Setup.
 
 One program (/usr/lib/choutes/apps/choutes-apps, package choutes-app-base) runs each of
-them; every application is a package of its own with its window, launcher, and menu entry:
-  choutes-welcome                         Welcome to ChoutesOS (package choutes-welcome)
-  choutes-welcome --page NAME             the Welcome window on a page (welcome, drivers, ...)
-  choutes-welcome --autostart             at login: the Welcome window while "Show at login" is on
+them; every application is a package of its own with its window, launcher, and menu entry.
+Welcome is gone since 5.5.19-8, with its old launcher name and options.
+  choutes-store --autostart               at login: Software in the background for this user, once
   choutes-store                           Software (package choutes-store): applications
                                             from Flathub and the AUR, and the updates of the system
   choutes-store --app update              Software on its Updates page (checks now)
@@ -17,10 +16,9 @@ them; every application is a package of its own with its window, launcher, and m
                                             the system packages and the AUR once a week; a
                                             notification tells about waiting updates and about a new
                                             version of ChoutesOS, with "Update Now"
-  choutes-driver-manager                  Drivers (package choutes-driver-manager)
   choutes-apps --selftest DIR               draw every window to DIR without a display and fail on
                                             any QML warning (used when the packages are checked)
-The program also takes the options of the launchers directly (--app store, --app drivers, ...).
+The program also takes the options of the launcher directly (--app store, --app whatsnew, ...).
 """
 import argparse
 import configparser
@@ -40,10 +38,9 @@ SHARE = Path(os.environ.get("CHOUTES_APPS_DATA", os.environ.get("CHOUTES_WELCOME
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "choutes-welcomerc"
 STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state"))) / "choutes"
 CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "choutes-updates"
-# The steps of Welcome; the older page names still open the step that has replaced them.
-PAGES = ["welcome", "performance", "look", "system", "apps", "done"]
-PAGE_ALIASES = {"drivers": "system", "updates": "system", "gaming": "performance", "help": "done"}
-APPS_QML = {"welcome": "Main.qml", "store": "org/choutes/software/Software.qml",
+# The pages that Software opens on (--page).
+STORE_PAGES = ["updates", "installed", "appimages"]
+APPS_QML = {"store": "org/choutes/software/Software.qml",
             "whatsnew": "WhatsNew.qml", "setup": "Setup.qml"}
 # Drivers, Cleaner, Reset, Restore Points and Windows App Support are pages of Settings since
 # 2026.12.26 (SETTINGS_PAGES); their helpers below stay, Settings uses them. Game Center and System Health are gone since
@@ -80,7 +77,6 @@ SYSTEM_REPOS = ("choutes", "arch")
 # boot splash. No package is installed at once any more (Settings reads this list too).
 APP_ONLY_PACKAGES = frozenset()
 RESET_HELPER = "/usr/lib/choutes/system-reset"       # Reset System (choutes-app-base)
-AUTOLOGIN_HELPER = "/usr/lib/choutes/autologin"      # automatic login (no password, polkit)
 RESTORE_HELPER = "/usr/lib/choutes/restore-points"   # Restore Points: list and create (no password)
 RESTORE_CHANGE = "/usr/lib/choutes/restore-points-change"   # restore and delete (password)
 ACCENT_FOLDERS = "/usr/lib/choutes/accent-folders"   # folders in the accent colour (choutes-plasma-theme)
@@ -335,14 +331,8 @@ def format_time(stamp):
     moment = time.localtime(stamp)
     if clock_12h():
         hour = time.strftime("%I", moment).lstrip("0") or "12"
-        return time.strftime(f"%d %B %Y, {hour}:%M ", moment) + ("AM" if moment.tm_hour < 12 else "PM")
-    return time.strftime("%d %B %Y, %H:%M", moment)
-
-
-def show_at_login():
-    config = configparser.ConfigParser()
-    config.read(CONFIG)
-    return config.getboolean("General", "ShowAtLogin", fallback=True)
+        return local_months(time.strftime(f"%d %B %Y, {hour}:%M ", moment) + ("AM" if moment.tm_hour < 12 else "PM"))
+    return local_months(time.strftime("%d %B %Y, %H:%M", moment))
 
 
 # Pack 283: the look of every ChoutesOS application (Settings of each application):
@@ -481,10 +471,6 @@ def app_version():
 
 def app_settings(app):
     """The options of one application for its Settings (pack 283)."""
-    if app == "welcome":
-        return [{"key": "show_at_login", "title": "Show Welcome when I log in",
-                 "text": "Welcome opens after every login until you turn this off. It is always in the menu.",
-                 "value": show_at_login()}]
     if app == "cleaner":
         state = cleaner_state()
         auto = state.get("auto", True) is not False
@@ -1150,7 +1136,7 @@ def install_translation(app):
 
     class Words(QTranslator):
         def translate(self, context, source, disambiguation=None, n=-1):
-            return TRANSLATION.get(source) or ""
+            return TRANSLATION.get(source) or source   # an empty answer would blank the text
 
         def isEmpty(self):
             return not TRANSLATION
@@ -1167,6 +1153,37 @@ def install_translation(app):
 def tr(text):
     """A word of the Python side in the language of the desktop."""
     return TRANSLATION.get(text, text)
+
+
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December")
+
+
+def local_months(text):
+    """A date written with strftime (%B, English month names) in the language of the desktop."""
+    if not TRANSLATION:
+        return text
+    return re.sub(r"\b(" + "|".join(MONTHS) + r")\b", lambda m: tr(m.group(1)), text)
+
+
+def notes_language():
+    """The language of the translated notes (choutes-notes-ms.json), or "" for English."""
+    for code in ui_languages():
+        if code.startswith("en"):
+            return ""
+        if "_" not in code:
+            return code
+    return ""
+
+
+def merge_notes(notes, translated):
+    """The notes with the translated ones in their place, where a translation exists."""
+    for name, versions in (translated or {}).items():
+        if isinstance(versions, dict) and isinstance(notes.get(name, {}), dict):
+            for version, text in versions.items():
+                if isinstance(text, str) and text:
+                    notes.setdefault(name, {})[version] = text
+    return notes
 
 
 def system_info():
@@ -1341,9 +1358,19 @@ def fetch_notes():
     try:
         with urllib.request.urlopen(server + "/choutes-notes.json", timeout=10) as answer:
             data = json.loads(answer.read(512 * 1024).decode("utf-8"))
-        return data if isinstance(data, dict) else {}
+        data = data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
+    # The notes in the language of the desktop (choutes-notes-ms.json, ...), where they exist.
+    lang = notes_language()
+    if lang and re.fullmatch(r"[a-z]{2,3}", lang):
+        try:
+            with urllib.request.urlopen(f"{server}/choutes-notes-{lang}.json", timeout=10) as answer:
+                translated = json.loads(answer.read(512 * 1024).decode("utf-8"))
+            merge_notes(data, translated if isinstance(translated, dict) else {})
+        except (OSError, ValueError):
+            pass
+    return data
 
 
 def enrich(updates, info, notes):
@@ -1382,7 +1409,7 @@ WHATS_NEW_LOG = "/var/log/choutes-offline-update.log"
 FRIENDLY = {
     "choutes-release": ("ChoutesOS", "rocket"), "choutes-store": ("Software", "store"),
     "choutes-driver-manager": ("Drivers", "chip"), "choutes-cleaner": ("Cleaner", "broom"),
-    "choutes-welcome": ("Welcome", "home"), "choutes-app-base": ("ChoutesOS apps", "apps"),
+    "choutes-app-base": ("ChoutesOS apps", "apps"),
     "choutes-settings": ("System settings", "settings"), "choutes-plasma-theme": ("Desktop look", "image"),
     "choutes-branding": ("Logo and boot screen", "sparkles"), "choutes-wallpapers": ("Wallpapers", "image"),
     "choutes-keyring": ("Signing key", "shield"), "choutes-calamares-config": ("Installer", "download"),
@@ -1407,6 +1434,10 @@ SAMPLE_WHATSNEW_NOTES = {"choutes-store": {"5.5.12-1": "The WinBoat link in Soft
                          "choutes-settings": {"0.19.0-33": "Copying, moving or deleting files in Dolphin shows its progress in a new ChoutesOS window."},
                          "choutes-plasma-theme": {"0.19.4-2": "The Applications folder has its own purple folder icon that follows the accent colour."},
                          "choutes-release": {"2026.12.22-1": "ChoutesOS 2026.12.22."}}
+# The same notes as choutes-notes-ms.json gives them (the selftest in Malay).
+SAMPLE_WHATSNEW_NOTES_MS = {"choutes-store": {"5.5.12-1": "Pautan WinBoat dalam Software membuka halaman GitHub terkininya."},
+                            "choutes-settings": {"0.19.0-33": "Menyalin, memindah atau memadam fail dalam Dolphin menunjukkan kemajuannya dalam tetingkap ChoutesOS baharu."},
+                            "choutes-plasma-theme": {"0.19.4-2": "Folder Applications mempunyai ikon folder ungu sendiri yang mengikut warna aksen."}}
 
 
 def whats_new(result=None, notes=None, running=None):
@@ -1427,7 +1458,7 @@ def whats_new(result=None, notes=None, running=None):
     when = int(result.get("time") or 0)
     out = {"state": "failed" if result.get("state") == "failed" else "ok",
            "time": when, "log": WHATS_NEW_LOG,
-           "date": datetime.datetime.fromtimestamp(when).strftime("%-d %B %Y, %H:%M") if when else "",
+           "date": local_months(datetime.datetime.fromtimestamp(when).strftime("%-d %B %Y, %H:%M")) if when else "",
            "text": result.get("text") or "", "detail": "", "release": None, "kernel": None,
            "highlights": [], "changes": [], "groups": [], "updated": 0, "added": 0, "removed": 0}
     detail = (result.get("detail") or "").strip().splitlines()
@@ -1455,13 +1486,13 @@ def whats_new(result=None, notes=None, running=None):
                 if RELEASE_VERSION.match(plain_version(c["new"])) and plain_version(c.get("old") or "") != plain_version(c["new"]):
                     out["release"] = {"old": plain_version(c.get("old") or ""), "new": plain_version(c["new"])}
                 continue
-            out["highlights"].append({"name": c["name"], "title": title, "glyph": glyph,
+            out["highlights"].append({"name": c["name"], "title": tr(title), "glyph": glyph,
                                       "version": shown_version(c["new"]),
-                                      "text": text or ("Updated to a new version." if c.get("old") else "Added to this computer.")})
+                                      "text": text or tr("Updated to a new version." if c.get("old") else "Added to this computer.")})
             continue
         label, _glyph = categorize(c["name"], "")
         groups[label] = groups.get(label, 0) + 1
-    out["groups"] = [f"{label} ({count})" for label, count in sorted(groups.items(), key=lambda kv: -kv[1])][:6]
+    out["groups"] = [f"{tr(label)} ({count})" for label, count in sorted(groups.items(), key=lambda kv: -kv[1])][:6]
 
     # The kernel: the version of the kernel that this computer runs by default (the Choutes Kernel first).
     def kernels(text):
@@ -3263,7 +3294,7 @@ def health_updates():
     open_updates = {"id": "updates", "label": "Open Updates", "confirm": ""}
     until = paused_until(state)
     if until:
-        day = time.strftime("%d %B", time.localtime(until)).lstrip("0")
+        day = local_months(time.strftime("%d %B", time.localtime(until))).lstrip("0")
         return _hc("updates", "Updates", "info", f"Updates are paused until {day}. Then they come back by themselves.",
                    "download", open_updates)
     if last and since > 30 * DAY:
@@ -3533,34 +3564,6 @@ def health_report(info):
     return "\n".join(lines)
 
 
-def autologin_user():
-    """The user that SDDM signs in by itself, or an empty string."""
-    user = ""
-    files = [Path("/etc/sddm.conf")] + sorted(Path("/etc/sddm.conf.d").glob("*.conf"))
-    for path in files:
-        try:
-            text = path.read_text(errors="replace")
-        except OSError:
-            continue
-        section = ""
-        for line in text.splitlines():
-            line = line.strip()
-            if line.startswith("["):
-                section = line
-            elif section == "[Autologin]" and line.startswith("User="):
-                user = line.split("=", 1)[1].strip()
-    return user
-
-
-WINE_PREFIX = Path(os.environ.get("WINEPREFIX", str(Path.home() / ".wine")))
-WINE_MENU = Path.home() / ".local/share/applications/wine"
-WINDOWS_APPS = "/usr/lib/choutes/windows-apps"
-# Flatpak games that tell Discord what is played (Rich Presence), through the socket of Discord only.
-DISCORD_FLATPAKS = ["org.vinegarhq.Sober", "org.prismlauncher.PrismLauncher",
-                    "com.heroicgameslauncher.hgl", "net.lutris.Lutris", "com.usebottles.bottles"]
-DISCORD_CHOICE = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "choutes-discord-status"
-
-
 def windows_info():
     """Windows App Support: Wine, the Windows environment, and the Windows programs installed in it."""
     wine = shutil.which("wine")
@@ -3732,6 +3735,34 @@ def _plain(elem):
     return elem.text.strip() if elem is not None and elem.text else ""
 
 
+_CATALOG_LANGS = None
+
+
+def _catalog_langs():
+    """The languages of the desktop as AppStream writes them (ms, pt_BR, ...), English last."""
+    global _CATALOG_LANGS
+    if _CATALOG_LANGS is None:
+        _CATALOG_LANGS = [c for c in ui_languages() if not c.startswith("en")]
+    return _CATALOG_LANGS
+
+
+def _in_language(elems):
+    """Of the same element in several languages, the one in the language of the desktop,
+    otherwise the one without a language (English)."""
+    plain, by_lang = None, {}
+    for e in elems:
+        lang = e.get(XML_LANG)
+        if lang is None:
+            if plain is None:
+                plain = e
+        else:
+            by_lang.setdefault(lang.replace("-", "_"), e)
+    for code in _catalog_langs():
+        if code in by_lang:
+            return by_lang[code]
+    return plain
+
+
 def _component(comp, origin, icon_root):
     """One application of an AppStream catalogue, as Software uses it."""
     kind = comp.get("type", "")
@@ -3740,27 +3771,31 @@ def _component(comp, origin, icon_root):
     app_id = _plain(comp.find("id"))
     if app_id.endswith(".desktop"):
         app_id = app_id[:-8]
-    name = summary = ""
-    for e in comp.findall("name"):
-        if e.get(XML_LANG) is None:
-            name = _plain(e)
-    for e in comp.findall("summary"):
-        if e.get(XML_LANG) is None:
-            summary = _plain(e)
+    # Name, summary and description in the language of the desktop when the catalogue has it (5.5.19-8).
+    names = comp.findall("name")
+    name = _plain(_in_language(names)) or _plain(_in_language([e for e in names if e.get(XML_LANG) is None]))
+    summary = _plain(_in_language(comp.findall("summary")))
     if not app_id or not name:
         return None
     lines = []
-    for desc in comp.findall("description"):
-        if desc.get(XML_LANG) is not None:
-            continue
-        for part in desc:
-            if part.get(XML_LANG) is not None:
-                continue
+    desc = _in_language(comp.findall("description"))
+    if desc is not None:
+        # A catalogue keeps a description per language; a metainfo file may mark its paragraphs.
+        parts = [part for part in desc if part.tag in ("p", "ul", "ol")]
+        chosen = []
+        for part in parts:
+            lang = part.get(XML_LANG)
+            if lang is None or lang.replace("-", "_") in _catalog_langs()[:1]:
+                chosen.append(part)
+        marked = [part for part in chosen if part.get(XML_LANG) is not None]
+        if marked:
+            chosen = marked
+        for part in chosen:
             if part.tag == "p":
                 lines.append(_text(part))
-            elif part.tag in ("ul", "ol"):
-                lines.append("\n".join("• " + _text(li) for li in part if li.get(XML_LANG) is None))
-        break
+            else:
+                items = [li for li in part if li.get(XML_LANG) is None] or list(part)
+                lines.append("\n".join("• " + _text(li) for li in items))
     icon = ""
     for e in comp.findall("icon"):
         kind_icon, value = e.get("type", ""), (e.text or "").strip()
@@ -3864,11 +3899,12 @@ def catalog_files():
 def load_catalog():
     """Every application of the catalogues; cached until a catalogue changes."""
     files = catalog_files()
-    signature = [[str(p), p.stat().st_mtime] for p, _o, _i in files]
+    # The language is part of the signature: another desktop language reads the catalogues again.
+    signature = [[str(p), p.stat().st_mtime] for p, _o, _i in files] + [_catalog_langs()[:1]]
     cache = STORE_CACHE / "catalog.json"
     try:
         data = json.loads(cache.read_text())
-        if data.get("signature") == signature and data.get("version") == 1:
+        if data.get("signature") == signature and data.get("version") == 2:
             return data["apps"]
     except (OSError, ValueError, KeyError):
         pass
@@ -3878,7 +3914,7 @@ def load_catalog():
     try:
         STORE_CACHE.mkdir(parents=True, exist_ok=True)
         tmp = cache.with_suffix(".new")
-        tmp.write_text(json.dumps({"version": 1, "signature": signature, "apps": apps_found}))
+        tmp.write_text(json.dumps({"version": 2, "signature": signature, "apps": apps_found}))
         tmp.replace(cache)
     except OSError:
         pass
@@ -4176,7 +4212,7 @@ def aur_info(name):
             "homepage": r.get("URL") or "", "maintainer": r.get("Maintainer") or "",
             "license": ", ".join(licenses) if isinstance(licenses, list) else str(licenses),
             "votes": votes, "outOfDate": bool(r.get("OutOfDate")),
-            "updated": time.strftime("%d %B %Y", time.localtime(updated)) if updated else "",
+            "updated": local_months(time.strftime("%d %B %Y", time.localtime(updated))) if updated else "",
             "trusted": aur_trusted(name, votes, age_days, r.get("Maintainer"))}
 
 
@@ -4565,15 +4601,19 @@ class Store:
 
 
 def sample_icon(name):
-    """The icon of the icon theme when one is installed, so the pictures of the check look real."""
-    found = [d + name + ".svg" for d in ("/usr/share/icons/Papirus/64x64/apps/", "/usr/share/icons/hicolor/scalable/apps/")
-             if os.path.isfile(d + name + ".svg")]
+    """The app's own (official) icon when it is installed, as Software shows it from the catalogue."""
+    found = [d + name + ext for d, ext in (("/usr/share/icons/hicolor/scalable/apps/", ".svg"),
+                                           ("/usr/share/icons/hicolor/256x256/apps/", ".png"),
+                                           ("/usr/share/icons/hicolor/128x128/apps/", ".png"),
+                                           ("/usr/share/icons/Papirus/64x64/apps/", ".svg"))
+             if os.path.isfile(d + name + ext)]
     return "file://" + found[0] if found else ""
 
 
 def sample_catalog():
     """Applications for the package check (--selftest), without network or catalogues."""
-    shot = "file:///usr/share/choutes/setup-background.jpg"
+    # No screenshot offline: the banner shows what it shows when a Flathub picture cannot load.
+    shot = "file:///usr/share/choutes/no-screenshot-offline.png"
     icon = sample_icon
     names = {"com.spotify.Client": "spotify", "com.obsproject.Studio": "com.obsproject.Studio",
              "com.heroicgameslauncher.hgl": "heroic", "net.lutris.Lutris": "lutris", "org.gimp.GIMP": "gimp",
@@ -4582,7 +4622,7 @@ def sample_catalog():
              "io.github.example.PineconeMC": "minecraft", "rocks.zapfast.ZapFast": "whatsapp"}
 
     def app(app_id, name, summary, cats, origin="flathub", package="", verified=True):
-        return {"id": app_id, "origin": origin, "name": name, "summary": summary,
+        return {"id": app_id, "origin": origin, "name": name, "summary": tr(summary),
                 "description": f"{name} for ChoutesOS.\n\n• Fast and modern\n• Works with the ChoutesOS themes",
                 "icon": icon(names.get(app_id or name, "")), "screenshots": [shot], "categories": cats, "keywords": "", "developer": "Example",
                 "license": "GPL-3.0-or-later", "homepage": "https://choutes.com", "version": "1.0",
@@ -4760,19 +4800,19 @@ def palette(dark, accent):
 SAMPLE_UPDATES = enrich([
     {"name": "choutes-release", "old": "2026.11.06-1", "new": "2026.11.20-1", "repo": "choutes"},
     {"name": "choutes-plasma-theme", "old": "0.7.0-5", "new": "0.8.0-1", "repo": "choutes"},
-    {"name": "choutes-welcome", "old": "2.0.0-1", "new": "2.0.1-1", "repo": "choutes"},
+    {"name": "choutes-driver-manager", "old": "2.0.0-1", "new": "2.0.1-1", "repo": "choutes"},
     {"name": "mesa", "old": "1:26.2.1-1", "new": "1:26.2.2-1", "repo": "arch"},
     {"name": "linux-firmware", "old": "20261020-1", "new": "20261102-1", "repo": "arch"},
     {"name": "plasma-workspace", "old": "6.8.2-1", "new": "6.9.0-1", "repo": "arch"},
     {"name": "steam", "old": "1.0.0.85-1", "new": "1.0.0.85-2", "repo": "arch"},
 ], {
     "choutes-plasma-theme": {"description": "ChoutesOS Dark and ChoutesOS Light themes for KDE Plasma", "bytes": 48_000_000},
-    "choutes-welcome": {"description": "ChoutesOS desktop tools: Welcome, Drivers, Software Update, and About ChoutesOS", "bytes": 120_000},
+    "choutes-driver-manager": {"description": "ChoutesOS Driver Manager: graphics, Wi-Fi, printer, and processor drivers", "bytes": 120_000},
     "mesa": {"description": "Open-source OpenGL drivers", "bytes": 12_400_000},
     "linux-firmware": {"description": "Firmware files for Linux", "bytes": 250_000_000},
     "plasma-workspace": {"description": "KDE Plasma Workspace", "bytes": 9_800_000},
     "steam": {"description": "Valve's digital software delivery system", "bytes": 3_400_000},
-}, {"choutes-welcome": {"2.0.1-1": "Drivers detects NVIDIA graphics and tells you when a driver is missing or out of date."}}) + [
+}, {"choutes-driver-manager": {"2.0.1-1": "Drivers detects NVIDIA graphics and tells you when a driver is missing or out of date."}}) + [
     {"name": "Spotify", "id": "com.spotify.Client", "repo": "flatpak", "old": "1.2.74", "new": "1.2.76",
      "description": "Online music streaming service", "bytes": 98_000_000, "category": "Application",
      "glyph": "apps", "kind": "Application update", "restart": False, "notes": ""},
@@ -5224,8 +5264,8 @@ def root_session_class():
 
 def main():
     parser = argparse.ArgumentParser(description="ChoutesOS desktop tools")
-    parser.add_argument("--app", choices=sorted(set(APPS_QML) | set(SETTINGS_PAGES)), default="welcome")
-    parser.add_argument("--page", choices=PAGES + list(PAGE_ALIASES), default="welcome")
+    parser.add_argument("--app", choices=sorted(set(APPS_QML) | {"update"}), default="store")
+    parser.add_argument("--page", choices=STORE_PAGES, default="")
     parser.add_argument("--autostart", action="store_true")
     parser.add_argument("--background", action="store_true")
     parser.add_argument("--weekly", action="store_true")
@@ -5244,11 +5284,6 @@ def main():
     if args.show and not re.fullmatch(r"(flathub|flatpark|ref|pkg|pacman|aur):[A-Za-z0-9._+-]{1,200}", args.show):
         args.show = ""
 
-    # Drivers, Cleaner, Restore Points, Reset, Windows App Support are pages of Settings:
-    # their old launchers, shortcuts and notifications open those pages.
-    if args.app in SETTINGS_PAGES and args.app != "update":
-        open_settings_page(SETTINGS_PAGES[args.app])
-        return 0
     # Software Update is part of Software: its Updates page.
     if args.app == "update":
         args.app, args.page = "store", "updates"
@@ -5272,9 +5307,8 @@ def main():
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             except OSError:
                 pass
-        # The Welcome window: not in the first start wizard, and only while wanted.
-        if not show_at_login():
-            return 0
+        # No window at login (Welcome is gone, 5.5.19-8).
+        return 0
     if args.selftest:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
         os.environ["QT_QUICK_BACKEND"] = "software"
@@ -5486,7 +5520,6 @@ def main():
     class Backend(QObject):
         hardwareChanged = pyqtSignal()
         _relayRequest = pyqtSignal(object, object)
-        showAtLoginChanged = pyqtSignal()
         lookChanged = pyqtSignal()
         taskChanged = pyqtSignal()
         updatesChanged = pyqtSignal()
@@ -5593,7 +5626,7 @@ def main():
             state = cleaner_state()
             parts = []
             if state.get("last_weekly"):
-                parts.append("Last weekly cleaning: " + time.strftime("%d %B %Y", time.localtime(state["last_weekly"])).lstrip("0"))
+                parts.append("Last weekly cleaning: " + local_months(time.strftime("%d %B %Y", time.localtime(state["last_weekly"]))).lstrip("0"))
             if state.get("total_freed"):
                 parts.append("freed so far: " + size_text(int(state["total_freed"])))
             return json.dumps({"text": "; ".join(parts) + ("." if parts else "")})
@@ -5699,9 +5732,7 @@ def main():
         @pyqtSlot(str, bool)
         def setAppSetting(self, key, on):
             on = bool(on)
-            if self._app == "welcome" and key == "show_at_login":
-                self.showAtLogin = on
-            elif self._app == "cleaner" and key == "auto":
+            if self._app == "cleaner" and key == "auto":
                 self.setCleanerAuto(on)
             elif self._app == "cleaner" and key == "notify":
                 state = cleaner_state()
@@ -5743,7 +5774,7 @@ def main():
 
         @pyqtProperty(str, constant=True)
         def startPage(self):
-            return PAGE_ALIASES.get(args.page, args.page) if self._app == "welcome" else args.page
+            return args.page
 
         @pyqtProperty(str, constant=True)
         def dataDir(self):
@@ -5755,35 +5786,6 @@ def main():
             """The chosen shortcuts are set at the next sign in."""
             out = run(["/usr/lib/choutes/shortcuts", "--status"], timeout=5)
             return "applied=no" in out
-
-        # Automatic login (Welcome) ---------------------------------------------------------
-        _autologinBusy = False
-
-        @pyqtProperty(bool, notify=lookChanged)
-        def autologin(self):
-            try:
-                import pwd
-                me = pwd.getpwuid(os.getuid()).pw_name
-            except (KeyError, ImportError):
-                me = os.environ.get("USER", "")
-            return bool(me) and autologin_user() == me
-
-        @pyqtProperty(bool, notify=lookChanged)
-        def autologinBusy(self):
-            return self._autologinBusy
-
-        @pyqtSlot(bool)
-        def setAutologin(self, on):
-            if self._autologinBusy:
-                return
-            self._autologinBusy = True
-            self.lookChanged.emit()
-
-            def work():
-                run(["pkexec", AUTOLOGIN_HELPER, "on" if on else "off"], timeout=120)
-                self._autologinBusy = False
-                self.lookChanged.emit()
-            threading.Thread(target=work, daemon=True).start()
 
         # Theme: the ChoutesOS look, dark or light (Welcome) --------------------------------------
         @staticmethod
@@ -6190,24 +6192,8 @@ def main():
             checked = state.get("checked_at", 0)
             release = release_update(pending)
             return json.dumps({"count": len(pending), "choutes": sum(1 for u in pending if u["repo"] == "choutes"),
-                               "checked": time.strftime("%d %B %Y", time.localtime(checked)) if checked else "",
+                               "checked": local_months(time.strftime("%d %B %Y", time.localtime(checked))) if checked else "",
                                "release": plain_version(release["new"]) if release else ""})
-
-        @pyqtProperty(bool, notify=showAtLoginChanged)
-        def showAtLogin(self):
-            return show_at_login()
-
-        @showAtLogin.setter
-        def showAtLogin(self, value):
-            config = configparser.ConfigParser()
-            config.read(CONFIG)
-            if not config.has_section("General"):
-                config.add_section("General")
-            config.set("General", "ShowAtLogin", "true" if value else "false")
-            CONFIG.parent.mkdir(parents=True, exist_ok=True)
-            with open(CONFIG, "w", encoding="utf-8") as f:
-                config.write(f)
-            self.showAtLoginChanged.emit()
 
         # Welcome: performance mode and look --------------------------------------------------
         @pyqtProperty(str, notify=lookChanged)
@@ -6309,7 +6295,7 @@ def main():
             if not self._whatsNew:
                 data = whats_new(notes=state_notes()) or {"state": "ok", "highlights": [], "changes": []}
                 self._whatsNew = json.dumps(data)
-                missing = [h for h in data.get("highlights", []) if h.get("text") in ("Updated to a new version.", "Added to this computer.")]
+                missing = [h for h in data.get("highlights", []) if h.get("text") in (tr("Updated to a new version."), tr("Added to this computer."))]
                 if missing and self._app == "whatsnew":
                     def fetch():
                         notes = fetch_notes()
@@ -6820,7 +6806,7 @@ def main():
             hold = plasma_hold()
             if not hold:
                 return ""
-            day = time.strftime("%d %B %Y", time.localtime(hold.get("until", 0))).lstrip("0")
+            day = local_months(time.strftime("%d %B %Y", time.localtime(hold.get("until", 0)))).lstrip("0")
             return json.dumps({"version": hold.get("available", ""), "until": day,
                                "waiting": int(hold.get("waiting", 0))})
 
@@ -8245,7 +8231,7 @@ def main():
             quiet = bool(argv) and (argv[0] in (DRIVER_HELPER, PROFILE_HELPER)
                                     or (argv[0] == UPDATE_HELPER and len(argv) > 1 and argv[1] in NO_PASSWORD_TASKS))
             # Helpers with polkit actions of their own never go through the shared root session.
-            direct = bool(argv) and argv[0] in (AUTOLOGIN_HELPER, RESTORE_HELPER, RESTORE_CHANGE, SECURE_BOOT_HELPER)
+            direct = bool(argv) and argv[0] in (RESTORE_HELPER, RESTORE_CHANGE, SECURE_BOOT_HELPER)
             if program == "pkexec" and not direct and not (quiet and self._root._connect() is None):
                 # Root tasks that need the password share it for 20 minutes (RootSession).
                 tool = {DRIVER_HELPER: "driver", RESET_HELPER: "reset"}.get(argv[0] if argv else "", "update")
@@ -8287,8 +8273,8 @@ def main():
                            "--why=Installing updates", "--mode=block", *command]
             process.start(command[0], command[1:])
 
-    app_name = "welcome" if args.autostart else args.app
-    titles = {"welcome": "Welcome to ChoutesOS", "drivers": "Drivers", "store": "Software",
+    app_name = args.app
+    titles = {"drivers": "Drivers", "store": "Software",
               "cleaner": "Cleaner", "reset": "Reset System", "whatsnew": "What's New",
               "setup": "ChoutesOS Setup", "games": "Game Center",
               "restore": "Restore Points", "health": "System Health", "windows": "Windows App Support"}
@@ -8311,7 +8297,7 @@ def main():
     # About shows it (Qt.application.version); the selftest has no pacman and shows none
     app.setApplicationVersion(app_version())
     app.setApplicationDisplayName(titles[app_name])
-    app.setDesktopFileName({"welcome": "choutes-welcome", "drivers": "choutes-drivers",
+    app.setDesktopFileName({"drivers": "choutes-drivers",
                             "store": "choutes-store",
                             "cleaner": "choutes-cleaner", "reset": "choutes-reset",
                             "whatsnew": "choutes-whats-new", "setup": "choutes-setup",
@@ -8496,7 +8482,7 @@ def main():
                     {"number": 14, "date": "2026-11-20 18:02:10", "description": "Before installing games", "kind": "single", "pre": 0, "user": True, "cleanup": "number"}],
                     "armed": 0}))
             if name == "whatsnew":
-                backend._whatsNew = json.dumps(whats_new(SAMPLE_WHATSNEW_RESULT, SAMPLE_WHATSNEW_NOTES, "7.3.8-2-choutes"))
+                backend._whatsNew = json.dumps(whats_new(SAMPLE_WHATSNEW_RESULT, merge_notes(json.loads(json.dumps(SAMPLE_WHATSNEW_NOTES)), SAMPLE_WHATSNEW_NOTES_MS if notes_language() == "ms" else {}), "7.3.8-2-choutes"))
             if name == "store":
                 # Secure Boot, step 2 of 3: the restart, and the guide with the password for MokManager.
                 backend._sbSample = {"uefi": "yes", "secureboot": "off", "prepared": "yes", "key": "pending",
@@ -8531,13 +8517,6 @@ def main():
             theme.force(mode == "dark")
             (out / mode).mkdir(exist_ok=True)
             for name, (window, backend) in windows.items():
-                if name == "welcome":
-                    for index, page in enumerate(PAGES):
-                        window.setProperty("page", index)
-                        draw(window, f"{mode}/welcome-{index + 1}-{page}.png")
-                        check_scroll(window, f"{mode}/welcome-{index + 1}-{page}.png")
-                    window.setProperty("page", 0)
-                    continue
                 if name == "setup":     # every step of the setup
                     for index in range(1, 5):
                         window.setProperty("page", index)
@@ -8679,21 +8658,26 @@ def main():
                             check_scroll(window, f"{mode}/store-{w}x{h}-{view}.png")
                     qwin.resize(*size)
                     window.setProperty("route", {"page": "home"})
-        # Another accent colour chosen in Settings: the windows follow it.        # Another accent colour chosen in Settings: the windows follow it.
+        # Below 1008 px the pane shows its icons only, as in Settings (5.5.19-8), in the
+        # default colours and in another accent colour.
+        from PyQt6.QtQuick import QQuickWindow as _QW
+        def compact(folder):
+            for name in ("whatsnew",):
+                if name in windows:
+                    window = windows[name][0]
+                    qwin = window if isinstance(window, _QW) else sip.cast(window, _QW)
+                    size = (qwin.width(), qwin.height())
+                    qwin.resize(900, 640)
+                    draw(window, f"{folder}/{name}-900x640.png")
+                    qwin.resize(*size)
+        theme.force(True)
+        compact("dark")
+        # Another accent colour chosen in Settings: the windows follow it.
         theme.force(True, "#3DAEE9")
         (out / "accent").mkdir(exist_ok=True)
         for name, (window, backend) in windows.items():
             draw(window, f"accent/{name}.png")
-        # Below 1008 px the pane shows its icons only, as in Settings (5.5.19-8).
-        from PyQt6.QtQuick import QQuickWindow as _QW
-        for name in ("welcome", "whatsnew"):
-            if name in windows:
-                window = windows[name][0]
-                qwin = window if isinstance(window, _QW) else sip.cast(window, _QW)
-                size = (qwin.width(), qwin.height())
-                qwin.resize(900, 640)
-                draw(window, f"accent/{name}-900x640.png")
-                qwin.resize(*size)
+        compact("accent")
         # A window opens again as it was closed: maximized, with its size from before (5.5.18-4).
         if "restore" in windows and "windows" in windows:
             from PyQt6.QtGui import QWindow
@@ -8728,9 +8712,6 @@ def main():
         return close(1 if problems else 0, engines)
 
     profile_pending = (not SETUP_DONE.exists() and SETUP_AUTOSTART.exists() and not session_user)
-    if app_name == "welcome" and args.autostart and profile_pending:
-        # ChoutesOS Setup comes first; Welcome opens at a later login.
-        return 0
     if app_name == "whatsnew" and args.once and not args.after_setup and profile_pending:
         # The setup opens What's New when it is finished or skipped.
         return 0
