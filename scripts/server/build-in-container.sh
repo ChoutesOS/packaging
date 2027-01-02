@@ -55,6 +55,21 @@ add_owners() {
 for db in /var/lib/pacman/sync/*.files /db/*/choutes.files.tar.zst; do
   [[ -f "${db}" ]] && add_owners "${db}"
 done
+# rel: a "package<TAB>name" line for each conflict and provide of every repository package.
+# An owner that conflicts with, or provides, a package that a new package takes the place of
+# can never be installed next to it (for example another build of the same compositor).
+rel=/tmp/rel.tsv
+: >"${rel}"
+for db in /var/lib/pacman/sync/*.db; do
+  d="$(mktemp -d)"
+  bsdtar -xf "${db}" -C "${d}"
+  find "${d}" -mindepth 2 -maxdepth 2 -name desc -exec awk '
+    /^%/ {s=$0; next}
+    !NF {next}
+    s=="%NAME%" {n=$0; next}
+    s=="%CONFLICTS%" || s=="%PROVIDES%" {v=$0; sub(/[<>=].*/, "", v); print n "\t" v}' {} + >>"${rel}"
+  rm -rf "${d}"
+done
 # Older versions of the packages built now are replaced, so their files do not count.
 newnames=" "
 for p in "${pkgs[@]}"; do newnames+="$(bsdtar -xOf "${p}" .PKGINFO | awk -F' = ' '$1=="pkgname"{print $2}') "; done
@@ -62,9 +77,11 @@ for p in "${pkgs[@]}"; do
   info="$(bsdtar -xOf "${p}" .PKGINFO)"
   ok=" $(awk -F' = ' '$1=="conflict" || $1=="replaces" || $1=="provides" {sub(/[<>=].*/, "", $2); print $2}' <<<"${info}" | tr '\n' ' ') "
   bsdtar -tf "${p}" | grep -v -e '^\.' -e '/$' >/tmp/mine || true
-  bad="$(awk -F'\t' -v ok="${ok}" -v skip="${newnames}" 'NR==FNR {want[$0]=1; next}
-         ($1 in want) && index(ok, " " $2 " ")==0 && index(skip, " " $2 " ")==0 {print "  /" $1 " (" $2 ")"}' \
-         /tmp/mine "${owners}" | sort -u)"
+  bad="$(awk -F'\t' -v ok="${ok}" -v skip="${newnames}" '
+         FILENAME==ARGV[1] {if (index(ok, " " $2 " ")) clash[$1]=1; next}
+         FILENAME==ARGV[2] {want[$0]=1; next}
+         ($1 in want) && index(ok, " " $2 " ")==0 && index(skip, " " $2 " ")==0 && !($2 in clash) {print "  /" $1 " (" $2 ")"}' \
+         "${rel}" /tmp/mine "${owners}" | sort -u)"
   [[ -z "${bad}" ]] || { echo "${bad}" >&2; die "$(basename "${p}") ships files that other packages own"; }
 done
 for p in "${pkgs[@]}"; do bsdtar -tf "${p}" | grep -v -e '^\.' -e '/$' || true; done | sort | uniq -d >/tmp/dup
