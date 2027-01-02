@@ -200,6 +200,10 @@ void PerformanceSettings::writeTransparency(bool on)
     const QString taskbar = QStringLiteral("/usr/lib/choutes/taskbar-autohide");
     if (QFileInfo(taskbar).isExecutable())
         QProcess::startDetached(taskbar, {QStringLiteral("apply")});
+    // the title bars and tool bars of ChoutesOS Dark turn glass or solid with the windows
+    const QString fixes = QStringLiteral("/usr/lib/choutes/user-fixes");
+    if (QFileInfo(fixes).isExecutable())
+        QProcess::startDetached(fixes, {QStringLiteral("glass-bars")});
 }
 
 bool PerformanceSettings::isPlasmaSession(const QString &currentDesktop)

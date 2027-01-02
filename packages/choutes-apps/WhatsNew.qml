@@ -19,7 +19,7 @@ Window {
     minimumWidth: 640
     minimumHeight: 520
     visible: true
-    color: theme.c.sidebar
+    color: theme.see ? "transparent" : theme.c.sidebar   // dark rust-glass: ChoutesBackdrop is the glass
     title: ok ? qsTr("What's New") : qsTr("Update did not finish")
 
     ChoutesBackdrop { }

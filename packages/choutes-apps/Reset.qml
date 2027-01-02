@@ -19,7 +19,7 @@ Window {
     minimumWidth: 740
     minimumHeight: 600
     visible: true
-    color: theme.c.sidebar
+    color: theme.see ? "transparent" : theme.c.sidebar   // dark rust-glass: ChoutesBackdrop is the glass
     title: qsTr("Reset System")
 
     ChoutesBackdrop { }
