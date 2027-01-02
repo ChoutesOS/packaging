@@ -112,7 +112,7 @@ source=('choutes-apps'
         'ChoutesWindowChrome.qml'
         'choutes-apps-ms.json'
         'software_backend.py')
-sha256sums=('ab8b3d52db8fba2062e63236f5cc5c9892910a71b77e26a9a775556c93feec2e'
+sha256sums=('e5a78e20bad38647f139187dab6740382f4603dcdddff30e98406de7991406c7'
             '80071d63dd1185deebc5f82fe3e08de70583f31d8bb9fd6d3eb6968f94fe1f2e'
             '9ec8a43073408e3d0ca2b9dc41230f242a08e74f6d2b68a14d6858844c0ebaf1'
             '41022f7cf9d0fa6c1e51f888509b36c63b254e7d7108a98893f17ef5e6ae183a'
