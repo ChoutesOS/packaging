@@ -140,10 +140,10 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'e4124773b3347b47c92a1788c7d4a9c18d5259f0a77b2d343418d762f7cb2cd0'
             '9cb526ad674c2ea1844f87c754276f9d1a22f5770ff6285871be1738def72419'
             '93cb71e783ce38b62e7827ef9272324ed5a9bc7066990574a1fcbfa001ee2f76'
-            '4f680c6e8c17394cf4db05b3f72b3c5480c87fb028de16edf7fcb6cd9dd815e0'
+            'b6b4e0713ab3f2d13b6b82ac276eece3128f4cbfbf2e7a8bb674a38d3aa79428'
             'c4d523d3e3342b8b331b30668d426f4a59d78bb02ffce1f2dd404349c5d0b110'
-            'ae39bd26823dd84dd1ed162d81c31022a5237cb813d553a92affd0f9782f921e'
-            'a67384b7917d26c02b0bef0182274d073d3d9c95828a5abe7cdbb6e18728d6a7'
+            'fa28bcc6ab3e8f3ce705a1d763e356eff527df75ffb184c755cdc68e8ef1058d'
+            '2c3dce09cdb0b6bf33a13de411ea250961a8f81410201477d88de67dad341742'
             '625e6a9526fb0e7cb90705c7fe9a1e4e7c0c98bdf2b576171db72f706fe30a7e'
             '7b746140c58866cde0d19d8a0a60b3e4cc97063ca9738b05029e30834eb2aef9'
             'e4555805200f44831d18b7237e87bac5e5fd8e5cb587aaf2150aecff607f73f0'
@@ -157,10 +157,10 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             '69acb9704058fa04dfe81dd44b809e33eec78f01419c243b4be6a62df4ce2607'
             'c11ec85107d7d964b8d503e91b12860caf11b590193a583b9bc6cea3c9d187a2'
             '88e05043900aad1b83390bc8b8ea0215526afec0c9a5d72308e07f598a7684b1'
-            'f920d0f7bec0b535f8e373eeb6a076d48b9479064d060f1178f117738ead1057'
+            '4557d2fc5c2b45c30814e4f17c8785a7d5a16759b624678cc84198e1c26d85b0'
             '99470068c81f0d6b6a7e9af602ff13131a29b897de4b3d9a3051a4f6bc3627b1'
             'aa851706bd233295b18299e7d49813041abfa47c9caadac43e6e24c3947fd72a'
-            'ea6d4b559495e934d58b139655c7e64f3f3645ed5e09ccb05c45421654e3fd36'
+            '80c2394c4363c7dba04234013ffce60d725ae9be1f4f1a7ef2fc30f7e49ebd99'
             'baff8e2c79e05c6341a60b18a3892d345a85cc31772f5c68fe3912ed670020c9'
             '33f35ed2a2275bf898275f25882677126ab9866462d6d1fa8d9b43e0725ae77f'
             'e3083e3a7d65c30402e6cb966994b90dd90756776649dc6690af7c7dbb28bc71'
@@ -192,7 +192,7 @@ sha256sums=('2c19ecceb4aea41e04b73b09dc7ea76207ebe11cfb813d81c196757d3a4ae94e'
             'e2a8e6d033f17246e3544862fa241d43d756362a8df4e9f92b1825a33acd0532'
             '09d2d18a6278bf99c84832b6678553121f8a82c047ef3d27e915c3a2ea399acc'
             'bee295a7dd4804dd64951b37c4fa7d0d5fdcfbeb246560be074a42446a8d0133'
-            'c9b9cb9ac22fdfc0c58bddd9cacaba48c054bf800ec018327a818d0d8d6f4243'
+            'b52599cb1ccaffa81935a664ec3fc1a904b6070dc75ca91d742309c92ef3ed35'
             '3e87d486311535159319b6d83c420fd5812fe02ca0b09082da7d07b5051d6434'
             'c83944375b8b4d6d65ce4770b182fe9fa2d43eb06475f0e699d06877d401020d'
             '520524038c943b129c2146206950828a73ea550b7a4c8fa755ec35cb3d19ec55'
@@ -718,6 +718,18 @@ EOT
   sed -i -e 's/^Name=Choutes Dark$/Name=ChoutesOS Dark/' -e 's/^Name=Choutes$/Name=ChoutesOS Dark/' \
     "${pkgdir}/usr/share/color-schemes/ChoutesDark.colors"
   sed -i 's/^Name=Choutes Light$/Name=ChoutesOS Light/' "${pkgdir}/usr/share/color-schemes/ChoutesLight.colors"
+  # Dec 2026: ChoutesOS Dark is black (#000000); the ChoutesOS purple stays only for the selection,
+  # focus and links. Every background of the scheme becomes neutral black or near-black grey.
+  local _dark_scheme="${pkgdir}/usr/share/color-schemes/ChoutesDark.colors"
+  awk '
+    /^\[/ { group = $0 }
+    group ~ /^\[Colors:(Window|View|Header|Complementary)\]/ { sub(/^BackgroundNormal=.*/, "BackgroundNormal=0,0,0"); sub(/^BackgroundAlternate=.*/, "BackgroundAlternate=13,13,13") }
+    group == "[Colors:Button]" { sub(/^BackgroundNormal=.*/, "BackgroundNormal=28,28,28"); sub(/^BackgroundAlternate=.*/, "BackgroundAlternate=36,36,36") }
+    group == "[Colors:Tooltip]" { sub(/^BackgroundNormal=.*/, "BackgroundNormal=22,22,22"); sub(/^BackgroundAlternate=.*/, "BackgroundAlternate=28,28,28") }
+    group == "[WM]" { sub(/^activeBackground=.*/, "activeBackground=0,0,0"); sub(/^inactiveBackground=.*/, "inactiveBackground=0,0,0") }
+    { print }' "${_dark_scheme}" > "${_dark_scheme}.new" && mv "${_dark_scheme}.new" "${_dark_scheme}"
+  [[ "$(sed -n '/^\[Colors:Window\]/,/^\[/ s/^BackgroundNormal=//p' "${_dark_scheme}")" == "0,0,0" ]] \
+    || { echo "ChoutesOS Dark is not black" >&2; return 1; }
   sed -i -e 's/^Name=Choutes$/Name=ChoutesOS/' -e 's/^Description=Choutes$/Description=ChoutesOS/' \
     "${pkgdir}/usr/share/konsole/Choutes.colorscheme" "${pkgdir}/usr/share/konsole/Choutes.profile"
   # 2026.12.26: Terminal in rust-glass: a see-through, blurred background (solid when the
@@ -726,6 +738,12 @@ EOT
     "${pkgdir}/usr/share/konsole/Choutes.colorscheme"
   grep -qx 'Opacity=0.86' "${pkgdir}/usr/share/konsole/Choutes.colorscheme" && grep -qx 'Blur=true' "${pkgdir}/usr/share/konsole/Choutes.colorscheme" \
     || { echo "the Terminal colours are not rust-glass" >&2; return 1; }
+  # Jan 2027: Terminal is black (#000000) like the rest of ChoutesOS Dark; the text colours stay.
+  sed -i -e '/^\[Background\]/,/^\[/ s/^Color=.*/Color=0,0,0/' \
+    -e '/^\[BackgroundIntense\]/,/^\[/ s/^Color=.*/Color=13,13,13/' \
+    "${pkgdir}/usr/share/konsole/Choutes.colorscheme"
+  [[ "$(sed -n '/^\[Background\]/,/^\[/ s/^Color=//p' "${pkgdir}/usr/share/konsole/Choutes.colorscheme")" == "0,0,0" ]] \
+    || { echo "Terminal is not black" >&2; return 1; }
   sed -i -e 's/^Name=Choutes$/Name=ChoutesOS/' -e 's/^Comment=Choutes icon theme.*/Comment=ChoutesOS icon theme, based on Fluent with purple folders and ChoutesOS app icons/' \
     "${icons}/Choutes/index.theme"
   sed -i -e 's/^Name=Choutes Light$/Name=ChoutesOS Light/' -e 's/^Comment=Choutes light icon theme.*/Comment=ChoutesOS light icon theme, based on Fluent with purple folders and ChoutesOS app icons/' \

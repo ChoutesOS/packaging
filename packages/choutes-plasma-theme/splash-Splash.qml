@@ -67,7 +67,7 @@ Rectangle {
         } catch (error) {}
     }
 
-    color: isLight ? "#F5F4F9" : "#0B0A12"
+    color: isLight ? "#F5F4F9" : "#000000"
 
     Image {
         anchors.fill: parent
@@ -80,7 +80,7 @@ Rectangle {
     // A soft tint, so the word reads well on every picture.
     Rectangle {
         anchors.fill: parent
-        color: root.isLight ? "#59F5F4F9" : "#730B0A12"
+        color: root.isLight ? "#59F5F4F9" : "#73000000"
     }
 
     Column {

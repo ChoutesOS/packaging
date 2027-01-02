@@ -2,6 +2,33 @@
     "version": 1,
     "entries": [
         {
+            "id": "devices/autoplay#automount",
+            "label": "Open drives by themselves",
+            "label_fr": "Ouvrir les lecteurs automatiquement",
+            "label_es": "Abrir las unidades automáticamente",
+            "label_de": "Laufwerke automatisch einbinden",
+            "label_pt": "Abrir as unidades automaticamente",
+            "label_it": "Apri le unità automaticamente",
+            "label_uk": "Автоматично підключати диски",
+            "keywords": [
+                "automount",
+                "auto mount",
+                "mount usb",
+                "usb drive",
+                "ntfs",
+                "external drive",
+                "sd card"
+            ],
+            "keywords_fr": [
+                "montage automatique",
+                "monter une clé usb",
+                "clé usb",
+                "ntfs",
+                "disque externe",
+                "carte sd"
+            ]
+        },
+        {
             "id": "devices/autoplay#autoplay",
             "label": "Use AutoPlay for all media and devices",
             "label_fr": "Utiliser l'exécution automatique pour tous les médias et appareils",

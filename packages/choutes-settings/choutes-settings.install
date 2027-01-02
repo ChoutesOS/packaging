@@ -29,6 +29,10 @@ _choutes_firewall() {
   [ -e "${mark}" ] && return 0
   command -v ufw >/dev/null 2>&1 || return 0
   mkdir -p /var/lib/choutes
+  # older images shipped firewalld; two firewalls fight over the same rules
+  if systemctl is-enabled --quiet firewalld.service 2>/dev/null; then
+    systemctl disable --now firewalld.service >/dev/null 2>&1 || true
+  fi
   if ! grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf; then
     ufw default deny incoming >/dev/null 2>&1 || true
     ufw default allow outgoing >/dev/null 2>&1 || true

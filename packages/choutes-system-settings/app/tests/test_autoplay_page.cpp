@@ -181,7 +181,8 @@ private Q_SLOTS:
         QString error;
         const QStringList indexed = indexedAnchors(&error);
         QVERIFY2(error.isEmpty(), qPrintable(error));
-        QCOMPARE(indexed, QStringList({QStringLiteral("autoplay"),
+        QCOMPARE(indexed, QStringList({QStringLiteral("automount"),
+                                       QStringLiteral("autoplay"),
                                        QStringLiteral("removable-drive"),
                                        QStringLiteral("memory-card")}));
     }

@@ -1,0 +1,133 @@
+diff --git a/src/choutes/ui/tokens.cpp b/src/choutes/ui/tokens.cpp
+index 1ff6ea1..df9edd1 100644
+--- a/src/choutes/ui/tokens.cpp
++++ b/src/choutes/ui/tokens.cpp
+@@ -52,10 +52,11 @@ const AccentShades s_nightViolet = {QColor(0x7b3cff), QColor(0x8950ff), QColor(0
+ const AccentShades s_dayViolet = {QColor(0x7b3cff), QColor(0x6c2ff0), QColor(0x5f27d6), QColor(0x6a2fe6), QColor(0xc9b8f2), QColor(0xffffff)};
+ 
+ // The surface the accent rule measures against: bg.base of each mode.
+-const QColor s_nightBase(0x141318);
++const QColor s_nightBase(0x000000);
+ const QColor s_dayBase(0xf5f4f7);
+ // The scheme files of Choutes 0.2, until the theme package replaces them.
+ const QColor s_oldNightBase(0x130e1f);
++const QColor s_greyNightBase(0x141318); // ChoutesOS Dark before it went black (Dec 2026)
+ const QColor s_oldDayBase(0xf6f3fb);
+ 
+ qreal channel(int v)
+@@ -154,7 +155,7 @@ AccentShades deriveAccent(const QColor &accentColor, bool night)
+     // Same steps as org.choutes.ui Tokens.deriveAccent(), so a custom accent
+     // looks the same in Files' widgets and in every Choutes QML page.
+     const QColor accent = QColor(accentColor.rgb());
+-    const QColor base = night ? s_nightBase : s_dayBase;
++    const QColor base = night ? s_greyNightBase : s_dayBase; // the steps of org.choutes.ui, unchanged by the black background
+     const QColor light(Qt::white);
+     const QColor dark(0x17151c);
+     constexpr qreal want = 4.5;
+@@ -243,7 +244,7 @@ void TokenSet::setAccent(const QColor &accentColor)
+ bool TokenSet::isChoutesPalette(const QPalette &palette)
+ {
+     const QRgb window = palette.color(QPalette::Active, QPalette::Window).rgba();
+-    return window == s_nightBase.rgba() || window == s_dayBase.rgba() || window == s_oldNightBase.rgba() || window == s_oldDayBase.rgba();
++    return window == s_nightBase.rgba() || window == s_dayBase.rgba() || window == s_oldNightBase.rgba() || window == s_greyNightBase.rgba() || window == s_oldDayBase.rgba();
+ }
+ 
+ bool TokenSet::isUnthemedPalette(const QPalette &palette)
+@@ -267,7 +268,7 @@ TokenSet TokenSet::fromPalette(const QPalette &palette)
+     const QColor window = palette.color(QPalette::Active, QPalette::Window);
+     const QColor highlight = palette.color(QPalette::Active, QPalette::Highlight);
+     if (isChoutesPalette(palette)) {
+-        return table(window.rgba() == s_nightBase.rgba() || window.rgba() == s_oldNightBase.rgba(), highlight);
++        return table(window.rgba() == s_nightBase.rgba() || window.rgba() == s_oldNightBase.rgba() || window.rgba() == s_greyNightBase.rgba(), highlight);
+     }
+ 
+     // A scheme that is not Choutes's: its surfaces and text, Choutes's overlays.
+diff --git a/src/choutes/ui/tokentable.h b/src/choutes/ui/tokentable.h
+index 014ea27..e92efd8 100644
+--- a/src/choutes/ui/tokentable.h
++++ b/src/choutes/ui/tokentable.h
+@@ -15,21 +15,21 @@
+ 
+ // CHOUTES_TOKEN(name, night, day)
+ CHOUTES_TOKEN(acrylicTaskbar, 0xdb131217, 0xdbf5f4f7)
+-CHOUTES_TOKEN(acrylicTaskbarSolid, 0xff131217, 0xfff5f4f7)
++CHOUTES_TOKEN(acrylicTaskbarSolid, 0xff000000, 0xfff5f4f7)
+ CHOUTES_TOKEN(acrylicTint, 0xeb1b1a20, 0xedfafafb) // ChoutesOS: readable also where nothing blurs behind
+-CHOUTES_TOKEN(acrylicTintSolid, 0xff1a191e, 0xfff9f9fa)
+-CHOUTES_TOKEN(bgBase, 0xff141318, 0xfff5f4f7)
++CHOUTES_TOKEN(acrylicTintSolid, 0xff0d0d0d, 0xfff9f9fa)
++CHOUTES_TOKEN(bgBase, 0xff000000, 0xfff5f4f7)
+ CHOUTES_TOKEN(bgCard, 0x0dffffff, 0xd9ffffff)
+-CHOUTES_TOKEN(bgCardSolid, 0xff212026, 0xffffffff)
++CHOUTES_TOKEN(bgCardSolid, 0xff141414, 0xffffffff)
+ CHOUTES_TOKEN(bgCardHover, 0x14ffffff, 0xfff7f7f9)
+-CHOUTES_TOKEN(bgCardHoverSolid, 0xff28272d, 0xfff7f7f9)
++CHOUTES_TOKEN(bgCardHoverSolid, 0xff1c1c1c, 0xfff7f7f9)
+ CHOUTES_TOKEN(bgLayer, 0x08ffffff, 0x99ffffff)
+-CHOUTES_TOKEN(bgLayerSolid, 0xff1b1a1f, 0xfffbfbfc)
+-CHOUTES_TOKEN(bgQuarternary, 0xff211f26, 0xffffffff)
+-CHOUTES_TOKEN(bgSecondary, 0xff100f13, 0xffeeedf1)
++CHOUTES_TOKEN(bgLayerSolid, 0xff0d0d0d, 0xfffbfbfc)
++CHOUTES_TOKEN(bgQuarternary, 0xff1c1c1c, 0xffffffff)
++CHOUTES_TOKEN(bgSecondary, 0xff000000, 0xffeeedf1)
+ CHOUTES_TOKEN(bgSmoke, 0x73000000, 0x4c17151c)
+-CHOUTES_TOKEN(bgSmokeSolid, 0xff0b0a0d, 0xffb2b1b5)
+-CHOUTES_TOKEN(bgTertiary, 0xff1a191f, 0xfffafafb)
++CHOUTES_TOKEN(bgSmokeSolid, 0xff000000, 0xffb2b1b5)
++CHOUTES_TOKEN(bgTertiary, 0xff0d0d0d, 0xfffafafb)
+ CHOUTES_TOKEN(bgTooltip, 0xff2a292f, 0xffffffff)
+ CHOUTES_TOKEN(captionClose, 0xffe5334f, 0xffe5334f)
+ CHOUTES_TOKEN(captionClosePressed, 0xffc22a44, 0xffc22a44)
+@@ -65,7 +65,7 @@ CHOUTES_TOKEN(statusCritical, 0xffff6b85, 0xffc4264b)
+ CHOUTES_TOKEN(statusInfo, 0xff8fb8ff, 0xff2f5fc9)
+ CHOUTES_TOKEN(statusSuccess, 0xff5fe0a1, 0xff0e7a47)
+ CHOUTES_TOKEN(strokeCard, 0x33000000, 0x1217151c)
+-CHOUTES_TOKEN(strokeCardSolid, 0xff100f13, 0xffe5e4e8)
++CHOUTES_TOKEN(strokeCardSolid, 0xff000000, 0xffe5e4e8)
+ CHOUTES_TOKEN(strokeControl, 0x12ffffff, 0x1417151c)
+ CHOUTES_TOKEN(strokeControlSolid, 0xff2a292f, 0xffe1e0e4)
+ CHOUTES_TOKEN(strokeControlBottom, 0x0affffff, 0x2917151c)
+diff --git a/tests/choutes/test_ui_tokens.cpp b/tests/choutes/test_ui_tokens.cpp
+index bdabc29..1c2f749 100644
+--- a/tests/choutes/test_ui_tokens.cpp
++++ b/tests/choutes/test_ui_tokens.cpp
+@@ -49,7 +49,7 @@ void ChoutesUiTokensTest::tableHasTheThemeValues()
+     QVERIFY(night.night());
+     QVERIFY(!day.night());
+ 
+-    QCOMPARE(night.color(TokenSet::bgBase), QColor(QStringLiteral("#141318")));
++    QCOMPARE(night.color(TokenSet::bgBase), QColor(QStringLiteral("#000000")));
+     QCOMPARE(day.color(TokenSet::bgBase), QColor(QStringLiteral("#f5f4f7")));
+     QCOMPARE(night.color(TokenSet::textPrimary), QColor(QStringLiteral("#f1f0f4")));
+     QCOMPARE(night.color(TokenSet::textSecondary), QColor(QStringLiteral("#b5b3bc")));
+@@ -90,7 +90,11 @@ void ChoutesUiTokensTest::lastReleaseSchemeIsStillChoutes()
+     const TokenSet read = TokenSet::fromPalette(palette);
+     QVERIFY(read.choutes());
+     QVERIFY(read.night());
+-    QCOMPARE(read.color(TokenSet::bgBase), QColor(QStringLiteral("#141318")));
++    QCOMPARE(read.color(TokenSet::bgBase), QColor(QStringLiteral("#000000")));
++    // The grey ChoutesOS Dark of December 2026 too.
++    palette.setColor(QPalette::Window, QColor(QStringLiteral("#141318")));
++    QVERIFY(TokenSet::isChoutesPalette(palette));
++    QVERIFY(TokenSet::fromPalette(palette).night());
+ }
+ 
+ void ChoutesUiTokensTest::choutesPaletteGivesTheTable()
+@@ -259,7 +263,7 @@ void ChoutesUiTokensTest::applicationTokensFollowThePalette()
+ 
+     QApplication::setPalette(TokenSet::table(true).palette());
+     QTRY_VERIFY(tokens->night());
+-    QCOMPARE(Tokens::current().color(TokenSet::bgBase), QColor(QStringLiteral("#141318")));
++    QCOMPARE(Tokens::current().color(TokenSet::bgBase), QColor(QStringLiteral("#000000")));
+     QCOMPARE(tokens->alpha(Qt::white, 0.5).alpha(), 128);
+ }
+ 
+@@ -284,7 +288,7 @@ void ChoutesUiTokensTest::qmlSeesTheSameTable()
+     std::unique_ptr<QObject> object(component.create());
+     QVERIFY2(object, qPrintable(component.errorString()));
+     QCOMPARE(object->property("night").toBool(), true);
+-    QCOMPARE(object->property("base").value<QColor>(), QColor(QStringLiteral("#141318")));
++    QCOMPARE(object->property("base").value<QColor>(), QColor(QStringLiteral("#000000")));
+     QCOMPARE(object->property("height").toInt(), 32);
+ 
+     // The binding follows a scheme change.

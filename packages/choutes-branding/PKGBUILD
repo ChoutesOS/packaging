@@ -1,7 +1,7 @@
 # Maintainer: Choutes Project <admin@choutes.com>
 pkgname=choutes-branding
-pkgver=5.2.0
-pkgrel=7
+pkgver=5.3.0
+pkgrel=1
 _assetver=5.0.3
 pkgdesc='ChoutesOS logo, icons, boot screen, and recovery screens'
 arch=('any')
@@ -14,8 +14,8 @@ replaces=('choutesos-branding')
 depends=('plymouth' 'btrfs-progs' 'snapper')
 backup=('etc/choutes-recovery.conf')
 source=("${pkgname}-assets-${_assetver}.tar.gz"
-        'choutesos-plymouth-v12.1-dark.tar.xz'
-        'choutesos-plymouth-v12.1-light.tar.xz'
+        'choutesos-plymouth-v13-dark.tar.xz'
+        'choutesos-plymouth-v13-light.tar.xz'
         'choutes-project-plymouth-v10-recovery-dark.tar.xz'
         'choutes-project-plymouth-v10-recovery-light.tar.xz'
         'recovery-keys.patch'
@@ -42,8 +42,8 @@ source=("${pkgname}-assets-${_assetver}.tar.gz"
         'choutesos-lockup-dark.png'
         'choutesos-grub-logo.png')
 sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
-            '5ca936dd41da573ed8a051913bcb22db6f86323f25da33a7a3feed6a871814e8'
-            '9a38774fa1b6d76590d850c8fa33a1d82a858a8bd54fa8f0f28ec969f93dfb80'
+            '0099c32adfa07d3831ef7eee295f2a16748e024cc64b1a93aa1b94779f48170f'
+            '05b86e5d8943b6326e8d38c69381324b5a50a42ef5bd2a38d9222ceddbeab435'
             '1d1e75ebbe517831971c6af09d0634f318a74f46d2bcf1f015534a7546c3567e'
             'a3febb344a8245f81ef862c5621f1cb3182f40d1bf504af6bfbe711f4a7837c5'
             '8effdc10cbf54dae359df6042daf7db0425ed8c4456c4bc730d71e354f5ecd45'
@@ -92,18 +92,23 @@ sha256sums=('37bdf3401d9d1bcc1cbf7f4db8893bc8762fa0ccd9e680e3b89d1abecd761ac8'
 # key-forward reads the whole key, and Enter has watchers of its own.
 # 5.2.0-6: recovery-arrows-only.patch: only the up and down arrow keys and Enter choose on the recovery
 # screens; the number keys (1 2 3) and the letters j k h do nothing any more.
+# 5.3.0-1: the boot screen v13.1 of 27 December 2026 (by the maintainer, dark and light; its archives are
+# still named v13) takes the place of v12.1, with the same v10 recovery screens and changes as before. It
+# has its own screens for updates at restart: "Installing updates" (plymouth change-mode --updates) and
+# "Upgrading ChoutesOS" (--system-upgrade), which choutes-offline-update picks by the size of the update.
+# The recovery files inside the v13.1 archives read the keyboard themselves and are not used.
 prepare() {
   # The two archives of the maintainer: the dark theme, the light theme, and the same recovery files.
-  local dark="${srcdir}/choutesos-plymouth-v12.1-dark" light="${srcdir}/choutesos-plymouth-v12.1-light"
+  local dark="${srcdir}/choutesos-plymouth-v13-dark" light="${srcdir}/choutesos-plymouth-v13-light"
   diff -r "${dark}/recovery" "${light}/recovery" >/dev/null || { echo "the recovery files of the two archives differ" >&2; return 1; }
   local odark="${srcdir}/choutes-project-plymouth-v8-recovery-only" olight="${srcdir}/choutes-project-plymouth-v8-recovery-light-only"
   diff -r "${odark}/recovery" "${olight}/recovery" >/dev/null || { echo "the recovery files of the v10 archives differ" >&2; return 1; }
   rm -rf "${srcdir}/plymouth-v12"; mkdir -p "${srcdir}/plymouth-v12"
-  # The themes of v12.1, the recovery files of v10 (5.1.0-8).
+  # The themes of v13.1, the recovery files of v10 (5.1.0-8).
   cp -a "${dark}/choutesos" "${light}/choutesos-light" "${odark}/recovery" "${srcdir}/plymouth-v12/"
   local r="${srcdir}/plymouth-v12/recovery"
   [[ -d "${srcdir}/plymouth-v12/choutesos" && -d "${srcdir}/plymouth-v12/choutesos-light" && -d "${r}" ]] \
-    || { echo "the boot screen v12.1 is not complete" >&2; return 1; }
+    || { echo "the boot screen v13.1 is not complete" >&2; return 1; }
   grep -q '^    preflight)$' "${r}/bin/choutes-recovery-ctl" || { echo "choutes-recovery-ctl changed" >&2; return 1; }
   sed -i '/^    preflight)$/a\        if command -v systemd-detect-virt >/dev/null 2>&1 \&\& systemd-detect-virt --chroot --quiet 2>/dev/null; then exit 0; fi' \
     "${r}/bin/choutes-recovery-ctl"
@@ -194,7 +199,7 @@ package() {
     install -Dm644 "${srcdir}/mascot-${pose}-frames.png" "${pkgdir}/usr/share/choutes/mascot/${pose}-frames.png"
   done
 
-  # Boot screen (v12.1): dark (choutesos) and light (choutesos-light), every size of the logo;
+  # Boot screen (v13.1): dark (choutesos) and light (choutesos-light), every size of the logo;
   # /usr/lib/choutes/boot-splash makes the copy for the screens of the computer (choutes-splash)
   # that goes into the boot images, and follows Light or Dark of the login screen.
   local theme v12="${srcdir}/plymouth-v12"

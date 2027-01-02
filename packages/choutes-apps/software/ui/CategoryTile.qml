@@ -51,7 +51,7 @@ T.AbstractButton {
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: 1; color: Qt.alpha(Theme.accent, Theme.night ? 0.16 : 0.08) }
+                GradientStop { position: 1; color: Qt.alpha(Theme.accent, Theme.night ? 0.06 : 0.08) }
             }
         }
         FocusRing { shown: tile.visualFocus; radius: Theme.radiusCard }

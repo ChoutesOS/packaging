@@ -6,8 +6,8 @@
 # they download and build everything first, while the computer is online; the update is
 # installed at the next start (Restart Now, or whenever the computer is restarted later).
 #
-# The boot splash shows "Updating ChoutesOS", the progress, and the last lines of the update. The
-# power button, restart, and shut down are held until it is done. Then the computer restarts by
+# The boot splash shows "Upgrading ChoutesOS" for a big update or "Installing updates" for fixes
+# and drivers (update_mode below), the progress, and the last lines of the update. The power button, restart, and shut down are held until it is done. Then the computer restarts by
 # itself into the new kernel, and a notification tells the result after login.
 set -u
 export LC_ALL=C.UTF-8
@@ -104,7 +104,35 @@ kernel_versions() {   # the installed kernel packages and their versions
 }
 
 [[ -d "${DIR}" ]] || { echo "nothing to install"; systemctl reboot; exit 0; }
-have_plymouth && plymouth change-mode --updates 2>/dev/null
+# The screen of the boot splash (boot screen v13.1): "Upgrading ChoutesOS" (system-upgrade) for a
+# big update, "Installing updates" (updates) for fixes and drivers. Software or Settings may say
+# which one in DIR/size (upgrade or update); otherwise it follows what the update holds.
+update_mode() {
+  local pending
+  case "$(head -n 1 "${DIR}/size" 2>/dev/null)" in
+    upgrade) echo system-upgrade; return ;;
+    update)  echo updates; return ;;
+  esac
+  [[ "$(cat "${DIR}/kind" 2>/dev/null)" == drivers ]] && { echo updates; return; }
+  [[ -f "${DIR}/kernel" ]] && { echo system-upgrade; return; }
+  [[ -f "${DIR}/sync" ]] || { echo updates; return; }
+  if [[ "$(head -n 1 "${DIR}/sync")" == all ]]; then
+    # The packages that wait, from the package lists downloaded before the restart (offline).
+    pending="$(/usr/bin/pacman -Qqu 2>/dev/null)"
+  else
+    pending="$(grep -E '^[a-z0-9@._+-]+$' "${DIR}/sync")"
+  fi
+  # A new release, kernel, desktop or base system, or 50 packages and more: a big update.
+  if grep -qxE 'choutes-release|linux-choutes.*|plasma-workspace|kwin|glibc|systemd' <<<"${pending}" \
+     || (( $(grep -c . <<<"${pending}") >= 50 )); then
+    echo system-upgrade
+  else
+    echo updates
+  fi
+}
+mode="$(update_mode)"
+echo "boot splash: ${mode}"
+have_plymouth && plymouth change-mode --"${mode}" 2>/dev/null
 progress 0
 say "Getting everything ready…"
 old_kernels="$(kernel_versions)"

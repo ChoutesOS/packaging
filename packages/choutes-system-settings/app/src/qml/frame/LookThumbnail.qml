@@ -41,7 +41,7 @@ T.AbstractButton {
                 anchors.fill: parent
                 radius: Theme.radiusControl
                 clip: true
-                color: thumb.night ? "#141318" : "#f5f4f7"
+                color: thumb.night ? "#000000" : "#f5f4f7"
                 border.width: 1
                 border.color: Theme.cardBorder
 
@@ -65,7 +65,7 @@ T.AbstractButton {
                         radius: Theme.radiusControl - 1
                         gradient: Gradient {
                             GradientStop { position: 0; color: thumb.night ? "#26252b" : "#e8e7ec" }
-                            GradientStop { position: 1; color: thumb.night ? "#141318" : "#fbfbfc" }
+                            GradientStop { position: 1; color: thumb.night ? "#0d0d0d" : "#fbfbfc" }
                         }
                     }
                     Rectangle {
