@@ -31,7 +31,7 @@ jobs:
           git config --global --add safe.directory '*'
           git worktree add /tmp/before origin/release1
           chown -R builder: "${GITHUB_WORKSPACE}" /tmp/before
-          for p in choutes-decoration choutes-motion choutes-plasma-theme; do
+          for p in choutes-decoration choutes-motion choutes-apps choutes-plasma-theme; do
             runuser -u builder -- bash -c "cd /tmp/before/packages/${p} && PKGDEST=/tmp/pkg/before makepkg --nodeps --force --noconfirm" > /tmp/b.log 2>&1 || { tail -60 /tmp/b.log; exit 1; }
           done
           runuser -u builder -- bash -c "cd packages/choutes-plasma-theme && PKGDEST=/tmp/pkg/after makepkg --nodeps --force --noconfirm" > /tmp/a.log 2>&1 || { tail -60 /tmp/a.log; exit 1; }

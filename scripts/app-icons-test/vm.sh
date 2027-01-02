@@ -63,17 +63,27 @@ pictures() {
   q keys esc; sleep 1; q keys esc; sleep 2
   q keys alt+spc; sleep 4; q type "discord"; sleep 6; shot "${tag}-4-search-bar"
   q keys esc; sleep 1; q keys esc; sleep 2
-  vs 'for a in firefox vlc org.telegram.desktop gimp; do gtk-launch $a > /dev/null 2>&1; sleep 4; done'; sleep 25
-  q move $((W / 2)) $((H / 3)); sleep 2
-  q keys meta_l+d; sleep 4; shot "${tag}-5-running"
-  vs 'systemd-run --user -q --collect choutes-task-manager'; sleep 12; shot "${tag}-6-task-manager"
-  vs 'pkill -f choutes-task-manager; pkill firefox; pkill vlc; pkill -f gimp; flatpak kill org.telegram.desktop; true'; sleep 4
-  vs 'systemd-run --user -q --collect choutes-store'; sleep 25; shot "${tag}-7-software"
+  for a in vlc firefox; do vs "systemd-run --user -q --collect ${a}"; sleep 6; done
+  vs 'systemd-run --user -q --collect flatpak run org.telegram.desktop'; sleep 25
+  q keys meta_l+d; sleep 5; q move $((W / 2)) $((H / 3)); sleep 2; shot "${tag}-5-running"
+  vs 'systemd-run --user -q --collect choutes-task-manager'; sleep 12
+  q move 800 125; sleep 1; q click; sleep 1; q type "firefox"; sleep 5; shot "${tag}-6-task-manager"
+  q keys ctrl+a; sleep 1; q type "telegram"; sleep 5; shot "${tag}-6b-task-manager"
+  vs 'pkill -f choutes-task-manager; pkill firefox; pkill vlc; flatpak kill org.telegram.desktop; true'; sleep 4
+  vs 'systemd-run --user -q --collect choutes-store'; sleep 40; shot "${tag}-7-software"
   vs 'pkill -f choutes-store; true'; sleep 3
 }
 
 echo "=== before"
 start_vm 2; wait_ssh || exit 1; login
+pins=$(vm 'cat ~/pins')
+cat > "${work}/pins.js" <<JS
+var p = panels();
+for (var i = 0; i < p.length; i++) { var w = p[i].widgets("org.kde.plasma.icontasks");
+  for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ["General"]; w[j].writeConfig("launchers", "${pins}"); w[j].reloadConfig(); print("pinned"); } }
+JS
+scp "${sshopt[@]}" -P 2222 "${work}/pins.js" tester@127.0.0.1:
+vs 'qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat ~/pins.js)"; sleep 3; systemctl --user restart plasma-plasmashell; sleep 25'
 pictures before
 
 echo "=== the update, then a restart"
@@ -82,6 +92,8 @@ sleep 5; shot updated-no-restart
 stop_vm
 start_vm 3; wait_ssh || exit 1; login
 pictures after
+vs 'plasma-apply-lookandfeel -a org.choutes.light.desktop'; sleep 15
+q move $((W / 2)) $((H / 3)); sleep 2; q keys meta_l; sleep 6; shot after-8-start-light; q keys esc; sleep 2
 vs 'journalctl --user -b --no-pager -o cat | grep -iE "icon" | sort | uniq -c | sort -rn | head -20'
 stop_vm
 
