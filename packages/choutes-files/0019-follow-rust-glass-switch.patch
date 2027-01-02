@@ -1,0 +1,83 @@
+diff --git a/src/choutes/ui/shadow.cpp b/src/choutes/ui/shadow.cpp
+index b1069da..b55b941 100644
+--- a/src/choutes/ui/shadow.cpp
++++ b/src/choutes/ui/shadow.cpp
+@@ -8,6 +8,7 @@
+ #include "tokens.h"
+ 
+ #include <KConfigGroup>
++#include <KConfigWatcher>
+ #include <KSharedConfig>
+ #include <KWindowEffects>
+ #include <KWindowShadow>
+@@ -69,6 +70,21 @@ bool compositorActive()
+     return false;
+ }
+ 
++namespace
++{
++// The rust-glass switch of Settings, for every ChoutesOS app; missing means on.
++KSharedConfig::Ptr systemConfig()
++{
++    return KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
++}
++
++bool glassWanted()
++{
++    return KSharedConfig::openConfig(QStringLiteral("dolphinrc"))->group(QStringLiteral("Choutes")).readEntry("Glass", true)
++        && systemConfig()->group(QStringLiteral("ChoutesOS")).readEntry("TransparencyEffects", true);
++}
++}
++
+ void makeGlass(QWidget *window)
+ {
+     if (!window || !compositorActive()) {
+@@ -78,12 +94,25 @@ void makeGlass(QWidget *window)
+         qWarning("Choutes glass: the window exists already, it stays solid");
+         return; // a created window cannot turn translucent any more
+     }
+-    const KConfigGroup choutes = KSharedConfig::openConfig(QStringLiteral("dolphinrc"))->group(QStringLiteral("Choutes"));
+-    if (!choutes.readEntry("Glass", true)) {
+-        return;
+-    }
++    // Translucent even with the switch off, painted solid then: a created window
++    // could not turn to glass when the switch goes on.
+     window->setAttribute(Qt::WA_TranslucentBackground);
+-    window->setProperty("choutesGlass", true);
++    window->setProperty("choutesGlass", glassWanted());
++    static const KConfigWatcher::Ptr watcher = KConfigWatcher::create(systemConfig());
++    QObject::connect(watcher.data(), &KConfigWatcher::configChanged, window, [window](const KConfigGroup &group, const QByteArrayList &names) {
++        if (group.name() != QLatin1String("ChoutesOS") || !names.contains("TransparencyEffects")) {
++            return;
++        }
++        window->setProperty("choutesGlass", glassWanted());
++        if (QWindow *handle = window->windowHandle()) {
++            KWindowEffects::enableBlurBehind(handle, isGlass(window));
++        }
++        window->update();
++        const QList<QWidget *> children = window->findChildren<QWidget *>();
++        for (QWidget *child : children) {
++            child->update();
++        }
++    });
+ }
+ 
+ bool isGlass(const QWidget *widget)
+diff --git a/src/choutes/ui/shadow.h b/src/choutes/ui/shadow.h
+index 5fa355e..f64d85a 100644
+--- a/src/choutes/ui/shadow.h
++++ b/src/choutes/ui/shadow.h
+@@ -33,9 +33,11 @@ CHOUTES_UI_EXPORT bool compositorActive();
+ // ChoutesOS rust-glass: a top-level window whose own surfaces are
+ // translucent, with the compositor blurring what lies behind it. Call
+ // makeGlass() before the window is created; it does nothing without a
+-// compositor or with dolphinrc [Choutes] Glass=false.
++// compositor. The window is solid, and turns solid while it is open, with
++// kdeglobals [ChoutesOS] TransparencyEffects=false (the switch in Settings)
++// or dolphinrc [Choutes] Glass=false.
+ CHOUTES_UI_EXPORT void makeGlass(QWidget *window);
+-// True for the window of widget when makeGlass() took effect.
++// True for the window of widget while it is glass.
+ CHOUTES_UI_EXPORT bool isGlass(const QWidget *widget);
+ // solid with the glass alpha when widget sits on a glass window, else solid.
+ // Fill with QPainter::CompositionMode_Source so the alpha is kept.
